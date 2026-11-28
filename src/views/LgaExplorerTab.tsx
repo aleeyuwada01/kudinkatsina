@@ -117,8 +117,8 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
         textStyle: { color: t.muted, fontSize: 10 },
         inRange: {
           color: isDark
-            ? ['#061d14', '#0b422c', '#008751', '#10b981', '#fbbf24']
-            : ['#ecfdf5', '#a7f3d0', '#34d399', '#008751', '#064e3b'],
+            ? ['#12122e', '#3b3999', '#8676ff', '#00e5ff', '#10f5a8', '#ff477e']
+            : ['#eef1fb', '#c7d2fe', '#8676ff', '#00b4d8', '#008751', '#ff477e'],
         },
       },
       series: [

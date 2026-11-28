@@ -3,16 +3,28 @@ import {
   ArrowRight,
   BookOpenCheck,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   Coins,
   HelpCircle,
+  Landmark,
   MapPin,
   Plane,
+  Puzzle,
   ShieldAlert,
   Sparkles,
   Users,
 } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
+import { KatsinaMapboxMap } from '../components/KatsinaMapboxMap';
+import {
+  OrionActivityBar,
+  OrionDonutRingCard,
+  OrionDynamicsStrip,
+  OrionEqualizerCard,
+  OrionHorizontalBarsCard,
+  OrionIconStatTile,
+} from '../components/OrionWidgets';
 import { SourcePills } from '../components/SourcePills';
 import { type CurrencyMode, formatMoneyBn } from '../utils/format';
 import { haptics } from '../utils/haptics';
@@ -81,6 +93,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
 }) => {
   const [familyMode, setFamilyMode] = useState<'person' | 'household'>('household');
   const [myLgaName, setMyLgaName] = useState('Katsina');
+  const [heroMapMode, setHeroMapMode] = useState<'faac' | 'security' | 'zone' | 'projects'>('faac');
   const [openJargon, setOpenJargon] = useState<number | null>(0);
 
   const k = LEDGER_DATA.summary_kpis;
@@ -116,59 +129,288 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
     { label: 'Disclosed Security', naira: 2, color: 'bg-rose-600', desc: '₦36.85B KSCWC, APCs, Hilux, bikes' },
   ];
 
+  const fy25MonthlyBars = useMemo(
+    () => LEDGER_DATA.lga_monthly_series.filter((m) => m.year === 2025).map((m) => m.gross_bn),
+    []
+  );
+
+  const gapBn = k.state_capital_actual_2023_2026q3_bn - k.disclosed_projects_sum_bn;
+  const gapPct = (gapBn / k.state_capital_actual_2023_2026q3_bn) * 100;
+  const disclosedPct = 100 - gapPct;
+
   return (
     <div className="animate-tab-in space-y-6">
-      {/* Warm Welcome Hero Card in Nigerian Green–White–Green */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#008751]/30 bg-gradient-to-br from-[#006b3f] via-[#008751] to-[#045032] p-5 text-white shadow-xl sm:p-7">
-        <div className="relative z-10 max-w-3xl">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-wide text-emerald-50 backdrop-blur-xs">
-            <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-            PLAIN ENGLISH GUIDE — ZERO ACCOUNTING JARGON
+      {/* ORION GENERAL STATISTICS + INTERACTIVE KATSINA HEX-MATRIX COMMAND HERO */}
+      <section className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        {/* LEFT COLUMN (Orion "General statistics" Panel — Images #1, #2, #3) */}
+        <div className="civic-card flex flex-col justify-between rounded-3xl p-5 sm:p-6 xl:col-span-4">
+          <div className="space-y-5">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/12 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-indigo-700 dark:text-[#00e5ff]">
+                  <Sparkles className="h-3 w-3" /> General Statistics · 2023–2026
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.tap();
+                    onNavigateTab('overview');
+                  }}
+                  className="inline-flex items-center gap-0.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 hover:text-indigo-500 dark:text-[#8676ff] dark:hover:text-[#00e5ff]"
+                >
+                  Detail <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              <div className="mt-3 text-xs font-bold text-slate-500 dark:text-indigo-300/75">
+                Total Tracked Public Inflows (State + 34 LGAs)
+              </div>
+              <div className="font-mono-num mt-1 text-4xl font-extrabold tracking-tight text-slate-950 sm:text-[42px] dark:text-white">
+                {formatMoneyBn(k.combined_inflow_envelope_bn, currencyMode, fxRate)}
+              </div>
+              <p className="mt-1.5 text-xs font-medium text-slate-600 dark:text-indigo-200/75">
+                Verified May 2023 – Q3 2026 across official BPRs, monthly Abuja FAAC &amp; NBS ledgers.
+              </p>
+            </div>
+
+            {/* Orion Multi-Segment Activity Bar (Current Activity / Inflow Split) */}
+            <OrionActivityBar
+              title="Public Money Breakdown (₦2.10T Split)"
+              sourceIds={['SRC-03', 'SRC-21', 'SRC-05']}
+              segments={[
+                { label: 'Abuja State FAAC', valueText: formatMoneyBn(851.8, currencyMode, fxRate), pct: 40, color: '#00e5ff' },
+                { label: '34-LGA Monthly FAAC', valueText: formatMoneyBn(574.16, currencyMode, fxRate), pct: 27, color: '#10f5a8' },
+                { label: 'Capital Receipts & Bal', valueText: formatMoneyBn(518.2, currencyMode, fxRate), pct: 25, color: '#8676ff' },
+                { label: 'Katsina Taxes (IGR)', valueText: formatMoneyBn(160.5, currencyMode, fxRate), pct: 8, color: '#ff9f43' },
+              ]}
+            />
           </div>
-          <h2 className="font-editorial mt-3 text-2xl font-bold leading-tight tracking-tight sm:text-4xl">
-            Everything About Katsina&apos;s Money Since May 2023 — Explained Simply in 2 Minutes
-          </h2>
-          <p className="mt-3 text-sm font-medium leading-relaxed text-emerald-50/95 sm:text-base">
-            Billions and trillions of Naira are hard to picture. Here we translate Katsina State&apos;s official budgets, monthly Abuja FAAC transfers, 34 Local Government inflows, security spending, and executive travel bills into plain everyday numbers — with clickable proof on every fact.
+
+          {/* Glowing Orion Icon Stat Tiles (Image #1 left stack) */}
+          <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-1">
+            <OrionIconStatTile
+              icon={<Landmark className="h-5 w-5" />}
+              variant="violet"
+              label="State Capital Actuals"
+              valueText={formatMoneyBn(k.state_capital_actual_2023_2026q3_bn, currencyMode, fxRate)}
+              subtext="Click to open Sankey & Treemap"
+              onClick={() => onNavigateTab('overview')}
+            />
+            <OrionIconStatTile
+              icon={<ShieldAlert className="h-5 w-5" />}
+              variant="rose"
+              label="Disclosed Security Spend"
+              valueText={formatMoneyBn(k.security_cumulative_bn, currencyMode, fxRate)}
+              subtext="KSCWC · APCs · Hilux · 8 Frontline LGAs"
+              onClick={() => onNavigateTab('security')}
+            />
+            <OrionIconStatTile
+              icon={<Puzzle className="h-5 w-5" />}
+              variant="emerald"
+              label="111+ Viral Share Cards"
+              valueText="Download HD PNG"
+              subtext="www.kudinkasina.com.ng · EN & Hausa"
+              onClick={() => onNavigateTab('cards')}
+            />
+          </div>
+        </div>
+
+        {/* CENTER / RIGHT COLUMN (8 cols): REAL KATSINA ORION HEX-MATRIX MAP + FLOATING METRIC RINGS */}
+        <div className="space-y-5 xl:col-span-8">
+          <div className="civic-card rounded-3xl p-4 sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-[#00e5ff]">
+                  Live Katsina Geo-Matrix · Authentic ADM1 &amp; 34-LGA Borders
+                </div>
+                <h2 className="font-editorial text-lg font-bold text-slate-950 sm:text-xl dark:text-white">
+                  Katsina State Interactive Hex-Grid &amp; LGA Borders Map — Click Any LGA
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    ['faac', 'FAAC Heat'],
+                    ['security', 'Security'],
+                    ['zone', 'Zones'],
+                    ['projects', 'Projects'],
+                  ] as const
+                ).map(([m, lbl]) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => {
+                      haptics.tap();
+                      setHeroMapMode(m);
+                    }}
+                    className={`touch-press rounded-xl px-2.5 py-1 text-[11px] font-bold transition ${
+                      heroMapMode === m
+                        ? 'bg-gradient-to-r from-[#8676ff] to-[#00b4d8] text-white shadow-sm'
+                        : 'border border-indigo-200 bg-white text-slate-700 hover:border-[#8676ff] dark:border-indigo-500/25 dark:bg-[#13132b] dark:text-indigo-200'
+                    }`}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <KatsinaMapboxMap
+              selectedLga={myLga}
+              onSelectLga={(lga) => setMyLgaName(lga.name)}
+              colorMode={heroMapMode}
+              compact
+            />
+
+            {/* Selected LGA Instant Callout Ribbon */}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200/70 bg-indigo-50/70 px-4 py-2.5 dark:border-indigo-500/25 dark:bg-[#12122d]">
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-extrabold text-slate-950 dark:text-white">
+                  <MapPin className="h-4 w-4 text-[#008751] dark:text-[#10f5a8]" />
+                  {myLga.name} LGA ({myLga.wards} Wards)
+                </span>
+                <span className="font-mono-num font-bold text-[#006b3f] dark:text-[#10f5a8]">
+                  38-Mo FAAC: {formatMoneyBn(myLga.cum_38m_net_bn, currencyMode, fxRate)}
+                </span>
+                <span className="font-mono-num font-semibold text-indigo-700 dark:text-[#00e5ff]">
+                  Avg: ₦{myLga.avg_monthly_25_26_m}M/mo
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.select();
+                  onNavigateTab('lgas');
+                }}
+                className="touch-press inline-flex items-center gap-1 rounded-xl bg-[#008751] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#006b3f] dark:bg-gradient-to-r dark:from-[#8676ff] dark:to-[#00b4d8]"
+              >
+                Full 34-LGA Heatmap <ArrowRight className="h-3 w-3" />
+              </button>
+            </div>
+          </div>
+
+          {/* 3 Orion Circular Donut Progress Rings (matching Images #1, #2, #3!) */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <OrionDonutRingCard
+              pct={gapPct}
+              label="Unitemized Capital Gap (?)"
+              valueText={formatMoneyBn(gapBn, currencyMode, fxRate)}
+              subtext="Of ₦948.38B state capex"
+              strokeColor="#ff477e"
+              onClick={() => onNavigateTab('overview')}
+            />
+            <OrionDonutRingCard
+              pct={84.8}
+              label="FY25 Overheads Velocity"
+              valueText={formatMoneyBn(76.15, currencyMode, fxRate)}
+              subtext="vs. ₦1.69B 9M gov travel"
+              strokeColor="#ff9f43"
+              onClick={() => onNavigateTab('travels')}
+            />
+            <OrionDonutRingCard
+              pct={disclosedPct}
+              label="Named Projects Verified"
+              valueText={formatMoneyBn(k.disclosed_projects_sum_bn, currencyMode, fxRate)}
+              subtext={`${k.tracked_projects_count} projects · ${k.open_questions_count} open Qs (?)`}
+              strokeColor="#10f5a8"
+              onClick={() => onNavigateTab('projects')}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ORION GLOWING DYNAMICS STRIP (Matches "Dynamics 875 · 34%" ribbon in Image #1) */}
+      <OrionDynamicsStrip
+        label="Katsina Public Money Dynamics (2023 → Q3 2026)"
+        headline={`${formatMoneyBn(k.state_exp_actual_2023_2026q3_bn, currencyMode, fxRate)} State Spent`}
+        sublabel={`FY25 Burn Rate: ₦15,297 / sec · BudgIT Rank: ${k.budgit_sftl_rank} · Tap to open Live Radar`}
+        badgeText="+34% LGA FAAC"
+        onAction={() => onNavigateTab('live')}
+      />
+
+      {/* ORION EQUALIZER CAPSULE CHART + HORIZONTAL PROGRESS BARS ROW (Images #1, #2, #3) */}
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <OrionEqualizerCard
+          title="2025 34-LGA Monthly FAAC Equalizer"
+          valueText={formatMoneyBn(208.6, currencyMode, fxRate)}
+          deltaText="+34.4% vs 2024"
+          subtext="Exact 12-month Jan–Dec 2025 federal inflows to 34 Katsina LGAs"
+          bars={fy25MonthlyBars}
+          sourceIds={['SRC-21', 'SRC-20']}
+          rows={[
+            { label: 'Governor Travel (9M 2025)', col1: '₦6.18M/day', col2: '₦1.69B', trend: 'up' },
+            { label: '9M 2026 Debt Servicing', col1: '55.3% of IGR', col2: '₦24.24B', trend: 'down' },
+            { label: 'Domestic Debt Stock', col1: '₦62B → ₦14B', col2: '₦14.11B', trend: 'up' },
+          ]}
+        />
+
+        <OrionHorizontalBarsCard
+          title="Key Fiscal & Transparency Pulse"
+          headline="₦773.88B in FY2025"
+          delta="State + 34 LGAs"
+          subtext="Comparing annual execution speed & public transparency scores"
+          sourceIds={['SRC-03', 'SRC-08', 'SRC-24']}
+          items={[
+            {
+              label: 'FY2025 Statewide Overheads Execution',
+              valueText: '84.8% (₦76.15B)',
+              pct: 84.8,
+              gradient: 'linear-gradient(90deg, #ff9f43 0%, #ff477e 100%)',
+            },
+            {
+              label: 'FY2024 Capital Budget Execution',
+              valueText: '76.2% (₦304.44B)',
+              pct: 76.2,
+              gradient: 'linear-gradient(90deg, #00e5ff 0%, #8676ff 100%)',
+            },
+            {
+              label: 'FY2025 Capital Budget Execution',
+              valueText: '64.1% (₦342.53B)',
+              pct: 64.1,
+              gradient: 'linear-gradient(90deg, #10f5a8 0%, #00e5ff 100%)',
+            },
+            {
+              label: 'BudgIT e-Procurement Openness (OCDS)',
+              valueText: '5 / 11 (45%)',
+              pct: 45,
+              gradient: 'linear-gradient(90deg, #8676ff 0%, #ff477e 100%)',
+            },
+          ]}
+        />
+      </section>
+
+      {/* QUICK ACTION LAUNCH BANNER */}
+      <div className="civic-card flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4 sm:px-6">
+        <div>
+          <div className="text-sm font-extrabold text-slate-950 dark:text-white">
+            Want to question a specific LGA, project, or share viral facts in Hausa or English?
+          </div>
+          <p className="text-xs font-medium text-slate-600 dark:text-indigo-200/75">
+            Jump straight into our bilingual Google Gemini AI chat or 111+ downloadable HD PNG share cards.
           </p>
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            <button
-              onClick={() => {
-                haptics.select();
-                onNavigateTab('cards');
-              }}
-              className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-[#005c37] shadow-md hover:bg-emerald-50"
-            >
-              111+ Viral Share Cards <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-            <button
-              onClick={() => {
-                haptics.select();
-                onNavigateTab('chat');
-              }}
-              className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-amber-300 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-md hover:bg-amber-200"
-            >
-              Ask Gemini AI (Hausa / EN)
-            </button>
-            <button
-              onClick={() => {
-                haptics.select();
-                onNavigateTab('live');
-              }}
-              className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-4 py-2.5 text-xs font-bold text-white ring-1 ring-white/35 hover:bg-white/25"
-            >
-              Live Spending Radar
-            </button>
-            <button
-              onClick={() => {
-                haptics.select();
-                onNavigateTab('lgas');
-              }}
-              className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-4 py-2.5 text-xs font-bold text-white ring-1 ring-white/35 hover:bg-white/25"
-            >
-              Explore 34-LGA Map
-            </button>
-          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              haptics.select();
+              onNavigateTab('cards');
+            }}
+            className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8676ff] to-[#00b4d8] px-4 py-2.5 text-xs font-extrabold text-white shadow-md"
+          >
+            111+ Share Cards <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              haptics.select();
+              onNavigateTab('chat');
+            }}
+            className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-[#008751] px-4 py-2.5 text-xs font-extrabold text-white shadow-md hover:bg-[#006b3f]"
+          >
+            Ask Gemini AI (Hausa / EN)
+          </button>
         </div>
       </div>
 

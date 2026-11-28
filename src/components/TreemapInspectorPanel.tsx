@@ -278,25 +278,25 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="rounded-xl border border-amber-200/80 bg-white/85 p-3.5 lg:col-span-7 dark:border-amber-800/40 dark:bg-[#071811]/85">
-            <div className="text-xs font-bold text-slate-800 dark:text-emerald-100">
+          <div className="rounded-xl border border-amber-200/80 bg-white/85 p-3.5 lg:col-span-7 dark:border-amber-800/40 dark:bg-[#14171f]">
+            <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
               Where the ₦948.38B Verified State Capital Actuals Came From (By Year)
             </div>
             {gapBreakdownChartOption && <EChartBox option={gapBreakdownChartOption} height={210} />}
           </div>
 
-          <div className="flex flex-col justify-between rounded-xl border border-amber-200/80 bg-white/85 p-3.5 lg:col-span-5 dark:border-amber-800/40 dark:bg-[#071811]/85">
+          <div className="flex flex-col justify-between rounded-xl border border-amber-200/80 bg-white/85 p-3.5 lg:col-span-5 dark:border-amber-800/40 dark:bg-[#14171f]">
             <div>
               <div className="text-xs font-bold text-amber-800 dark:text-amber-300">
                 4 Major Named Programs Whose Costs Are Undisclosed Inside This Gap:
               </div>
-              <ul className="mt-2 space-y-1.5 text-xs text-slate-700 dark:text-emerald-100/85">
+              <ul className="mt-2 space-y-1.5 text-xs text-slate-700 dark:text-slate-200">
                 {undisclosedProjects.map((u) => (
                   <li key={u.id}>
                     <button
                       type="button"
                       onClick={() => { haptics.select(); onSelect({ type: 'project', project: u }); }}
-                      className="flex w-full items-center justify-between rounded-lg bg-amber-50/90 px-2.5 py-1.5 text-left font-semibold hover:bg-amber-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60"
+                      className="flex w-full items-center justify-between rounded-lg bg-amber-50/90 px-2.5 py-1.5 text-left font-semibold hover:bg-amber-100 dark:bg-[#161922] dark:hover:bg-white/[0.08]"
                     >
                       <span className="truncate">{u.name}</span>
                       <ArrowRight className="ml-2 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" />
@@ -325,21 +325,21 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
     const sectorSum = sectorProjects.reduce((acc, p) => acc + (p.disclosed_cost_bn ?? 0), 0);
 
     return (
-      <div className="animate-tab-in mt-4 rounded-2xl border border-[#008751]/40 bg-emerald-50/70 p-4 dark:border-emerald-500/35 dark:bg-emerald-950/30">
+      <div className="animate-tab-in mt-4 rounded-2xl border border-[#008751]/40 bg-emerald-50/70 p-4 dark:border-emerald-500/35 dark:bg-[#161922]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="rounded-md bg-[#008751] px-2 py-0.5 text-[10px] font-bold text-white">SECTOR ZOOM</span>
             <h3 className="font-editorial mt-1 text-lg font-bold text-slate-900 dark:text-white">
               {selection.sector} — {sectorProjects.length} Tracked Programs ({formatMoneyBn(sectorSum, currencyMode, fxRate)} disclosed)
             </h3>
-            <p className="text-xs text-slate-600 dark:text-emerald-200/75">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Tap any project card below (or click its box in the zoomed treemap above) for full cost visualization &amp; audit details:
             </p>
           </div>
           <button
             type="button"
             onClick={() => { haptics.tap(); onSelect(null); }}
-            className="rounded-xl border border-emerald-200 bg-white p-1.5 text-slate-600 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
+            className="rounded-xl border border-emerald-200 bg-white p-1.5 text-slate-600 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-300"
           >
             <X className="h-4 w-4" />
           </button>
@@ -351,10 +351,10 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
               key={proj.id}
               type="button"
               onClick={() => { haptics.select(); onSelect({ type: 'project', project: proj }); }}
-              className="touch-press flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-white p-3 text-left hover:border-[#008751] dark:border-emerald-500/20 dark:bg-[#071c14] dark:hover:border-emerald-400"
+              className="touch-press flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-white p-3 text-left hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:hover:border-emerald-400"
             >
               <div className="min-w-0">
-                <div className="font-mono-num text-[10px] text-slate-500 dark:text-emerald-300/70">{proj.id} · {proj.verification}</div>
+                <div className="font-mono-num text-[10px] text-slate-500 dark:text-slate-400">{proj.id} · {proj.verification}</div>
                 <div className="truncate text-xs font-bold text-slate-900 dark:text-white">{proj.name}</div>
               </div>
               <div className="font-mono-num shrink-0 text-xs font-extrabold text-[#006b3f] dark:text-emerald-300">
@@ -383,13 +383,13 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
         : 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300';
 
   return (
-    <div className="animate-tab-in mt-4 rounded-2xl border-2 border-[#008751]/45 bg-emerald-50/60 p-4 sm:p-5 dark:border-emerald-500/40 dark:bg-[#061c14]/95">
+    <div className="animate-tab-in mt-4 rounded-2xl border-2 border-[#008751]/45 bg-emerald-50/60 p-4 sm:p-5 dark:border-emerald-500/40 dark:bg-[#14171f]">
       {/* Top Header */}
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
             <span className="font-mono-num rounded-md bg-[#008751] px-2 py-0.5 font-bold text-white">{p.id}</span>
-            <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-bold text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200">{p.sector}</span>
+            <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-bold text-emerald-900 dark:bg-white/[0.07] dark:text-slate-300">{p.sector}</span>
             <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold ${verifBadge}`}>
               {p.verification === 'Verified Disclosed' ? <CheckCircle2 className="h-3 w-3" /> : p.verification === 'Open Questions' ? <HelpCircle className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
               {p.verification}
@@ -399,7 +399,7 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
           <h3 className="font-editorial mt-2 text-xl font-bold text-slate-900 sm:text-2xl dark:text-white">
             {p.name}
           </h3>
-          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-emerald-200/80">
+          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
             <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-[#008751] dark:text-emerald-400" /> {p.zone} ({p.lgas.join(', ')})</span>
             <span className="inline-flex items-center gap-1"><Building2 className="h-3.5 w-3.5 text-[#008751] dark:text-emerald-400" /> {p.contractor}</span>
           </div>
@@ -407,7 +407,7 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
         <button
           type="button"
           onClick={() => { haptics.tap(); onSelect(null); }}
-          className="touch-press rounded-xl border border-emerald-200 bg-white p-1.5 text-slate-700 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-200"
+          className="touch-press rounded-xl border border-emerald-200 bg-white p-1.5 text-slate-700 hover:bg-emerald-100 dark:border-white/[0.12] dark:bg-[#161922] dark:text-slate-300"
           aria-label="Close project detail"
         >
           <X className="h-4 w-4" />
@@ -416,38 +416,38 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
 
       {/* 4 Key Project Metrics */}
       <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 dark:border-emerald-500/20 dark:bg-[#092319]">
-          <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-emerald-300/65">Disclosed Cost</div>
+        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 dark:border-white/[0.09] dark:bg-[#181c26]">
+          <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Disclosed Cost</div>
           <div className="font-mono-num mt-0.5 text-lg font-extrabold text-[#006b3f] dark:text-emerald-300">
             {formatMoneyBn(p.disclosed_cost_bn, currencyMode, fxRate)}
           </div>
-          <div className="text-[10px] text-slate-500 dark:text-emerald-300/65">{p.year} · {p.status}</div>
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">{p.year} · {p.status}</div>
         </div>
 
-        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 dark:border-emerald-500/20 dark:bg-[#092319]">
-          <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-emerald-300/65">Implied Unit Rate</div>
+        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 dark:border-white/[0.09] dark:bg-[#181c26]">
+          <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Implied Unit Rate</div>
           <div className="font-mono-num mt-0.5 text-lg font-extrabold text-slate-900 dark:text-white">
             {p.implied_unit_cost_bn !== null ? formatMoneyBn(p.implied_unit_cost_bn, currencyMode, fxRate) : 'Undisclosed'}
           </div>
-          <div className="text-[10px] text-slate-500 dark:text-emerald-300/65">{p.unit_label}</div>
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">{p.unit_label}</div>
         </div>
 
-        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 dark:border-emerald-500/20 dark:bg-[#092319]">
-          <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-emerald-300/65">Share of ₦948.4B Cap</div>
+        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 dark:border-white/[0.09] dark:bg-[#181c26]">
+          <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Share of ₦948.4B Cap</div>
           <div className="font-mono-num mt-0.5 text-lg font-extrabold text-sky-700 dark:text-sky-300">
             {costBn > 0 ? `${pctOfStateCap}%` : 'N/A'}
           </div>
-          <div className="text-[10px] text-slate-500 dark:text-emerald-300/65">{p.funding_source}</div>
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">{p.funding_source}</div>
         </div>
 
-        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 dark:border-emerald-500/20 dark:bg-[#092319]">
-          <div className="flex items-center gap-1 text-[10px] font-bold uppercase text-slate-500 dark:text-emerald-300/65">
+        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 dark:border-white/[0.09] dark:bg-[#181c26]">
+          <div className="flex items-center gap-1 text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">
             <Scale className="h-3 w-3 text-[#008751]" /> Scale Context
           </div>
           <div className="font-mono-num mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white">
             {costBn > 0 ? `${cdpWardEquiv.toLocaleString()} Ward CDP grants` : 'Cost Undisclosed'}
           </div>
-          <div className="text-[10px] text-slate-500 dark:text-emerald-300/65">
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">
             {costBn > 0 ? `≈ ${hospPerimeterEquiv.toLocaleString()} hospital perimeters` : 'Requires OCDS BOQ'}
           </div>
         </div>
@@ -456,8 +456,8 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
       {/* Dual Visualizations for the Clicked Project */}
       {costBn > 0 && (
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="rounded-xl border border-emerald-200/80 bg-white p-3.5 lg:col-span-7 dark:border-emerald-500/20 dark:bg-[#092319]">
-            <div className="text-xs font-bold text-slate-800 dark:text-emerald-100">
+          <div className="rounded-xl border border-emerald-200/80 bg-white p-3.5 lg:col-span-7 dark:border-white/[0.09] dark:bg-[#181c26]">
+            <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
               {p.unit === 'km' && p.implied_unit_cost_bn !== null
                 ? 'Unit Cost Benchmark: This Road (Green) vs. All Katsina Roads & State Ref (₦B/km)'
                 : `Peer Cost Comparison: This Project (Green) vs. ${p.sector} & Top Contracts`}
@@ -465,8 +465,8 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
             {projectPeerChartOption && <EChartBox option={projectPeerChartOption} height={220} />}
           </div>
 
-          <div className="rounded-xl border border-emerald-200/80 bg-white p-3.5 lg:col-span-5 dark:border-emerald-500/20 dark:bg-[#092319]">
-            <div className="text-xs font-bold text-slate-800 dark:text-emerald-100">
+          <div className="rounded-xl border border-emerald-200/80 bg-white p-3.5 lg:col-span-5 dark:border-white/[0.09] dark:bg-[#181c26]">
+            <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
               Footprint Inside Sector &amp; Total State Capital Actuals
             </div>
             {projectShareDonutOption && <EChartBox option={projectShareDonutOption} height={220} />}
@@ -476,9 +476,9 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
 
       {/* Official Rationale vs Documented Open Questions */}
       <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-        <div className="rounded-xl border border-emerald-200 bg-white p-3.5 text-xs dark:border-emerald-500/20 dark:bg-[#092319]">
+        <div className="rounded-xl border border-emerald-200 bg-white p-3.5 text-xs dark:border-white/[0.09] dark:bg-[#181c26]">
           <div className="font-bold text-[#006b3f] dark:text-emerald-300">Official Rationale &amp; Scope</div>
-          <p className="mt-1.5 leading-relaxed text-slate-700 dark:text-emerald-100/85">{p.official_rationale}</p>
+          <p className="mt-1.5 leading-relaxed text-slate-700 dark:text-slate-200">{p.official_rationale}</p>
         </div>
 
         <div className="rounded-xl border border-amber-300/80 bg-amber-50 p-3.5 text-xs dark:border-amber-500/35 dark:bg-amber-950/25">
@@ -499,9 +499,9 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
       </div>
 
       {/* Sibling Quick Switcher + Full Registry CTA */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-emerald-200/80 pt-3 dark:border-emerald-500/20">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-emerald-200/80 pt-3 dark:border-white/[0.09]">
         <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
-          <span className="shrink-0 text-[10.5px] font-bold text-slate-500 dark:text-emerald-300/70">
+          <span className="shrink-0 text-[10.5px] font-bold text-slate-500 dark:text-slate-400">
             Other {p.sector}:
           </span>
           {sectorPeers.map((sp) => (
@@ -512,7 +512,7 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
               className={`touch-press shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
                 sp.id === p.id
                   ? 'bg-[#008751] text-white'
-                  : 'border border-emerald-200 bg-white text-slate-700 hover:border-[#008751] dark:border-emerald-500/25 dark:bg-[#092319] dark:text-emerald-200'
+                  : 'border border-emerald-200 bg-white text-slate-700 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#181c26] dark:text-slate-300'
               }`}
             >
               {sp.name.slice(0, 22)}{sp.name.length > 22 ? '…' : ''}

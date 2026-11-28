@@ -108,7 +108,7 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
 
   return (
     <div className="animate-tab-in space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/75 px-4 py-3 text-xs text-slate-700 dark:border-emerald-800/50 dark:bg-emerald-950/40 dark:text-emerald-100">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/75 px-4 py-3 text-xs text-slate-700 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-100">
         <div className="max-w-4xl leading-relaxed">
           <strong className="text-[#006b3f] dark:text-emerald-300">Statutory NCOA Classification:</strong> {exec.ncoa_context}
         </div>
@@ -121,15 +121,15 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
           return (
             <div key={card.id} className="civic-card flex flex-col justify-between rounded-2xl p-4">
               <div>
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-emerald-300/70">
-                  <span className="font-bold text-slate-800 dark:text-emerald-100">{card.title}</span>
+                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                  <span className="font-bold text-slate-800 dark:text-slate-100">{card.title}</span>
                   <Icon className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                 </div>
                 <div className="font-mono-num mt-2 text-lg font-extrabold text-slate-900 dark:text-white">{card.actual_headline}</div>
                 <div className="font-mono-num mt-0.5 text-xs font-bold text-amber-700 dark:text-amber-300">{card.budget_headline}</div>
-                <p className="mt-2 text-[11px] leading-relaxed text-slate-600 dark:text-emerald-200/75">{card.breakdown}</p>
+                <p className="mt-2 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">{card.breakdown}</p>
               </div>
-              <div className="mt-3 border-t border-emerald-100 pt-2 dark:border-emerald-900/50">
+              <div className="mt-3 border-t border-emerald-100 pt-2 dark:border-white/[0.08]">
                 <SourcePills ids={card.source_ids} compact />
               </div>
             </div>
@@ -144,7 +144,7 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
               <h2 className="font-editorial text-lg font-bold text-slate-900 dark:text-white">
                 Executive Travel, Catering, Vehicles &amp; Government Lodges (2024–2026)
               </h2>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-emerald-200/75">
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                 Audited BPR actuals and approved allocations across local/foreign trips, catering, vehicles &amp; Abuja/state lodges.
               </p>
             </div>
@@ -159,7 +159,7 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
               <h2 className="font-editorial text-lg font-bold text-slate-900 dark:text-white">
                 Execution Speed: Overheads vs. Capital
               </h2>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-emerald-200/75">
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                 FY24 catering hit 128.6% while H1 2025 Educ/Health/Water capital stayed &lt;25%.
               </p>
             </div>
@@ -179,7 +179,7 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
                 Factual Opportunity-Cost Converter (Tap Any Line Item)
               </h3>
             </div>
-            <p className="mt-0.5 text-xs text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
               See the exact arithmetic equivalent of verified travel/overhead figures in Katsina&apos;s own disclosed public-service unit costs.
             </p>
           </div>
@@ -194,7 +194,7 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
               className={`touch-press shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold ${
                 selectedPresetId === p.id
                   ? 'bg-[#008751] text-white shadow-xs'
-                  : 'border border-emerald-200 bg-emerald-50 text-slate-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
+                  : 'border border-emerald-200 bg-emerald-50 text-slate-700 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-300'
               }`}
             >
               {p.label}
@@ -206,11 +206,11 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
           {exec.opportunity_cost_benchmarks.map((b) => {
             const qty = activePreset.bn / b.unit_bn;
             return (
-              <div key={b.unit_name} className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/35">
+              <div key={b.unit_name} className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3.5 dark:border-white/[0.08] dark:bg-[#161922]">
                 <div className="font-mono-num text-2xl font-extrabold text-[#006b3f] dark:text-emerald-300">
                   {qty >= 10 ? Math.round(qty).toLocaleString() : qty.toFixed(1)}×
                 </div>
-                <div className="mt-1 text-xs font-semibold text-slate-800 dark:text-emerald-100">{b.unit_name}</div>
+                <div className="mt-1 text-xs font-semibold text-slate-800 dark:text-slate-100">{b.unit_name}</div>
                 <div className="mt-2"><SourcePills ids={[b.source_id]} compact /></div>
               </div>
             );
@@ -220,14 +220,14 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
 
       {/* Audited Line-Item Table */}
       <div className="civic-card overflow-hidden rounded-2xl">
-        <div className="border-b border-emerald-100 px-5 py-4 dark:border-emerald-900/60">
+        <div className="border-b border-emerald-100 px-5 py-4 dark:border-white/[0.08]">
           <h3 className="font-editorial text-lg font-bold text-slate-900 dark:text-white">
             Complete Audited Travel, Catering, Vehicles &amp; Overheads Ledger (2024–2026)
           </h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-emerald-50 text-[10.5px] uppercase tracking-wider text-emerald-950 dark:bg-emerald-950 dark:text-emerald-300">
+            <thead className="bg-emerald-50 text-[10.5px] uppercase tracking-wider text-emerald-950 dark:bg-[#161922] dark:text-emerald-300">
               <tr>
                 <th className="px-4 py-3">Period</th>
                 <th className="px-3 py-3">Category</th>
@@ -237,16 +237,16 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
                 <th className="px-3 py-3">Notes &amp; Sources</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-emerald-100 text-slate-800 dark:divide-emerald-900/50 dark:text-emerald-100">
+            <tbody className="divide-y divide-emerald-100 text-slate-800 dark:divide-white/[0.07] dark:text-slate-100">
               {exec.line_items.map((item) => (
-                <tr key={item.id} className="hover:bg-emerald-50/50 dark:hover:bg-emerald-950/40">
-                  <td className="font-mono-num px-4 py-3 text-slate-600 dark:text-emerald-200/80">{item.period}</td>
-                  <td className="px-3 py-3"><span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200">{item.category}</span></td>
+                <tr key={item.id} className="hover:bg-emerald-50/50 dark:hover:bg-white/[0.05]">
+                  <td className="font-mono-num px-4 py-3 text-slate-600 dark:text-slate-400">{item.period}</td>
+                  <td className="px-3 py-3"><span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900 dark:bg-white/[0.07] dark:text-slate-300">{item.category}</span></td>
                   <td className="px-3 py-3 font-bold text-slate-900 dark:text-white">{item.line_item}</td>
                   <td className="font-mono-num px-3 py-3 text-right">{item.budget_bn !== null ? formatMoneyBn(item.budget_bn, currencyMode, fxRate) : '—'}</td>
                   <td className="font-mono-num px-3 py-3 text-right font-bold text-amber-700 dark:text-amber-300">{item.actual_bn !== null ? formatMoneyBn(item.actual_bn, currencyMode, fxRate) : 'Pending'}</td>
                   <td className="px-3 py-3">
-                    <div className="text-[11px] text-slate-600 dark:text-emerald-200/75">{item.note}</div>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-400">{item.note}</div>
                     <div className="mt-1.5"><SourcePills ids={item.source_ids} compact /></div>
                   </td>
                 </tr>

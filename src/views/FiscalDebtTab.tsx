@@ -153,7 +153,7 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
             <h2 className="font-editorial text-xl font-bold text-slate-900 dark:text-white">
               Each Year&apos;s Katsina State Budget (FY 2023 → FY 2026)
             </h2>
-            <p className="text-xs text-slate-600 dark:text-emerald-200/75">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Compare every approved budget&apos;s Capital vs. Recurrent split against actual revenue and execution performance.
             </p>
           </div>
@@ -175,13 +175,13 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
                       Cap Exec: {fy.capital_execution_pct.toFixed(1)}%
                     </span>
                   </div>
-                  <div className="mt-2 text-xs font-semibold text-slate-600 dark:text-emerald-200/80">
+                  <div className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
                     {fy.budget_theme}
                   </div>
                   <div className="font-mono-num mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">
                     {formatMoneyBn(fy.revised_budget, currencyMode, fxRate)}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-emerald-300/70">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
                     Initial: {formatMoneyBn(fy.approved_budget, currencyMode, fxRate)}
                   </div>
 
@@ -189,35 +189,35 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
                   <div className="mt-3">
                     <div className="mb-1 flex justify-between text-[10px] font-semibold">
                       <span className="text-[#008751] dark:text-emerald-300">Capital {capPctPlan}%</span>
-                      <span className="text-slate-500 dark:text-emerald-200/70">Recurrent {recPctPlan}%</span>
+                      <span className="text-slate-500 dark:text-slate-400">Recurrent {recPctPlan}%</span>
                     </div>
-                    <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-emerald-950">
+                    <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-[#161922]">
                       <div style={{ width: `${capPctPlan}%` }} className="bg-[#008751] dark:bg-emerald-500" />
                       <div style={{ width: `${recPctPlan}%` }} className="bg-slate-400 dark:bg-slate-600" />
                     </div>
                   </div>
 
-                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-[#f5faf7] p-2.5 text-[11px] dark:bg-emerald-950/40">
+                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-[#f5faf7] p-2.5 text-[11px] dark:bg-[#161922]">
                     <div>
-                      <div className="text-[10px] text-slate-500 dark:text-emerald-300/60">Actual Rev</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">Actual Rev</div>
                       <div className="font-mono-num font-bold text-slate-900 dark:text-white">
                         {formatMoneyBn(fy.total_state_revenue_actual, currencyMode, fxRate)}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-slate-500 dark:text-emerald-300/60">Actual Capital</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">Actual Capital</div>
                       <div className="font-mono-num font-bold text-[#006b3f] dark:text-emerald-300">
                         {formatMoneyBn(fy.actual_capital_exp, currencyMode, fxRate)}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-slate-500 dark:text-emerald-300/60">State IGR</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">State IGR</div>
                       <div className="font-mono-num font-bold text-teal-700 dark:text-cyan-300">
                         {formatMoneyBn(fy.state_igr_actual, currencyMode, fxRate)}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-slate-500 dark:text-emerald-300/60">34-LGA FAAC</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">34-LGA FAAC</div>
                       <div className="font-mono-num font-bold text-sky-700 dark:text-sky-300">
                         {formatMoneyBn(fy.lga_faac_inflow, currencyMode, fxRate)}
                       </div>
@@ -225,7 +225,7 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
                   </div>
                 </div>
 
-                <div className="mt-3 border-t border-emerald-100 pt-2.5 dark:border-emerald-900/50">
+                <div className="mt-3 border-t border-emerald-100 pt-2.5 dark:border-white/[0.08]">
                   <SourcePills ids={fy.source_ids.slice(0, 3)} compact />
                 </div>
               </div>
@@ -244,12 +244,12 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
                 Monthly Federal Government Allocations (FAAC): State Govt vs. 34 LGAs (Jan 2024 – Jul 2026)
               </h2>
             </div>
-            <p className="mt-1 text-xs text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               Exact published monthly Abuja disbursements — State Net FAAC: <strong>₦136.69B</strong> (2024), <strong>₦203.25B</strong> (2025), <strong>₦135.78B</strong> (Jan–Jul 2026) side-by-side with 34-LGA monthly totals.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 p-1 text-xs dark:border-emerald-800 dark:bg-emerald-950">
+            <div className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 p-1 text-xs dark:border-white/[0.1] dark:bg-[#161922]">
               {(
                 [
                   ['2024', '2024'],
@@ -267,7 +267,7 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
                   className={`rounded-lg px-2.5 py-1 font-semibold transition ${
                     faacYear === yr
                       ? 'bg-[#008751] text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-emerald-200'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
                   }`}
                 >
                   {lbl}
@@ -289,9 +289,9 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
         <EChartBox option={monthlyFederalFaacOption} height={330} />
 
         {/* Exact Monthly Federal FAAC Table (Responsive horizontal scroll + crisp numbers) */}
-        <div className="mt-4 overflow-x-auto rounded-xl border border-emerald-100 dark:border-emerald-900/60">
+        <div className="mt-4 overflow-x-auto rounded-xl border border-emerald-100 dark:border-white/[0.08]">
           <table className="w-full text-left text-xs">
-            <thead className="bg-emerald-50 text-[10.5px] uppercase tracking-wider text-emerald-950 dark:bg-emerald-950/70 dark:text-emerald-300">
+            <thead className="bg-emerald-50 text-[10.5px] uppercase tracking-wider text-emerald-950 dark:bg-[#161922] dark:text-emerald-300">
               <tr>
                 <th className="px-3.5 py-2.5">Month</th>
                 <th className="px-3 py-2.5 text-right">State Statutory</th>
@@ -304,12 +304,12 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
                 <th className="px-3 py-2.5">Source</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-emerald-100 text-slate-800 dark:divide-emerald-900/50 dark:text-emerald-100">
+            <tbody className="divide-y divide-emerald-100 text-slate-800 dark:divide-white/[0.07] dark:text-slate-100">
               {filteredMonthlyState.map((m, idx) => {
                 const lgaM = filteredMonthlyLga[idx];
                 const combined = m.net_bn + (lgaM?.net_bn ?? 0);
                 return (
-                  <tr key={m.month} className="hover:bg-emerald-50/60 dark:hover:bg-emerald-950/35">
+                  <tr key={m.month} className="hover:bg-emerald-50/60 dark:hover:bg-white/[0.05]">
                     <td className="font-mono-num px-3.5 py-2 font-bold text-slate-900 dark:text-white">{m.label}</td>
                     <td className="font-mono-num px-3 py-2 text-right">{m.statutory_bn !== null ? formatMoneyBn(m.statutory_bn, currencyMode, fxRate) : '—'}</td>
                     <td className="font-mono-num px-3 py-2 text-right text-teal-700 dark:text-cyan-300">{m.vat_bn !== null ? formatMoneyBn(m.vat_bn, currencyMode, fxRate) : '—'}</td>
@@ -337,7 +337,7 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
               <h3 className="font-editorial text-lg font-bold text-slate-900 dark:text-white">
                 Top 6 Priority Sectors: Approved Budgets (2024 → 2026)
               </h3>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-emerald-200/75">
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                 Education leads at ₦156.3B in 2026, followed by Works (₦117.1B) and Agriculture (₦78.6B).
               </p>
             </div>
@@ -354,7 +354,7 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
               <h3 className="font-editorial text-lg font-bold text-slate-900 dark:text-white">
                 BPR Priority Check: Debt &amp; Overheads vs. Social Actuals
               </h3>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-emerald-200/75">
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                 Audited directly from Katsina BPRs by SolaceBase &amp; WikkiTimes.
               </p>
             </div>
@@ -371,7 +371,7 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
 
       {/* Debt Dynamics Cards */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="civic-card rounded-2xl border-emerald-200 p-4 dark:border-emerald-800/60">
+        <div className="civic-card rounded-2xl border-emerald-200 p-4 dark:border-white/[0.1]">
           <div className="flex items-center justify-between text-xs font-bold text-[#008751] dark:text-emerald-300">
             <span>Domestic Debt Cut (~77%)</span>
             <ArrowDownRight className="h-4 w-4" />
@@ -379,7 +379,7 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
           <div className="font-mono-num mt-1.5 text-xl font-extrabold text-slate-900 dark:text-white">
             {formatMoneyBn(62, currencyMode, fxRate)} → {formatMoneyBn(14.11, currencyMode, fxRate)}
           </div>
-          <p className="mt-1 text-xs text-slate-600 dark:text-emerald-200/75">
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
             Legacy domestic facilities &amp; Sukuk bonds paid down through end-2025.
           </p>
           <div className="mt-2.5"><SourcePills ids={['SRC-08']} compact /></div>
@@ -393,7 +393,7 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
           <div className="font-mono-num mt-1.5 text-xl font-extrabold text-slate-900 dark:text-white">
             {formatMoneyBn(24.24, currencyMode, fxRate)}
           </div>
-          <p className="mt-1 text-xs text-slate-600 dark:text-emerald-200/75">
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
             FX devaluation lifted combined debt stock to ~₦156.3B (2024 DSA-DMS) and servicing absorbed over half of ₦43.82B 9M 2026 IGR.
           </p>
           <div className="mt-2.5"><SourcePills ids={['SRC-04', 'SRC-08']} compact /></div>
@@ -407,7 +407,7 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
           <div className="font-mono-num mt-1.5 text-xl font-extrabold text-amber-700 dark:text-amber-300">
             {formatMoneyBn(84.74, currencyMode, fxRate)} variance
           </div>
-          <p className="mt-1 text-xs text-slate-600 dark:text-emerald-200/75">
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
             FY24 BPR surplus was ₦123.85B (₦529.33B rev − ₦405.48B exp), while FY25 opened with ₦39.11B — requires audited cashflow notes.
           </p>
           <div className="mt-2.5"><SourcePills ids={['SRC-03']} compact /></div>

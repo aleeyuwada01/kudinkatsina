@@ -202,7 +202,7 @@ export const ShareCardsTab: React.FC = () => {
     <div className="animate-tab-in space-y-6">
       {/* VIRAL CIVIC SHARE CARDS HERO STUDIO */}
       <section className="civic-card relative overflow-hidden rounded-3xl p-5 sm:p-7">
-        <div className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl dark:bg-emerald-400/20" />
+        <div className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl dark:bg-white/[0.03]" />
 
         <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
           <div className="space-y-2.5">
@@ -222,7 +222,7 @@ export const ShareCardsTab: React.FC = () => {
                 : 'Civic Know-How Puzzle Cards (111+) — Download & Share to Spark Reasoning'}
             </h1>
 
-            <p className="max-w-3xl text-sm font-medium leading-relaxed text-slate-700 dark:text-emerald-100/85">
+            <p className="max-w-3xl text-sm font-medium leading-relaxed text-slate-700 dark:text-slate-200">
               {isHa
                 ? 'Kowane kati yana nuna ainihin alkaluman kashe kuɗi da ke da tambaya (?), tare da kwatanta ainihin ci gaban da za a samu idan aka kashe kuɗin da gaskiya — a shirye don WhatsApp, X, Instagram da Facebook.'
                 : 'Every card spotlights a verified spending item, disclosure gap, or LGA inflow that feels off — paired with what true transformation that exact money could deliver instead. Download crisp 1080×1350 PNG posters stamped with www.kudinkasina.com.ng and share everywhere.'}
@@ -232,7 +232,7 @@ export const ShareCardsTab: React.FC = () => {
           {/* Controls: Language + Poster Theme + Shuffle */}
           <div className="flex shrink-0 flex-wrap items-center gap-2.5">
             {/* EN / HA toggle */}
-            <div className="inline-flex items-center rounded-2xl border border-emerald-300 bg-emerald-50 p-1 dark:border-emerald-500/30 dark:bg-[#071c14]">
+            <div className="inline-flex items-center rounded-2xl border border-emerald-300 bg-emerald-50 p-1 dark:border-white/[0.09] dark:bg-[#161922]">
               <button
                 type="button"
                 onClick={() => {
@@ -240,7 +240,7 @@ export const ShareCardsTab: React.FC = () => {
                   setLang('en');
                 }}
                 className={`touch-press inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                  lang === 'en' ? 'bg-[#008751] text-white shadow-sm' : 'text-slate-600 dark:text-emerald-200/80'
+                  lang === 'en' ? 'bg-[#008751] text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
                 <Languages className="h-3.5 w-3.5" />
@@ -253,7 +253,7 @@ export const ShareCardsTab: React.FC = () => {
                   setLang('ha');
                 }}
                 className={`touch-press rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                  lang === 'ha' ? 'bg-[#008751] text-white shadow-sm' : 'text-slate-600 dark:text-emerald-200/80'
+                  lang === 'ha' ? 'bg-[#008751] text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
                 Hausa
@@ -261,9 +261,9 @@ export const ShareCardsTab: React.FC = () => {
             </div>
 
             {/* Poster PNG Color Theme Picker */}
-            <div className="inline-flex items-center gap-1.5 rounded-2xl border border-emerald-300 bg-white px-3 py-1.5 dark:border-emerald-500/30 dark:bg-[#071c14]">
+            <div className="inline-flex items-center gap-1.5 rounded-2xl border border-emerald-300 bg-white px-3 py-1.5 dark:border-white/[0.09] dark:bg-[#161922]">
               <Palette className="h-3.5 w-3.5 text-[#008751] dark:text-emerald-400" />
-              <span className="text-[11px] font-bold text-slate-600 dark:text-emerald-200">PNG:</span>
+              <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">PNG:</span>
               {POSTER_THEMES.map((t) => (
                 <button
                   key={t.id}
@@ -274,7 +274,7 @@ export const ShareCardsTab: React.FC = () => {
                     setPosterTheme(t.id);
                   }}
                   className={`h-5 w-5 rounded-full border-2 transition ${t.swatch} ${
-                    posterTheme === t.id ? 'scale-115 ring-2 ring-emerald-400 ring-offset-2 ring-offset-white dark:ring-offset-[#071c14]' : 'opacity-70 hover:opacity-100'
+                    posterTheme === t.id ? 'scale-115 ring-2 ring-emerald-400 ring-offset-2 ring-offset-white dark:ring-offset-[#111318]' : 'opacity-70 hover:opacity-100'
                   }`}
                 />
               ))}
@@ -292,10 +292,10 @@ export const ShareCardsTab: React.FC = () => {
         </div>
 
         {/* Search & Sector Filter Bar */}
-        <div className="mt-5 space-y-3 border-t border-emerald-200/80 pt-4 dark:border-emerald-500/20">
+        <div className="mt-5 space-y-3 border-t border-emerald-200/80 pt-4 dark:border-white/[0.09]">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-emerald-300/60" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-400" />
               <input
                 type="text"
                 value={search}
@@ -308,11 +308,11 @@ export const ShareCardsTab: React.FC = () => {
                     ? 'Nemo kati ta ƙaramar hukuma (Daura, Funtua, Batsari), tafiye-tafiye, tsaro, ko aiki...'
                     : 'Search 111 cards by LGA (Daura, Funtua, Jibia...), sector (Travel, Security, Roads, Zobe, TSA)...'
                 }
-                className="w-full rounded-2xl border border-emerald-300/80 bg-[#f7fbf8] py-2.5 pr-4 pl-10 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:border-[#008751] focus:outline-none sm:text-sm dark:border-emerald-500/25 dark:bg-[#071c14] dark:text-white dark:placeholder-emerald-300/50"
+                className="w-full rounded-2xl border border-emerald-300/80 bg-[#f7fbf8] py-2.5 pr-4 pl-10 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:border-[#008751] focus:outline-none sm:text-sm dark:border-white/[0.09] dark:bg-[#161922] dark:text-white dark:placeholder-slate-500"
               />
             </div>
 
-            <div className="font-mono-num shrink-0 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2 text-xs font-bold text-[#005c37] dark:border-emerald-500/25 dark:bg-[#071c14] dark:text-emerald-300">
+            <div className="font-mono-num shrink-0 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2 text-xs font-bold text-[#005c37] dark:border-white/[0.09] dark:bg-[#161922] dark:text-emerald-300">
               Showing {visibleCards.length} of {filteredCards.length} cards
             </div>
           </div>
@@ -334,7 +334,7 @@ export const ShareCardsTab: React.FC = () => {
                   className={`touch-press inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                     active
                       ? 'bg-[#008751] text-white shadow-sm'
-                      : 'border border-emerald-200 bg-white text-slate-700 hover:border-[#008751] dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-200'
+                      : 'border border-emerald-200 bg-white text-slate-700 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300'
                   }`}
                 >
                   <span>{sec}</span>
@@ -354,7 +354,7 @@ export const ShareCardsTab: React.FC = () => {
 
       {/* VIRAL PUZZLE QUOTE CARDS GRID */}
       {visibleCards.length === 0 ? (
-        <div className="civic-card rounded-3xl p-10 text-center text-sm font-semibold text-slate-600 dark:text-emerald-200">
+        <div className="civic-card rounded-3xl p-10 text-center text-sm font-semibold text-slate-600 dark:text-slate-300">
           No cards match "{search}". Clear your search to browse all {allCards.length} verified cards.
         </div>
       ) : (
@@ -388,13 +388,13 @@ export const ShareCardsTab: React.FC = () => {
                       <Sparkles className="h-2.5 w-2.5" />
                       {isHa ? card.eyebrowHa : card.eyebrow}
                     </span>
-                    <span className="font-mono-num shrink-0 text-[11px] font-bold text-slate-400 dark:text-emerald-300/60">
+                    <span className="font-mono-num shrink-0 text-[11px] font-bold text-slate-400 dark:text-slate-400">
                       #{String(card.number).padStart(3, '0')}
                     </span>
                   </div>
 
                   {/* Punchy Bold Headline Stat */}
-                  <div className="rounded-2xl border border-emerald-200/80 bg-[#f4faf6] px-3.5 py-2.5 dark:border-emerald-500/20 dark:bg-[#061c14]">
+                  <div className="rounded-2xl border border-emerald-200/80 bg-[#f4faf6] px-3.5 py-2.5 dark:border-white/[0.09] dark:bg-[#14171f]">
                     <div className="font-mono-num text-base font-bold tracking-tight text-[#006b3f] sm:text-lg dark:text-emerald-300">
                       {card.statHighlight}
                     </div>
@@ -427,13 +427,13 @@ export const ShareCardsTab: React.FC = () => {
                   </div>
 
                   {/* Reflection Question */}
-                  <p className="text-[11.5px] font-semibold italic text-slate-600 dark:text-emerald-200/80">
+                  <p className="text-[11.5px] font-semibold italic text-slate-600 dark:text-slate-400">
                     {card.reflectionPrompt}
                   </p>
                 </div>
 
                 {/* Card Footer: Sources + URL Watermark + Social Share Actions */}
-                <div className="relative mt-4 space-y-3 border-t border-emerald-200/80 pt-3.5 dark:border-emerald-500/20">
+                <div className="relative mt-4 space-y-3 border-t border-emerald-200/80 pt-3.5 dark:border-white/[0.09]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <SourcePills ids={card.sourceIds.slice(0, 3)} compact />
                     <span className="font-mono-num text-[11px] font-bold text-[#006b3f] dark:text-emerald-400">
@@ -483,7 +483,7 @@ export const ShareCardsTab: React.FC = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => haptics.tap()}
-                        className="touch-press rounded-lg border border-slate-300 bg-slate-100 px-2 py-1 font-bold text-slate-800 hover:bg-slate-900 hover:text-white dark:border-emerald-500/25 dark:bg-[#082017] dark:text-emerald-100"
+                        className="touch-press rounded-lg border border-slate-300 bg-slate-100 px-2 py-1 font-bold text-slate-800 hover:bg-slate-900 hover:text-white dark:border-white/[0.09] dark:bg-[#181c26] dark:text-slate-100"
                       >
                         X / Twitter
                       </a>
@@ -506,7 +506,7 @@ export const ShareCardsTab: React.FC = () => {
                           setPreviewCard(card);
                         }}
                         title="Preview 1080x1350 HD Poster"
-                        className="touch-press inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 py-1 font-bold text-slate-700 hover:border-[#008751] dark:border-emerald-500/25 dark:bg-[#071c14] dark:text-emerald-200"
+                        className="touch-press inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 py-1 font-bold text-slate-700 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300"
                       >
                         <Eye className="h-3 w-3" />
                         <span>HD</span>
@@ -516,7 +516,7 @@ export const ShareCardsTab: React.FC = () => {
                         type="button"
                         onClick={() => handleCopyCaption(card)}
                         title="Copy formatted social text"
-                        className="touch-press inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 py-1 font-bold text-slate-700 hover:border-[#008751] dark:border-emerald-500/25 dark:bg-[#071c14] dark:text-emerald-200"
+                        className="touch-press inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 py-1 font-bold text-slate-700 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300"
                       >
                         {copiedId === card.id ? (
                           <Check className="h-3 w-3 text-emerald-500" />
@@ -558,7 +558,7 @@ export const ShareCardsTab: React.FC = () => {
               haptics.tap();
               setVisibleCount(filteredCards.length);
             }}
-            className="touch-press rounded-2xl border border-emerald-300 bg-white px-5 py-3 text-xs font-bold text-[#006b3f] hover:border-[#008751] dark:border-emerald-500/30 dark:bg-[#071c14] dark:text-emerald-300"
+            className="touch-press rounded-2xl border border-emerald-300 bg-white px-5 py-3 text-xs font-bold text-[#006b3f] hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:text-emerald-300"
           >
             {isHa ? `Nuna Duka (${filteredCards.length})` : `Show All ${filteredCards.length} Cards`}
           </button>
@@ -574,29 +574,29 @@ export const ShareCardsTab: React.FC = () => {
           onClick={() => setPreviewCard(null)}
         >
           <div
-            className="animate-tab-in flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-emerald-500/35 bg-white shadow-2xl dark:bg-[#051811]"
+            className="animate-tab-in flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-emerald-500/35 bg-white shadow-2xl dark:bg-[#111318]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-2 border-b border-emerald-200 px-5 py-3.5 dark:border-emerald-500/20">
+            <div className="flex items-center justify-between gap-2 border-b border-emerald-200 px-5 py-3.5 dark:border-white/[0.09]">
               <div>
                 <div className="text-sm font-bold text-slate-900 dark:text-white">
                   1080×1350 HD Social Poster Studio ({previewCard.id})
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-emerald-300/70">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   Switch theme or language below, then download or share directly
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewCard(null)}
-                className="rounded-xl border border-emerald-200 p-1.5 text-slate-600 dark:border-emerald-500/25 dark:text-emerald-200"
+                className="rounded-xl border border-emerald-200 p-1.5 text-slate-600 dark:border-white/[0.09] dark:text-slate-300"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Theme + Language live switcher */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/70 bg-[#f6fbf8] px-5 py-2.5 dark:border-emerald-500/15 dark:bg-[#04120c]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/70 bg-[#f6fbf8] px-5 py-2.5 dark:border-white/[0.09] dark:bg-[#0c0e13]">
               <div className="flex items-center gap-1.5">
                 {POSTER_THEMES.map((t) => (
                   <button
@@ -609,7 +609,7 @@ export const ShareCardsTab: React.FC = () => {
                     className={`rounded-xl px-2.5 py-1 text-[11px] font-bold transition ${
                       posterTheme === t.id
                         ? 'bg-[#008751] text-white'
-                        : 'border border-emerald-200 bg-white text-slate-700 dark:border-emerald-500/20 dark:bg-[#082017] dark:text-emerald-200'
+                        : 'border border-emerald-200 bg-white text-slate-700 dark:border-white/[0.09] dark:bg-[#181c26] dark:text-slate-300'
                     }`}
                   >
                     {t.label}
@@ -629,7 +629,7 @@ export const ShareCardsTab: React.FC = () => {
                     className={`rounded-xl px-2.5 py-1 text-[11px] font-bold uppercase ${
                       lang === l
                         ? 'bg-[#008751] text-white'
-                        : 'border border-emerald-200 bg-white text-slate-700 dark:border-emerald-500/20 dark:bg-[#082017] dark:text-emerald-200'
+                        : 'border border-emerald-200 bg-white text-slate-700 dark:border-white/[0.09] dark:bg-[#181c26] dark:text-slate-300'
                     }`}
                   >
                     {l === 'en' ? 'English' : 'Hausa'}
@@ -654,7 +654,7 @@ export const ShareCardsTab: React.FC = () => {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200 px-5 py-3.5 dark:border-emerald-500/20">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200 px-5 py-3.5 dark:border-white/[0.09]">
               <span className="font-mono-num text-xs font-bold text-[#006b3f] dark:text-emerald-300">
                 {SITE_DISPLAY_URL}
               </span>

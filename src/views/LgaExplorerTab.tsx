@@ -204,26 +204,26 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
               <h2 className="font-editorial text-lg font-bold text-slate-900 dark:text-white">
                 Interactive Katsina State &amp; 34-LGA Explorer Map
               </h2>
-              <p className="text-xs text-slate-600 dark:text-emerald-200/75">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Locked strictly to Katsina State borders — pinch/zoom or tap any of the 34 LGAs to fly there.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
-              <div className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 p-0.5 text-[10.5px] dark:border-emerald-800 dark:bg-emerald-950">
+              <div className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 p-0.5 text-[10.5px] dark:border-white/[0.1] dark:bg-[#161922]">
                 <button
                   onClick={() => { haptics.tap(); setMapEngine('mapbox'); }}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-semibold ${mapEngine === 'mapbox' ? 'bg-[#008751] text-white' : 'text-slate-600 dark:text-emerald-200'}`}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-semibold ${mapEngine === 'mapbox' ? 'bg-[#008751] text-white' : 'text-slate-600 dark:text-slate-300'}`}
                 >
                   <Globe2 className="h-3 w-3" /> Live Map
                 </button>
                 <button
                   onClick={() => { haptics.tap(); setMapEngine('schematic'); }}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-semibold ${mapEngine === 'schematic' ? 'bg-[#008751] text-white' : 'text-slate-600 dark:text-emerald-200'}`}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-semibold ${mapEngine === 'schematic' ? 'bg-[#008751] text-white' : 'text-slate-600 dark:text-slate-300'}`}
                 >
                   <MapIcon className="h-3 w-3" /> Offline SVG
                 </button>
               </div>
-              <div className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 p-0.5 text-[10.5px] dark:border-emerald-800 dark:bg-emerald-950">
+              <div className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 p-0.5 text-[10.5px] dark:border-white/[0.1] dark:bg-[#161922]">
                 {(
                   [
                     ['faac', 'FAAC'],
@@ -235,7 +235,7 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
                   <button
                     key={m}
                     onClick={() => { haptics.tap(); setColorMode(m); }}
-                    className={`rounded-lg px-2 py-1 font-semibold ${colorMode === m ? 'bg-[#008751] text-white' : 'text-slate-600 dark:text-emerald-200'}`}
+                    className={`rounded-lg px-2 py-1 font-semibold ${colorMode === m ? 'bg-[#008751] text-white' : 'text-slate-600 dark:text-slate-300'}`}
                   >
                     {label}
                   </button>
@@ -265,7 +265,7 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
-                  <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200">
+                  <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-900 dark:bg-white/[0.07] dark:text-slate-300">
                     {selectedLga.zone}
                   </span>
                   <span className={`rounded-md px-2 py-0.5 font-semibold ${tierBadge(selectedLga.security_tier)}`}>
@@ -281,7 +281,7 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
                       const found = LEDGER_DATA.lgas.find((l) => l.name === e.target.value);
                       if (found) setSelectedLga(found);
                     }}
-                    className="font-editorial rounded-xl border border-emerald-200 bg-white px-2.5 py-1 text-xl font-bold text-slate-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-white"
+                    className="font-editorial rounded-xl border border-emerald-200 bg-white px-2.5 py-1 text-xl font-bold text-slate-900 dark:border-white/[0.1] dark:bg-[#161922] dark:text-white"
                   >
                     {sortedLgas.map((l) => (
                       <option key={l.name} value={l.name}>{l.name} LGA</option>
@@ -292,48 +292,48 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
               <SourcePills ids={selectedLga.source_ids.slice(0, 3)} compact />
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs sm:grid-cols-4 dark:border-emerald-900/60 dark:bg-emerald-950/35">
+            <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs sm:grid-cols-4 dark:border-white/[0.08] dark:bg-[#161922]">
               <div>
-                <div className="text-[10px] uppercase text-slate-500 dark:text-emerald-300/60">38m Cumul.</div>
+                <div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">38m Cumul.</div>
                 <div className="font-mono-num mt-0.5 text-base font-bold text-[#006b3f] dark:text-emerald-300">
                   {formatMoneyBn(selectedLga.cum_38m_net_bn, currencyMode, fxRate)}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] uppercase text-slate-500 dark:text-emerald-300/60">Avg/Mo (25–26)</div>
+                <div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">Avg/Mo (25–26)</div>
                 <div className="font-mono-num mt-0.5 text-base font-bold text-sky-700 dark:text-sky-300">
                   {currencyMode === 'USD_M' ? `$${(selectedLga.avg_monthly_25_26_m / fxRate).toFixed(2)}M` : `₦${selectedLga.avg_monthly_25_26_m}M`}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] uppercase text-slate-500 dark:text-emerald-300/60">Share %</div>
+                <div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">Share %</div>
                 <div className="font-mono-num mt-0.5 text-base font-bold text-slate-900 dark:text-white">{selectedLga.rmfac_share_pct}%</div>
               </div>
               <div>
-                <div className="text-[10px] uppercase text-slate-500 dark:text-emerald-300/60">Wards · Pop</div>
-                <div className="font-mono-num mt-0.5 text-sm font-bold text-slate-800 dark:text-emerald-100">
+                <div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">Wards · Pop</div>
+                <div className="font-mono-num mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">
                   {selectedLga.wards}w · {(selectedLga.pop_proj / 1000).toFixed(0)}k
                 </div>
               </div>
             </div>
 
             {selectedLga.verified_anchor && (
-              <div className="mt-2.5 rounded-xl border border-[#008751]/30 bg-emerald-50 px-3 py-2 text-[11px] text-emerald-950 dark:border-emerald-700/50 dark:bg-emerald-950/50 dark:text-emerald-200">
+              <div className="mt-2.5 rounded-xl border border-[#008751]/30 bg-emerald-50 px-3 py-2 text-[11px] text-emerald-950 dark:border-white/[0.12] dark:bg-[#161922] dark:text-slate-300">
                 <strong>Verified Published FAAC Anchor:</strong> {selectedLga.verified_anchor.window}
               </div>
             )}
 
             <div className="mt-3">
-              <div className="text-xs font-bold text-slate-700 dark:text-emerald-200">
+              <div className="text-xs font-bold text-slate-700 dark:text-slate-300">
                 {selectedLga.name} LGA — 31-Month Abuja Inflow Trend
               </div>
               <EChartBox option={selectedLgaMonthlyOption} height={195} />
             </div>
 
-            <div className="mt-2 rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 dark:border-emerald-900/60 dark:bg-emerald-950/35">
+            <div className="mt-2 rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 dark:border-white/[0.08] dark:bg-[#161922]">
               <div className="mb-2 flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-800 dark:text-emerald-100">{selectedLga.name} Monthly Inflows</span>
-                <div className="inline-flex rounded-lg border border-emerald-200 bg-white p-0.5 text-[10px] dark:border-emerald-800 dark:bg-emerald-950">
+                <span className="font-bold text-slate-800 dark:text-slate-100">{selectedLga.name} Monthly Inflows</span>
+                <div className="inline-flex rounded-lg border border-emerald-200 bg-white p-0.5 text-[10px] dark:border-white/[0.1] dark:bg-[#161922]">
                   {(['2024', '2025', '2026'] as const).map((y) => (
                     <button
                       key={y}
@@ -349,8 +349,8 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
                 {selectedMonthsRows.map((m) => {
                   const valM = selectedLga.monthly_inflows_m[m.month as keyof typeof selectedLga.monthly_inflows_m] ?? 0;
                   return (
-                    <div key={m.month} className="rounded-lg border border-emerald-100 bg-white px-2 py-1.5 text-[11px] dark:border-emerald-900/60 dark:bg-emerald-950/60">
-                      <div className="text-[10px] text-slate-500 dark:text-emerald-300/70">{m.label}</div>
+                    <div key={m.month} className="rounded-lg border border-emerald-100 bg-white px-2 py-1.5 text-[11px] dark:border-white/[0.08] dark:bg-[#161922]">
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">{m.label}</div>
                       <div className="font-mono-num font-bold text-slate-900 dark:text-white">
                         {currencyMode === 'USD_M' ? `$${(valM / fxRate).toFixed(2)}M` : `₦${valM.toFixed(1)}M`}
                       </div>
@@ -387,12 +387,12 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
                 All 34 LGAs × Monthly FAAC Heatmap (Tap Any Cell to Inspect)
               </h2>
             </div>
-            <p className="mt-0.5 text-xs text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
               Every verified monthly pool split across all 34 councils (pinned to verified anchors for Katsina, Funtua, Baure &amp; Dandume + statutory RMFAC formula).
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 p-1 text-xs dark:border-emerald-800 dark:bg-emerald-950">
+            <div className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 p-1 text-xs dark:border-white/[0.1] dark:bg-[#161922]">
               {(
                 [
                   ['2024', '2024'],
@@ -404,7 +404,7 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
                 <button
                   key={yr}
                   onClick={() => { haptics.tap(); setHeatmapYear(yr); }}
-                  className={`rounded-lg px-2.5 py-1 font-semibold ${heatmapYear === yr ? 'bg-[#008751] text-white' : 'text-slate-600 dark:text-emerald-200'}`}
+                  className={`rounded-lg px-2.5 py-1 font-semibold ${heatmapYear === yr ? 'bg-[#008751] text-white' : 'text-slate-600 dark:text-slate-300'}`}
                 >
                   {lbl}
                 </button>
@@ -440,7 +440,7 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
 
       {/* Transparency Alert + Complete 34-LGA Directory */}
       <div className="civic-card overflow-hidden rounded-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-100 px-5 py-4 dark:border-emerald-900/60">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-100 px-5 py-4 dark:border-white/[0.08]">
           <div>
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
@@ -450,13 +450,13 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
             </div>
           </div>
           <div className="flex flex-wrap gap-2 text-xs">
-            <select value={zoneFilter} onChange={(e) => { haptics.tap(); setZoneFilter(e.target.value); }} className="rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-slate-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100">
+            <select value={zoneFilter} onChange={(e) => { haptics.tap(); setZoneFilter(e.target.value); }} className="rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-slate-800 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-100">
               <option value="All">All 3 Senatorial Zones</option>
               <option value="Katsina North (Daura)">Daura Zone (12)</option>
               <option value="Katsina Central">Katsina Central (11)</option>
               <option value="Katsina South (Funtua)">Funtua Zone (11)</option>
             </select>
-            <select value={tierFilter} onChange={(e) => { haptics.tap(); setTierFilter(e.target.value); }} className="rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-slate-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100">
+            <select value={tierFilter} onChange={(e) => { haptics.tap(); setTierFilter(e.target.value); }} className="rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-slate-800 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-100">
               <option value="All">All Security Tiers</option>
               <option value="Frontline">Primary Frontline (8)</option>
               <option value="Adjacent / Vulnerable">Adjacent / Vulnerable (9)</option>
@@ -466,7 +466,7 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
         </div>
         <div className="max-h-[440px] overflow-auto">
           <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 z-10 bg-emerald-50 text-[10.5px] uppercase tracking-wider text-emerald-950 dark:bg-emerald-950 dark:text-emerald-300">
+            <thead className="sticky top-0 z-10 bg-emerald-50 text-[10.5px] uppercase tracking-wider text-emerald-950 dark:bg-[#161922] dark:text-emerald-300">
               <tr>
                 <th className="px-4 py-3">LGA &amp; Zone</th>
                 <th className="px-3 py-3 text-right">Share %</th>
@@ -477,19 +477,19 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
                 <th className="px-3 py-3">Security &amp; Sources</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-emerald-100 text-slate-800 dark:divide-emerald-900/50 dark:text-emerald-100">
+            <tbody className="divide-y divide-emerald-100 text-slate-800 dark:divide-white/[0.07] dark:text-slate-100">
               {filteredLgas.map((l) => (
                 <tr
                   key={l.name}
                   onClick={() => { haptics.select(); setSelectedLga(l); }}
-                  className={`cursor-pointer transition ${selectedLga.name === l.name ? 'bg-emerald-100/70 dark:bg-emerald-900/40' : 'hover:bg-emerald-50/70 dark:hover:bg-emerald-950/40'}`}
+                  className={`cursor-pointer transition ${selectedLga.name === l.name ? 'bg-emerald-100/70 dark:bg-white/[0.07]' : 'hover:bg-emerald-50/70 dark:hover:bg-white/[0.05]'}`}
                 >
                   <td className="px-4 py-2.5">
                     <div className="flex items-center gap-1.5 font-bold text-slate-900 dark:text-white">
                       {l.name}
                       {l.verified_anchor && <span className="rounded bg-[#008751] px-1.5 py-0.5 text-[9px] text-white">ANCHOR</span>}
                     </div>
-                    <div className="text-[10px] text-slate-500 dark:text-emerald-300/70">{l.zone} · {l.wards}w · {(l.pop_proj / 1000).toFixed(0)}k</div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400">{l.zone} · {l.wards}w · {(l.pop_proj / 1000).toFixed(0)}k</div>
                   </td>
                   <td className="font-mono-num px-3 py-2.5 text-right">{l.rmfac_share_pct}%</td>
                   <td className="font-mono-num px-3 py-2.5 text-right">{formatMoneyBn(l.est_2024_net_bn, currencyMode, fxRate)}</td>

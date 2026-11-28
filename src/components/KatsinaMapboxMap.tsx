@@ -573,7 +573,7 @@ export const KatsinaMapboxMap: React.FC<KatsinaMapboxMapProps> = ({
               key={cam.id}
               type="button"
               onClick={() => flyToZone(cam)}
-              className="touch-press shrink-0 rounded-full border border-indigo-200 bg-white px-3 py-1 text-[11px] font-bold text-slate-800 shadow-xs hover:border-[#8676ff] dark:border-indigo-500/25 dark:bg-[#13132b] dark:text-indigo-100 dark:hover:border-[#00e5ff]"
+              className="touch-press shrink-0 rounded-full border border-indigo-200 bg-white px-3 py-1 text-[11px] font-bold text-slate-800 shadow-xs hover:border-[#8676ff] dark:border-indigo-500/25 dark:bg-[#161922] dark:text-indigo-100 dark:hover:border-[#00e5ff]"
             >
               {cam.label}
             </button>
@@ -605,7 +605,7 @@ export const KatsinaMapboxMap: React.FC<KatsinaMapboxMapProps> = ({
             className={`touch-press inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-bold transition ${
               showHexMatrix
                 ? 'border-[#8676ff]/50 bg-[#8676ff]/15 text-[#5b4ce2] dark:text-[#00e5ff]'
-                : 'border-indigo-200/70 bg-white text-slate-500 dark:border-white/10 dark:bg-[#101024] dark:text-indigo-300/60'
+                : 'border-indigo-200/70 bg-white text-slate-500 dark:border-white/10 dark:bg-[#14171f] dark:text-indigo-300/60'
             }`}
           >
             <Grid className="h-3 w-3" />
@@ -620,7 +620,7 @@ export const KatsinaMapboxMap: React.FC<KatsinaMapboxMapProps> = ({
             className={`touch-press inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-bold transition ${
               showLgaBorders
                 ? 'border-emerald-500/50 bg-emerald-500/15 text-[#006b3f] dark:text-[#10f5a8]'
-                : 'border-indigo-200/70 bg-white text-slate-500 dark:border-white/10 dark:bg-[#101024] dark:text-indigo-300/60'
+                : 'border-indigo-200/70 bg-white text-slate-500 dark:border-white/10 dark:bg-[#14171f] dark:text-indigo-300/60'
             }`}
           >
             <Layers className="h-3 w-3" />
@@ -677,7 +677,7 @@ export const KatsinaMapboxMap: React.FC<KatsinaMapboxMapProps> = ({
       </div>
 
       {/* Orion Map Legend Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200/60 bg-white/85 px-3.5 py-2 text-[11px] font-semibold text-slate-700 dark:border-indigo-500/20 dark:bg-[#111127]/90 dark:text-indigo-200">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200/60 bg-white/85 px-3.5 py-2 text-[11px] font-semibold text-slate-700 dark:border-indigo-500/20 dark:bg-[#14171f] dark:text-indigo-200">
         {colorMode === 'faac' && (
           <div className="flex flex-wrap items-center gap-3">
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#ff477e]" /> ≥₦18B Hotspot</span>

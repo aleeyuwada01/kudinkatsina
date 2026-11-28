@@ -386,7 +386,7 @@ export const AiChatTab: React.FC = () => {
     <div className="animate-tab-in space-y-5">
       {/* HERO AI COMMAND HEADER */}
       <section className="civic-card relative overflow-hidden rounded-3xl p-5 sm:p-6">
-        <div className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-emerald-500/12 blur-3xl dark:bg-emerald-400/18" />
+        <div className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-emerald-500/12 blur-3xl dark:bg-white/[0.03]" />
 
         <div className="relative flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="space-y-2">
@@ -399,7 +399,7 @@ export const AiChatTab: React.FC = () => {
                 <Languages className="h-3.5 w-3.5" />
                 Hausa & English Bilingual
               </span>
-              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono-num text-[10.5px] font-bold text-slate-700 dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-200">
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono-num text-[10.5px] font-bold text-slate-700 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300">
                 {knowledgeBase.length} Verified KB Docs · {liveItems.length} Live Wire Items
               </span>
             </div>
@@ -410,7 +410,7 @@ export const AiChatTab: React.FC = () => {
                 : 'Ask KudinKatsina AI — Bilingual OSINT Knowledge Base (Hausa & English)'}
             </h1>
 
-            <p className="max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-emerald-100/75">
+            <p className="max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-200">
               {uiIsHausa
                 ? "Yi hira da Google Gemini wanda aka haɗa kai-tsaye da tabbatattun bayanan kasafin kuɗin Katsina (2023–2026), ƙananan hukumomi 34, kuɗin FAAC na kowane wata, tafiye-tafiyen Gwamna, tsaro (₦36.85B+), da tambayoyin ayyuka (?)."
                 : 'Chat in English or Hausa with Google Gemini grounded strictly in our verified Katsina OSINT knowledge base — covering 2023–2026 budgets, all 34 LGAs, 31-month FAAC inflows, Governor travels, security spending, TSA transparency, 26 projects, and live scraped news.'}
@@ -422,7 +422,7 @@ export const AiChatTab: React.FC = () => {
             <div
               role="group"
               aria-label="Chat Language"
-              className="inline-flex items-center rounded-2xl border border-emerald-200 bg-emerald-50/85 p-1 text-xs dark:border-emerald-500/25 dark:bg-[#071c14]"
+              className="inline-flex items-center rounded-2xl border border-emerald-200 bg-emerald-50/85 p-1 text-xs dark:border-white/[0.09] dark:bg-[#161922]"
             >
               {(
                 [
@@ -441,7 +441,7 @@ export const AiChatTab: React.FC = () => {
                   className={`touch-press rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                     language === code
                       ? 'bg-[#008751] text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-emerald-200/75 dark:hover:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   {lbl}
@@ -469,14 +469,14 @@ export const AiChatTab: React.FC = () => {
 
         {/* Collapsible Gemini API Key / Vercel Setup Drawer */}
         {showKeyPanel && (
-          <div className="mt-4 rounded-2xl border border-emerald-200 bg-[#f7fbf8] p-4 text-xs dark:border-emerald-500/25 dark:bg-[#061912]">
+          <div className="mt-4 rounded-2xl border border-emerald-200 bg-[#f7fbf8] p-4 text-xs dark:border-white/[0.09] dark:bg-[#14171f]">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 font-extrabold text-slate-900 dark:text-white">
                   <ShieldCheck className="h-4 w-4 text-[#008751] dark:text-emerald-400" />
                   Google Gemini API Configuration (Server-Side + Optional Session Test Key)
                 </div>
-                <p className="text-[11.5px] leading-relaxed text-slate-600 dark:text-emerald-100/75">
+                <p className="text-[11.5px] leading-relaxed text-slate-600 dark:text-slate-200">
                   <strong>Production (Vercel / Local `.env`):</strong> Add{' '}
                   <code className="font-mono-num rounded bg-emerald-500/12 px-1.5 py-0.5 text-[#006b3f] dark:text-emerald-300">
                     GEMINI_API_KEY=your_key
@@ -500,7 +500,7 @@ export const AiChatTab: React.FC = () => {
                   value={sessionApiKey}
                   onChange={(e) => handleSaveSessionKey(e.target.value)}
                   placeholder="Optional session key (AIza...)"
-                  className="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 font-mono-num text-xs text-slate-900 placeholder-slate-400 focus:border-[#008751] focus:outline-none dark:border-emerald-500/30 dark:bg-[#04110c] dark:text-white"
+                  className="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 font-mono-num text-xs text-slate-900 placeholder-slate-400 focus:border-[#008751] focus:outline-none dark:border-white/[0.09] dark:bg-[#0c0e13] dark:text-white"
                 />
                 {sessionApiKey && (
                   <button
@@ -528,7 +528,7 @@ export const AiChatTab: React.FC = () => {
           className={`touch-press inline-flex items-center justify-center gap-2 rounded-2xl border py-2.5 text-xs font-bold transition ${
             mobilePane === 'chat'
               ? 'border-[#008751] bg-[#008751] text-white'
-              : 'border-emerald-200 bg-white text-slate-700 dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-200'
+              : 'border-emerald-200 bg-white text-slate-700 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300'
           }`}
         >
           <MessageSquareText className="h-4 w-4" />
@@ -543,7 +543,7 @@ export const AiChatTab: React.FC = () => {
           className={`touch-press inline-flex items-center justify-center gap-2 rounded-2xl border py-2.5 text-xs font-bold transition ${
             mobilePane === 'kb'
               ? 'border-[#008751] bg-[#008751] text-white'
-              : 'border-emerald-200 bg-white text-slate-700 dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-200'
+              : 'border-emerald-200 bg-white text-slate-700 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300'
           }`}
         >
           <Database className="h-4 w-4" />
@@ -562,7 +562,7 @@ export const AiChatTab: React.FC = () => {
           }`}
         >
           {/* Chat Top Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/80 px-5 py-3.5 dark:border-emerald-500/15">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/80 px-5 py-3.5 dark:border-white/[0.09]">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#00a862] to-[#005c37] text-white shadow-md">
                 <Bot className="h-5 w-5" />
@@ -571,7 +571,7 @@ export const AiChatTab: React.FC = () => {
                 <div className="text-xs font-extrabold text-slate-900 dark:text-white">
                   KudinKatsina Gemini Analyst
                 </div>
-                <div className="text-[10.5px] text-slate-500 dark:text-emerald-300/70">
+                <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
                   {uiIsHausa
                     ? 'Amsoshi masu hujja da lambobin tushe [SRC-01–SRC-25]'
                     : 'Every figure grounded in verified sources [SRC-01–SRC-25]'}
@@ -586,7 +586,7 @@ export const AiChatTab: React.FC = () => {
                   haptics.tap();
                   setShowPromptLibrary((v) => !v);
                 }}
-                className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-1.5 text-[11px] font-bold text-[#006b3f] dark:border-emerald-500/25 dark:bg-[#071c14] dark:text-emerald-300"
+                className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-1.5 text-[11px] font-bold text-[#006b3f] dark:border-white/[0.09] dark:bg-[#161922] dark:text-emerald-300"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>
@@ -610,7 +610,7 @@ export const AiChatTab: React.FC = () => {
                     setShowPromptLibrary(true);
                   }}
                   title="Clear conversation"
-                  className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-600 hover:border-rose-400 hover:text-rose-600 dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-200"
+                  className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-600 hover:border-rose-400 hover:text-rose-600 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">{uiIsHausa ? 'Share' : 'Clear'}</span>
@@ -621,14 +621,14 @@ export const AiChatTab: React.FC = () => {
 
           {/* PRE-BUILT BILINGUAL PROMPT LIBRARY (24 CURATED PROMPTS ACROSS 6 TOPICS) */}
           {showPromptLibrary && (
-            <div className="border-b border-emerald-200/70 bg-[#f6fbf8] px-4 py-4 sm:px-5 dark:border-emerald-500/15 dark:bg-[#05160f]/90">
+            <div className="border-b border-emerald-200/70 bg-[#f6fbf8] px-4 py-4 sm:px-5 dark:border-white/[0.09] dark:bg-[#0e1016]">
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#006b3f] dark:text-emerald-300">
                   {uiIsHausa
                     ? 'Zaɓi Tambaya Cikin Sauƙi (Tambayoyi 24 a Hausa da Turanci)'
                     : 'Pre-Built Investigation Prompts (24 Bilingual Questions — Tap Any to Ask)'}
                 </span>
-                <span className="text-[10.5px] text-slate-500 dark:text-emerald-300/65">
+                <span className="text-[10.5px] text-slate-500 dark:text-slate-400">
                   {language === 'ha' ? 'Hausa Mode' : language === 'en' ? 'English Mode' : 'Showing EN + Hausa'}
                 </span>
               </div>
@@ -649,7 +649,7 @@ export const AiChatTab: React.FC = () => {
                       className={`touch-press shrink-0 rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
                         active
                           ? 'bg-[#008751] text-white shadow-xs'
-                          : 'border border-emerald-200/80 bg-white text-slate-600 hover:border-[#008751] dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-200/80'
+                          : 'border border-emerald-200/80 bg-white text-slate-600 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-400'
                       }`}
                     >
                       {uiIsHausa ? sample?.categoryHa || cat : cat}
@@ -663,7 +663,7 @@ export const AiChatTab: React.FC = () => {
                 {visiblePrompts.map((p) => (
                   <div
                     key={p.id}
-                    className="group flex flex-col justify-between rounded-2xl border border-emerald-200/90 bg-white p-3 transition hover:border-[#008751] hover:shadow-sm dark:border-emerald-500/20 dark:bg-[#071c14] dark:hover:border-emerald-400/50"
+                    className="group flex flex-col justify-between rounded-2xl border border-emerald-200/90 bg-white p-3 transition hover:border-[#008751] hover:shadow-sm dark:border-white/[0.09] dark:bg-[#161922] dark:hover:border-white/25"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono-num rounded-md bg-emerald-500/12 px-2 py-0.5 text-[10px] font-bold text-[#006b3f] dark:text-emerald-300">
@@ -673,7 +673,7 @@ export const AiChatTab: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => void sendMessage(p.en, 'en')}
-                          className="touch-press rounded-lg border border-emerald-200/80 bg-emerald-50/70 px-2 py-0.5 text-[10px] font-bold text-[#006b3f] hover:bg-[#008751] hover:text-white dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500 dark:hover:text-slate-950"
+                          className="touch-press rounded-lg border border-emerald-200/80 bg-emerald-50/70 px-2 py-0.5 text-[10px] font-bold text-[#006b3f] hover:bg-[#008751] hover:text-white dark:border-white/[0.09] dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500 dark:hover:text-slate-950"
                         >
                           Ask EN
                         </button>
@@ -696,7 +696,7 @@ export const AiChatTab: React.FC = () => {
                         {uiIsHausa ? p.ha : p.en}
                       </div>
                       {language === 'auto' && (
-                        <div className="mt-1 text-[11px] leading-snug text-slate-500 dark:text-emerald-200/65">
+                        <div className="mt-1 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
                           <span className="font-semibold text-sky-700 dark:text-sky-300">HA:</span> {p.ha}
                         </div>
                       )}
@@ -719,7 +719,7 @@ export const AiChatTab: React.FC = () => {
                     ? 'Fara Bincike Cikin Hausa ko Turanci'
                     : 'Start Investigating in English or Hausa'}
                 </h3>
-                <p className="mt-1 max-w-md text-xs text-slate-500 dark:text-emerald-200/70">
+                <p className="mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
                   {uiIsHausa
                     ? "Zaɓi ɗaya daga cikin tambayoyi 24 da ke sama, ko rubuta sunan ƙaramar hukumarka (misali Daura, Funtua, Batsari, Kankara) don samun ainihin kuɗin FAAC da ayyuka."
                     : 'Tap any of the 24 bilingual prompts above, or ask about any of the 34 LGAs, annual budgets, monthly FAAC, Governor travel, security spend, or project question marks (?).'}
@@ -741,7 +741,7 @@ export const AiChatTab: React.FC = () => {
                       className={`max-w-[90%] rounded-2xl px-4 py-3 sm:max-w-[84%] ${
                         isUser
                           ? 'bg-[#008751] text-white shadow-md shadow-emerald-950/25 dark:bg-gradient-to-br dark:from-[#00a862] dark:to-[#007a47]'
-                          : 'border border-emerald-200/90 bg-[#f8fcfa] dark:border-emerald-500/20 dark:bg-[#071c14]/90'
+                          : 'border border-emerald-200/90 bg-[#f8fcfa] dark:border-white/[0.09] dark:bg-[#161922]'
                       }`}
                     >
                       {isUser ? (
@@ -758,13 +758,13 @@ export const AiChatTab: React.FC = () => {
 
                           {/* Clickable Source Verification Pills */}
                           {msg.sourceIds && msg.sourceIds.length > 0 && (
-                            <div className="mt-3 border-t border-emerald-200/70 pt-2.5 dark:border-emerald-500/15">
+                            <div className="mt-3 border-t border-emerald-200/70 pt-2.5 dark:border-white/[0.09]">
                               <SourcePills ids={msg.sourceIds} label="Verified Sources:" compact />
                             </div>
                           )}
 
                           {/* Action Footer: Engine Badge, RAG Chunks Toggle, 1-Click Translate, Copy */}
-                          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-500 dark:text-emerald-300/65">
+                          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-500 dark:text-slate-400">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span
                                 className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold ${
@@ -784,7 +784,7 @@ export const AiChatTab: React.FC = () => {
                                     haptics.tap();
                                     setExpandedChunksMsgId(chunksOpen ? null : msg.id);
                                   }}
-                                  className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-white px-2 py-0.5 font-semibold text-slate-600 hover:border-[#008751] dark:border-emerald-500/20 dark:bg-[#04110c] dark:text-emerald-200"
+                                  className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-white px-2 py-0.5 font-semibold text-slate-600 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#0c0e13] dark:text-slate-300"
                                 >
                                   <BookOpen className="h-2.5 w-2.5" />
                                   <span>{msg.matchedChunks.length} KB Docs</span>
@@ -804,7 +804,7 @@ export const AiChatTab: React.FC = () => {
                                       : `Translate and summarize the previous answer into clear, plain English while keeping every exact Naira (₦) figure and [SRC-XX] citation.`;
                                   void sendMessage(prompt, targetLang);
                                 }}
-                                className="touch-press inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 py-0.5 font-bold text-[#006b3f] hover:border-[#008751] dark:border-emerald-500/25 dark:bg-[#04110c] dark:text-emerald-300"
+                                className="touch-press inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 py-0.5 font-bold text-[#006b3f] hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#0c0e13] dark:text-emerald-300"
                               >
                                 <Languages className="h-3 w-3" />
                                 <span>{msg.resolvedLang === 'ha' ? 'In English' : 'A Hausa'}</span>
@@ -813,7 +813,7 @@ export const AiChatTab: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleCopy(msg)}
-                                className="touch-press inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 py-0.5 font-semibold text-slate-600 hover:border-[#008751] dark:border-emerald-500/25 dark:bg-[#04110c] dark:text-emerald-200"
+                                className="touch-press inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 py-0.5 font-semibold text-slate-600 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#0c0e13] dark:text-slate-300"
                               >
                                 {copiedId === msg.id ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
                                 <span>{copiedId === msg.id ? 'Copied' : 'Copy'}</span>
@@ -823,16 +823,16 @@ export const AiChatTab: React.FC = () => {
 
                           {/* Expandable Grounding Chunks Inspector */}
                           {chunksOpen && msg.matchedChunks && (
-                            <div className="mt-2.5 space-y-1.5 rounded-xl border border-emerald-200/80 bg-white/90 p-2.5 dark:border-emerald-500/20 dark:bg-[#04110c]">
-                              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-emerald-300/60">
+                            <div className="mt-2.5 space-y-1.5 rounded-xl border border-emerald-200/80 bg-white/90 p-2.5 dark:border-white/[0.09] dark:bg-[#0c0e13]">
+                              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-400">
                                 Verified Knowledge Base Records Retrieved for This Answer
                               </div>
                               {msg.matchedChunks.map((ch) => (
-                                <div key={ch.id} className="rounded-lg bg-emerald-50/70 px-2.5 py-1.5 text-[11px] dark:bg-emerald-950/60">
+                                <div key={ch.id} className="rounded-lg bg-emerald-50/70 px-2.5 py-1.5 text-[11px] dark:bg-[#161922]">
                                   <span className="font-mono-num mr-1.5 font-bold text-[#006b3f] dark:text-emerald-300">
                                     {ch.id}
                                   </span>
-                                  <span className="font-semibold text-slate-800 dark:text-emerald-100">
+                                  <span className="font-semibold text-slate-800 dark:text-slate-100">
                                     {msg.resolvedLang === 'ha' ? ch.titleHa : ch.titleEn}
                                   </span>
                                 </div>
@@ -844,7 +844,7 @@ export const AiChatTab: React.FC = () => {
 
                       <div
                         className={`mt-1.5 text-right font-mono-num text-[9.5px] ${
-                          isUser ? 'text-emerald-100/80' : 'text-slate-400 dark:text-emerald-300/45'
+                          isUser ? 'text-emerald-100/80' : 'text-slate-400 dark:text-slate-400'
                         }`}
                       >
                         {msg.timestamp}
@@ -866,7 +866,7 @@ export const AiChatTab: React.FC = () => {
                 <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#00a862] to-[#005c37] text-white">
                   <Loader2 className="h-4 w-4 animate-spin" />
                 </div>
-                <div className="rounded-2xl border border-emerald-200/80 bg-[#f8fcfa] px-4 py-2.5 text-xs font-semibold text-slate-600 dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-200">
+                <div className="rounded-2xl border border-emerald-200/80 bg-[#f8fcfa] px-4 py-2.5 text-xs font-semibold text-slate-600 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300">
                   {uiIsHausa
                     ? 'Ana duba ma’ajiyar bayanan KudinKatsina da Google Gemini...'
                     : 'Retrieving verified Katsina OSINT records & consulting Gemini...'}
@@ -883,7 +883,7 @@ export const AiChatTab: React.FC = () => {
               e.preventDefault();
               void sendMessage(input);
             }}
-            className="border-t border-emerald-200/80 bg-white/90 p-3.5 sm:p-4 dark:border-emerald-500/15 dark:bg-[#05150f]"
+            className="border-t border-emerald-200/80 bg-white/90 p-3.5 sm:p-4 dark:border-white/[0.09] dark:bg-[#0c0e13]"
           >
             {/* Quick 1-Tap Mini Chips */}
             <div className="no-scrollbar mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
@@ -899,7 +899,7 @@ export const AiChatTab: React.FC = () => {
                   type="button"
                   disabled={isThinking}
                   onClick={() => void sendMessage(chip.q, chip.lang)}
-                  className="touch-press shrink-0 rounded-xl border border-emerald-200 bg-emerald-50/75 px-2.5 py-1 text-[10.5px] font-bold text-[#006b3f] hover:border-[#008751] dark:border-emerald-500/20 dark:bg-[#082017] dark:text-emerald-300"
+                  className="touch-press shrink-0 rounded-xl border border-emerald-200 bg-emerald-50/75 px-2.5 py-1 text-[10.5px] font-bold text-[#006b3f] hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#181c26] dark:text-emerald-300"
                 >
                   {chip.label}
                 </button>
@@ -922,7 +922,7 @@ export const AiChatTab: React.FC = () => {
                     ? 'Rubuta tambayarka a Hausa ko Turanci... (misali: "Nawa ne kuɗin FAAC na Ƙaramar Hukumar Kankara?")'
                     : 'Ask anything in English or Hausa... (e.g., "How much FAAC did Jibia LGA receive?" or "Nawa ne kuɗin tsaro a Katsina?")'
                 }
-                className="flex-1 resize-none rounded-2xl border border-emerald-200 bg-[#f8fcfa] px-4 py-2.5 text-xs font-medium text-slate-900 placeholder-slate-400 focus:border-[#008751] focus:outline-none sm:text-[13px] dark:border-emerald-500/25 dark:bg-[#071c14] dark:text-white dark:placeholder-emerald-300/45"
+                className="flex-1 resize-none rounded-2xl border border-emerald-200 bg-[#f8fcfa] px-4 py-2.5 text-xs font-medium text-slate-900 placeholder-slate-400 focus:border-[#008751] focus:outline-none sm:text-[13px] dark:border-white/[0.09] dark:bg-[#161922] dark:text-white dark:placeholder-slate-500"
               />
               <button
                 type="submit"
@@ -954,7 +954,7 @@ export const AiChatTab: React.FC = () => {
             </div>
           </div>
 
-          <p className="mt-1 text-[11px] text-slate-500 dark:text-emerald-200/70">
+          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
             {uiIsHausa
               ? 'Bincika kowace ƙaramar hukuma 34, kasafi, ko aiki sannan danna "Tambayi AI" kai-tsaye.'
               : 'Browse every indexed LGA, annual budget, project, and audit dossier — tap "Ask AI" on any record.'}
@@ -962,13 +962,13 @@ export const AiChatTab: React.FC = () => {
 
           {/* KB Search */}
           <div className="relative mt-3">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-emerald-300/60" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-slate-400" />
             <input
               type="text"
               value={kbSearch}
               onChange={(e) => setKbSearch(e.target.value)}
               placeholder={uiIsHausa ? 'Nemo LGA, aiki, ko shekara...' : 'Search 34 LGAs, projects, TSA, 2025...'}
-              className="w-full rounded-xl border border-emerald-200 bg-[#f8fcfa] py-2 pr-3 pl-9 text-xs text-slate-900 placeholder-slate-400 focus:border-[#008751] focus:outline-none dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-white"
+              className="w-full rounded-xl border border-emerald-200 bg-[#f8fcfa] py-2 pr-3 pl-9 text-xs text-slate-900 placeholder-slate-400 focus:border-[#008751] focus:outline-none dark:border-white/[0.09] dark:bg-[#161922] dark:text-white"
             />
           </div>
 
@@ -985,7 +985,7 @@ export const AiChatTab: React.FC = () => {
                 className={`touch-press shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-bold transition ${
                   kbCategory === cat
                     ? 'bg-[#008751] text-white'
-                    : 'border border-emerald-200/80 bg-[#f8fcfa] text-slate-600 dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-200/80'
+                    : 'border border-emerald-200/80 bg-[#f8fcfa] text-slate-600 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-400'
                 }`}
               >
                 {cat}
@@ -998,11 +998,11 @@ export const AiChatTab: React.FC = () => {
             {filteredKb.map((doc) => (
               <div
                 key={doc.id}
-                className="rounded-2xl border border-emerald-200/80 bg-[#f8fcfa] p-3.5 transition hover:border-[#008751] dark:border-emerald-500/15 dark:bg-[#071c14]/75 dark:hover:border-emerald-400/50"
+                className="rounded-2xl border border-emerald-200/80 bg-[#f8fcfa] p-3.5 transition hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:hover:border-white/25"
               >
                 <div className="flex items-center justify-between gap-2 text-[10px]">
                   <span className="font-mono-num font-bold text-[#006b3f] dark:text-emerald-300">{doc.id}</span>
-                  <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-semibold text-slate-600 dark:text-emerald-200/80">
+                  <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-semibold text-slate-600 dark:text-slate-400">
                     {doc.category}
                   </span>
                 </div>
@@ -1011,11 +1011,11 @@ export const AiChatTab: React.FC = () => {
                   {uiIsHausa ? doc.titleHa : doc.titleEn}
                 </div>
 
-                <p className="mt-1 line-clamp-3 text-[11px] leading-snug text-slate-600 dark:text-emerald-100/70">
+                <p className="mt-1 line-clamp-3 text-[11px] leading-snug text-slate-600 dark:text-slate-200">
                   {uiIsHausa ? doc.contentHa : doc.contentEn}
                 </p>
 
-                <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-emerald-200/60 pt-2 dark:border-emerald-500/12">
+                <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-emerald-200/60 pt-2 dark:border-white/[0.09]">
                   <SourcePills ids={doc.sourceIds.slice(0, 2)} compact />
                   <button
                     type="button"

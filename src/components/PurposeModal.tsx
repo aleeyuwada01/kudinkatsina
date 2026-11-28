@@ -77,17 +77,17 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
       onClick={handleDismiss}
     >
       <div
-        className="animate-tab-in relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-emerald-300/60 bg-white shadow-2xl shadow-black/60 dark:border-emerald-500/35 dark:bg-[#051811]"
+        className="animate-tab-in relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-emerald-300/60 bg-white shadow-2xl shadow-black/60 dark:border-emerald-500/35 dark:bg-[#111318]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Luminous Nigerian Flag Accent Bar */}
         <div className="naija-flag-ribbon h-1.5 w-full shrink-0" />
 
         {/* Subtle Ambient Glow */}
-        <div className="pointer-events-none absolute -top-20 right-0 h-56 w-56 rounded-full bg-emerald-500/15 blur-3xl dark:bg-emerald-400/20" />
+        <div className="pointer-events-none absolute -top-20 right-0 h-56 w-56 rounded-full bg-emerald-500/15 blur-3xl dark:bg-white/[0.03]" />
 
         {/* Modal Header */}
-        <div className="relative flex items-start justify-between gap-3 border-b border-emerald-200/80 px-5 pt-5 pb-4 sm:px-6 dark:border-emerald-500/20">
+        <div className="relative flex items-start justify-between gap-3 border-b border-emerald-200/80 px-5 pt-5 pb-4 sm:px-6 dark:border-white/[0.09]">
           <div className="space-y-1.5">
             <div className="inline-flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-[#006b3f] dark:text-emerald-300">
@@ -116,7 +116,7 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
                 haptics.tap();
                 setLang((prev) => (prev === 'en' ? 'ha' : 'en'));
               }}
-              className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-[#006b3f] hover:border-[#008751] dark:border-emerald-500/25 dark:bg-[#082218] dark:text-emerald-300"
+              className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-[#006b3f] hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#181c26] dark:text-emerald-300"
             >
               <Languages className="h-3.5 w-3.5" />
               <span>{isHa ? 'English' : 'Hausa'}</span>
@@ -125,7 +125,7 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
               type="button"
               onClick={handleDismiss}
               aria-label="Close mission statement popup"
-              className="touch-press rounded-xl border border-emerald-200 bg-white p-1.5 text-slate-500 hover:border-[#008751] hover:text-slate-900 dark:border-emerald-500/25 dark:bg-[#082218] dark:text-emerald-200"
+              className="touch-press rounded-xl border border-emerald-200 bg-white p-1.5 text-slate-500 hover:border-[#008751] hover:text-slate-900 dark:border-white/[0.09] dark:bg-[#181c26] dark:text-slate-300"
             >
               <X className="h-4 w-4" />
             </button>
@@ -134,7 +134,7 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
 
         {/* Scrollable Body */}
         <div className="space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
-          <p className="text-xs leading-relaxed text-slate-700 sm:text-[13.5px] dark:text-emerald-100/85">
+          <p className="text-xs leading-relaxed text-slate-700 sm:text-[13.5px] dark:text-slate-200">
             {isHa ? (
               <>
                 Tsakanin Mayu 2023 da Q3 2026, fiye da <strong className="text-slate-950 dark:text-white">Tiriliyan ₦2.10</strong> na kuɗin al&apos;umma sun shiga Jihar Katsina da ƙananan hukumominta 34. Duk da umarnin <strong className="text-slate-950 dark:text-white">Asusun Bai Ɗaya (TSA)</strong> na Yuli 2023 (SRC-11), har yanzu ba a buɗe shafin intanet da jama&apos;a za su ga kwangiloli, sunayen &apos;yan kwangila, ko takardun BOQ a fili ba (BudgIT SFTL ta sanya Katsina a matsayi na <strong className="text-amber-700 dark:text-amber-300">{k.budgit_sftl_rank}</strong> da maki <strong className="text-amber-700 dark:text-amber-300">{k.budgit_eprocurement_score}</strong> kan e-Procurement — SRC-02). <strong className="text-[#006b3f] dark:text-emerald-300">KudinKatsina</strong> tana tattara tabbatattun bayanan gwamnati da masu zaman kansu a wuri guda don tallafa wa kashe kuɗi mai ma&apos;ana da amana.
@@ -149,12 +149,12 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
 
           {/* 3 Civic Mission Pillars */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-emerald-200/90 bg-[#f6fbf8] p-3.5 dark:border-emerald-500/20 dark:bg-[#082017]">
+            <div className="rounded-2xl border border-emerald-200/90 bg-[#f6fbf8] p-3.5 dark:border-white/[0.09] dark:bg-[#181c26]">
               <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#006b3f] dark:text-emerald-300">
                 <Scale className="h-4 w-4 shrink-0" />
                 <span>{isHa ? "Kashe Kuɗi Mai Ma'ana" : 'Sensible Spending'}</span>
               </div>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600 dark:text-emerald-100/75">
+              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600 dark:text-slate-200">
                 {isHa
                   ? 'Kwatanta kuɗin tafiye-tafiye (₦1.69B → ₦3.0B) da gudanarwa (₦76.15B) da bukatun makarantu, asibitoci, ruwan sha da tsaro.'
                   : 'Benchmark executive travel (₦1.69B → ₦3.0B FY26) & overheads (₦76.15B) directly against classrooms, PHCs, clean water & frontline security.'}
@@ -187,7 +187,7 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
           </div>
 
           {/* Integrity & Legal Protection Callout */}
-          <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/8 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-700 dark:bg-emerald-500/12 dark:text-emerald-100/85">
+          <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/8 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-700 dark:bg-emerald-500/12 dark:text-slate-200">
             <strong className="text-[#006b3f] dark:text-emerald-300">
               {isHa ? 'Ka’idar Bincike da Hakkin Martani (FOI Act 2011):' : 'Evidentiary Standard & Right of Reply (FOI Act 2011):'}
             </strong>{' '}
@@ -198,8 +198,8 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
         </div>
 
         {/* Footer Actions */}
-        <div className="flex flex-col gap-3 border-t border-emerald-200/80 bg-[#f7fbf8] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-emerald-500/20 dark:bg-[#04120c]">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-[11.5px] font-medium text-slate-600 select-none dark:text-emerald-200/75">
+        <div className="flex flex-col gap-3 border-t border-emerald-200/80 bg-[#f7fbf8] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-white/[0.09] dark:bg-[#0c0e13]">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-[11.5px] font-medium text-slate-600 select-none dark:text-slate-400">
             <input
               type="checkbox"
               checked={dontShowAgain}
@@ -213,7 +213,7 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
             <button
               type="button"
               onClick={() => handleJump('chat')}
-              className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-[#006b3f] hover:border-[#008751] dark:border-emerald-500/30 dark:bg-[#082218] dark:text-emerald-300"
+              className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-[#006b3f] hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#181c26] dark:text-emerald-300"
             >
               <MessageSquareText className="h-3.5 w-3.5" />
               <span>{isHa ? 'Tambayi AI (Hausa)' : 'Ask AI (HA/EN)'}</span>
@@ -222,7 +222,7 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
             <button
               type="button"
               onClick={() => handleJump('transparency')}
-              className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-[#008751] dark:border-emerald-500/30 dark:bg-[#082218] dark:text-emerald-200"
+              className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#181c26] dark:text-slate-300"
             >
               <span>{isHa ? 'Binciken TSA' : 'TSA Audit'}</span>
             </button>

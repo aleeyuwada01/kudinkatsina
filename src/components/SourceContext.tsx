@@ -50,15 +50,15 @@ export const SourceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           }}
         >
           <div
-            className="flex max-h-[86vh] w-full flex-col rounded-t-3xl border-t border-emerald-200 bg-white shadow-2xl sm:max-h-full sm:max-w-lg sm:rounded-none sm:border-t-0 sm:border-l dark:border-emerald-800/50 dark:bg-[#061811]"
+            className="flex max-h-[86vh] w-full flex-col rounded-t-3xl border-t border-emerald-200 bg-white shadow-2xl sm:max-h-full sm:max-w-lg sm:rounded-none sm:border-t-0 sm:border-l dark:border-white/[0.1] dark:bg-[#111318]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Mobile grabber handle */}
             <div className="flex justify-center pt-2.5 sm:hidden">
-              <div className="h-1.5 w-12 rounded-full bg-emerald-200 dark:bg-emerald-800" />
+              <div className="h-1.5 w-12 rounded-full bg-emerald-200 dark:bg-white/[0.12]" />
             </div>
 
-            <div className="flex items-center justify-between border-b border-emerald-100 px-5 py-4 dark:border-emerald-900/60">
+            <div className="flex items-center justify-between border-b border-emerald-100 px-5 py-4 dark:border-white/[0.08]">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#008751]/12 text-[#008751] dark:bg-emerald-500/20 dark:text-emerald-300">
                   <ShieldCheck className="h-5 w-5" />
@@ -67,7 +67,7 @@ export const SourceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                   <div className="text-sm font-bold text-slate-900 dark:text-white">
                     Verified Source Inspector
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-emerald-300/70">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
                     {records.length} primary / independent source{records.length === 1 ? '' : 's'} cited
                   </div>
                 </div>
@@ -77,7 +77,7 @@ export const SourceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                   haptics.tap();
                   setActiveIds(null);
                 }}
-                className="touch-press rounded-xl border border-emerald-200 bg-emerald-50 p-2 text-slate-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
+                className="touch-press rounded-xl border border-emerald-200 bg-emerald-50 p-2 text-slate-700 hover:bg-emerald-100 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-300"
                 aria-label="Close source drawer"
               >
                 <X className="h-4 w-4" />
@@ -88,7 +88,7 @@ export const SourceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               {records.map((src) => (
                 <div
                   key={src.id}
-                  className="rounded-2xl border border-emerald-100 bg-[#f7fbf8] p-4 text-xs dark:border-emerald-900/60 dark:bg-[#092118]"
+                  className="rounded-2xl border border-emerald-100 bg-[#f7fbf8] p-4 text-xs dark:border-white/[0.08] dark:bg-[#181c26]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
@@ -99,13 +99,13 @@ export const SourceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                         {src.category}
                       </span>
                     </div>
-                    <span className="font-mono-num text-[11px] text-slate-500 dark:text-emerald-300/70">
+                    <span className="font-mono-num text-[11px] text-slate-500 dark:text-slate-400">
                       {src.period}
                     </span>
                   </div>
                   <div className="mt-2.5 text-sm font-bold text-slate-900 dark:text-white">{src.publisher}</div>
-                  <div className="mt-1 font-semibold text-emerald-950 dark:text-emerald-100">{src.title}</div>
-                  <p className="mt-2 leading-relaxed text-slate-600 dark:text-emerald-200/75">{src.notes}</p>
+                  <div className="mt-1 font-semibold text-emerald-950 dark:text-slate-100">{src.title}</div>
+                  <p className="mt-2 leading-relaxed text-slate-600 dark:text-slate-400">{src.notes}</p>
                   <a
                     href={src.url}
                     target="_blank"
@@ -119,7 +119,7 @@ export const SourceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               ))}
             </div>
 
-            <div className="border-t border-emerald-100 bg-emerald-50/60 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-[11px] text-slate-600 dark:border-emerald-900/60 dark:bg-[#04120c] dark:text-emerald-300/70">
+            <div className="border-t border-emerald-100 bg-emerald-50/60 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-[11px] text-slate-600 dark:border-white/[0.08] dark:bg-[#0c0e13] dark:text-slate-400">
               All 25 source groups are downloadable in <code className="font-semibold">sources_ledger.csv</code>.
             </div>
           </div>

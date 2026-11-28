@@ -280,7 +280,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   return (
     <div className="animate-tab-in space-y-5">
       {/* Quick Plain-English Shortcut Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#008751]/25 bg-emerald-50/80 px-4 py-3 text-xs text-emerald-950 dark:border-emerald-700/40 dark:bg-emerald-950/40 dark:text-emerald-100">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#008751]/25 bg-emerald-50/80 px-4 py-3 text-xs text-emerald-950 dark:border-white/[0.12] dark:bg-[#161922] dark:text-slate-100">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 shrink-0 text-[#008751] dark:text-emerald-400" />
           <span>
@@ -302,18 +302,18 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <div className="civic-card civic-card-interactive flex flex-col justify-between rounded-2xl p-4">
           <div>
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-emerald-300/70">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
               <span>Combined Inflow</span>
               <Landmark className="h-4 w-4 text-[#008751] dark:text-emerald-400" />
             </div>
             <div className="font-mono-num mt-1.5 text-2xl font-extrabold text-slate-900 dark:text-white">
               {formatMoneyBn(k.combined_inflow_envelope_bn, currencyMode, fxRate)}
             </div>
-            <p className="mt-1 text-[11px] text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
               State {formatMoneyBn(k.state_revenue_2023_2026q3_bn, currencyMode, fxRate)} + 34 LGAs {formatMoneyBn(k.lga_faac_jun2023_jul2026_bn, currencyMode, fxRate)}
             </p>
           </div>
-          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-emerald-900/50">
+          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-white/[0.08]">
             <SourcePills ids={['SRC-03', 'SRC-25', 'SRC-21']} compact />
           </div>
         </div>
@@ -323,18 +323,18 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           className="civic-card civic-card-interactive flex cursor-pointer flex-col justify-between rounded-2xl p-4"
         >
           <div>
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-emerald-300/70">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
               <span>State Capital Actuals</span>
               <TrendingUp className="h-4 w-4 text-sky-600 dark:text-sky-400" />
             </div>
             <div className="font-mono-num mt-1.5 text-2xl font-extrabold text-[#006b3f] dark:text-emerald-300">
               {formatMoneyBn(k.state_capital_actual_2023_2026q3_bn, currencyMode, fxRate)}
             </div>
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-400">
               {formatMoneyBn(k.state_capital_actual_2024_2026q3_bn, currencyMode, fxRate)} FY24–9M 26 <ArrowUpRight className="h-3 w-3" />
             </p>
           </div>
-          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-emerald-900/50">
+          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-white/[0.08]">
             <SourcePills ids={['SRC-03', 'SRC-04']} compact />
           </div>
         </div>
@@ -344,18 +344,18 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           className="civic-card civic-card-interactive flex cursor-pointer flex-col justify-between rounded-2xl p-4"
         >
           <div>
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-emerald-300/70">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
               <span>Security Spend</span>
               <ShieldAlert className="h-4 w-4 text-rose-600 dark:text-rose-400" />
             </div>
             <div className="font-mono-num mt-1.5 text-2xl font-extrabold text-rose-700 dark:text-rose-300">
               {formatMoneyBn(k.security_cumulative_bn, currencyMode, fxRate)}
             </div>
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-400">
               State + 34 LGAs · 8 frontline <ArrowUpRight className="h-3 w-3" />
             </p>
           </div>
-          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-emerald-900/50">
+          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-white/[0.08]">
             <SourcePills ids={['SRC-09', 'SRC-10']} compact />
           </div>
         </div>
@@ -365,18 +365,18 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           className="civic-card civic-card-interactive flex cursor-pointer flex-col justify-between rounded-2xl p-4"
         >
           <div>
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-emerald-300/70">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
               <span>Gov. Travel &amp; Lodges</span>
               <Plane className="h-4 w-4 text-amber-600 dark:text-amber-400" />
             </div>
             <div className="font-mono-num mt-1.5 text-2xl font-extrabold text-amber-700 dark:text-amber-300">
               {formatMoneyBn(k.gov_travel_2026_budget_bn, currencyMode, fxRate)}
             </div>
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-400">
               FY26 travel · ₦9.39B veh/lodges <ArrowUpRight className="h-3 w-3" />
             </p>
           </div>
-          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-emerald-900/50">
+          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-white/[0.08]">
             <SourcePills ids={['SRC-22', 'SRC-05']} compact />
           </div>
         </div>
@@ -386,18 +386,18 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           className="civic-card civic-card-interactive flex cursor-pointer flex-col justify-between rounded-2xl p-4"
         >
           <div>
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-emerald-300/70">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
               <span>Named Projects</span>
               <Coins className="h-4 w-4 text-[#008751] dark:text-emerald-400" />
             </div>
             <div className="font-mono-num mt-1.5 text-2xl font-extrabold text-slate-900 dark:text-white">
               {formatMoneyBn(k.disclosed_projects_sum_bn, currencyMode, fxRate)}
             </div>
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-400">
               {k.tracked_projects_count} programs tracked <ArrowUpRight className="h-3 w-3" />
             </p>
           </div>
-          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-emerald-900/50">
+          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-white/[0.08]">
             <SourcePills ids={['SRC-12', 'SRC-13', 'SRC-14']} compact />
           </div>
         </div>
@@ -407,18 +407,18 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           className="civic-card civic-card-interactive flex cursor-pointer flex-col justify-between rounded-2xl p-4"
         >
           <div>
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-emerald-300/70">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
               <span>Open Questions (?)</span>
               <HelpCircle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
             </div>
             <div className="font-mono-num mt-1.5 text-2xl font-extrabold text-amber-700 dark:text-amber-300">
               {k.open_questions_count} <span className="text-xs font-normal text-slate-500">flags</span>
             </div>
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-400">
               BudgIT e-Proc: <strong>{k.budgit_eprocurement_score}</strong> <ArrowUpRight className="h-3 w-3" />
             </p>
           </div>
-          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-emerald-900/50">
+          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-white/[0.08]">
             <SourcePills ids={['SRC-02', 'SRC-11']} compact />
           </div>
         </div>
@@ -431,12 +431,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <h2 className="font-editorial text-xl font-bold text-slate-900 dark:text-white">
               Follow the Money: Inflows → Treasury Pools → Verified vs. Unitemized Outflows
             </h2>
-            <p className="mt-0.5 text-xs text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
               Tap or hover any band to trace Naira/USD flows across State TSA and 34 Local Governments.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 p-1 text-xs dark:border-emerald-800 dark:bg-emerald-950">
+            <div className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 p-1 text-xs dark:border-white/[0.1] dark:bg-[#161922]">
               {(
                 [
                   ['cumulative', 'Cumulative'],
@@ -447,7 +447,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 <button
                   key={val}
                   onClick={() => { haptics.tap(); setSankeyPeriod(val); }}
-                  className={`rounded-lg px-2.5 py-1 font-semibold ${sankeyPeriod === val ? 'bg-[#008751] text-white' : 'text-slate-600 dark:text-emerald-200'}`}
+                  className={`rounded-lg px-2.5 py-1 font-semibold ${sankeyPeriod === val ? 'bg-[#008751] text-white' : 'text-slate-600 dark:text-slate-300'}`}
                 >
                   {lbl}
                 </button>
@@ -466,7 +466,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <h2 className="font-editorial text-xl font-bold text-slate-900 dark:text-white">
               Zoomable Capital Map: Click Any Project, Sector, or Gap Block for Full Visual Breakdown
             </h2>
-            <p className="mt-0.5 text-xs text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
               Proportional area view comparing all named costed projects against Katsina&apos;s verified ₦948.38B state capital actuals (2023–9M 2026). Click any block below to inspect its unit-cost benchmarks, sector share, open questions, and sources.
             </p>
           </div>
@@ -496,7 +496,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 className={`touch-press shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                   isSel
                     ? 'bg-[#008751] text-white shadow-xs'
-                    : 'border border-emerald-200 bg-emerald-50/70 text-slate-700 hover:border-[#008751] dark:border-emerald-500/20 dark:bg-emerald-950/50 dark:text-emerald-200'
+                    : 'border border-emerald-200 bg-emerald-50/70 text-slate-700 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300'
                 }`}
               >
                 {p.name.split('(')[0].trim().slice(0, 24)}
@@ -518,12 +518,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
       {/* Balanced Side-by-Side Evidence Cards */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <div className="civic-card rounded-2xl border-emerald-200 p-5 dark:border-emerald-800/60">
+        <div className="civic-card rounded-2xl border-emerald-200 p-5 dark:border-white/[0.1]">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#008751] dark:text-emerald-300">
             <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4" /> Documented Fiscal &amp; Delivery Gains</span>
             <SourcePills ids={['SRC-06', 'SRC-08', 'SRC-18', 'SRC-02']} compact />
           </div>
-          <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-slate-700 dark:text-emerald-100/85">
+          <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
             <li><strong>IGR Growth (NBS):</strong> Climbed from ₦6.19B–₦20.8B (2023) to ₦31.61B (2024) and <strong>₦64.29B (2025)</strong> after July 2023 TSA directive &amp; POS tax reforms.</li>
             <li><strong>Domestic Debt &amp; Payroll:</strong> Domestic debt fell from ₦62B to <strong>₦14.11B</strong> (end-2025); biometric audit removed <strong>3,488 ghost workers</strong> (&gt;₦500M saved).</li>
             <li><strong>Timely Statutory PDFs &amp; Ward Grants:</strong> BudgIT scored Katsina <strong>16/16</strong> on quarterly BIR timeliness; ₦7.61B 361-ward CDP &amp; ₦5.71B KT-CARES launched.</li>
@@ -535,7 +535,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <span className="flex items-center gap-1.5"><AlertTriangle className="h-4 w-4" /> Documented Gaps &amp; Open Questions (?)</span>
             <SourcePills ids={['SRC-02', 'SRC-04', 'SRC-22', 'SRC-05']} compact />
           </div>
-          <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-slate-700 dark:text-emerald-100/85">
+          <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
             <li><strong>Open Contracting Deficit:</strong> BudgIT 30th/36 (81%) with <strong>5/11 e-Procurement</strong>; internal TSA has no citizen-facing real-time payment ledger.</li>
             <li><strong>Overheads vs. Social Capital:</strong> H1 2025 Educ/Health/Water capital &lt;25%, 9M 2026 debt service = 55.3% of IGR, while FY26 travel is ₦3B &amp; FY24 catering (₦1.8B) was 4.6× rural water capital.</li>
             <li><strong>34-LGA &amp; Security Blindspots:</strong> ~₦574B LGA FAAC has 0/34 quarterly LGA BPRs online; ₦36.85B security spend lacks itemized hardware vs. security-vote receipts.</li>

@@ -433,7 +433,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
     <div className="animate-tab-in space-y-6">
       {/* HERO RADAR COMMAND BANNER */}
       <section className="civic-card relative overflow-hidden rounded-3xl p-5 sm:p-6">
-        <div className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl dark:bg-emerald-400/15" />
+        <div className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl dark:bg-white/[0.03]" />
 
         <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
           <div className="space-y-2.5">
@@ -445,7 +445,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
                 </span>
                 LIVE PUBLIC OSINT RADAR
               </span>
-              <span className="rounded-full border border-slate-200 bg-slate-100/80 px-2.5 py-1 font-mono-num text-[10.5px] font-semibold text-slate-600 dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-200/80">
+              <span className="rounded-full border border-slate-200 bg-slate-100/80 px-2.5 py-1 font-mono-num text-[10.5px] font-semibold text-slate-600 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-400">
                 @ElonJet-Style Automated Public Bot
               </span>
             </div>
@@ -454,7 +454,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
               Real-Time Katsina Spending Odometer & Live Public Feed Scraper
             </h1>
 
-            <p className="max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-emerald-100/75">
+            <p className="max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-200">
               Inspired by automated open-source trackers that monitor public telemetry in real time, this radar combines{' '}
               <strong className="text-slate-900 dark:text-white">live per-second spending run-rates</strong> (derived mathematically from audited Katsina BPR actuals) with an{' '}
               <strong className="text-slate-900 dark:text-white">automated public RSS & portal scraper</strong> scanning official briefings, SolaceBase audits, FAAC alerts, and national press dispatches.
@@ -490,7 +490,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
               className={`touch-press inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-2.5 text-xs font-bold transition ${
                 autoRefresh
                   ? 'border-emerald-500/50 bg-emerald-500/15 text-[#006b3f] dark:text-emerald-300'
-                  : 'border-emerald-200 bg-emerald-50/70 text-slate-700 dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-200'
+                  : 'border-emerald-200 bg-emerald-50/70 text-slate-700 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300'
               }`}
             >
               <Radio className={`h-3.5 w-3.5 ${autoRefresh ? 'animate-pulse text-emerald-500' : ''}`} />
@@ -509,7 +509,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
                   );
                 }}
                 title="Download current scraped live JSON"
-                className="touch-press inline-flex items-center gap-1.5 rounded-2xl border border-emerald-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 hover:border-[#008751] dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-200"
+                className="touch-press inline-flex items-center gap-1.5 rounded-2xl border border-emerald-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">JSON</span>
@@ -519,14 +519,14 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
         </div>
 
         {/* Status Meta Ribbon */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200/70 pt-3.5 text-[11px] dark:border-emerald-500/15">
-          <div className="flex flex-wrap items-center gap-3 text-slate-600 dark:text-emerald-200/80">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200/70 pt-3.5 text-[11px] dark:border-white/[0.09]">
+          <div className="flex flex-wrap items-center gap-3 text-slate-600 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5 font-semibold">
               <Bot className="h-3.5 w-3.5 text-[#008751] dark:text-emerald-400" />
               {scanSourceLabel}
             </span>
             {payload?.scraped_at && (
-              <span className="inline-flex items-center gap-1 font-mono-num text-slate-500 dark:text-emerald-300/65">
+              <span className="inline-flex items-center gap-1 font-mono-num text-slate-500 dark:text-slate-400">
                 <Clock className="h-3 w-3" />
                 Last Scraped: {new Date(payload.scraped_at).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' })}
               </span>
@@ -562,7 +562,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
 
           {/* Clock Controls & Rate Unit Switcher */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center rounded-xl border border-emerald-200 bg-emerald-50/80 p-0.5 text-[11px] dark:border-emerald-500/20 dark:bg-[#071c14]">
+            <div className="inline-flex items-center rounded-xl border border-emerald-200 bg-emerald-50/80 p-0.5 text-[11px] dark:border-white/[0.09] dark:bg-[#161922]">
               {(
                 [
                   ['sec', '/sec'],
@@ -581,7 +581,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
                   className={`font-mono-num rounded-lg px-2.5 py-1 font-bold transition ${
                     rateUnit === u
                       ? 'bg-[#008751] text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-emerald-200/75 dark:hover:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   {lbl}
@@ -595,7 +595,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
                 haptics.tap();
                 setIsRunning((r) => !r);
               }}
-              className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-[#008751] dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-200"
+              className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300"
             >
               {isRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
               <span>{isRunning ? 'Pause' : 'Resume'}</span>
@@ -608,7 +608,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
                 setElapsedSec(0);
               }}
               title="Reset session timer"
-              className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:border-[#008751] dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-300"
+              className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:text-emerald-300"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -617,7 +617,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
 
         {/* Hero Dual Odometer Bar */}
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-          <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-[#008751]/10 via-emerald-500/5 to-transparent p-4 dark:from-emerald-500/18 dark:via-[#071c14] dark:to-[#04110c]">
+          <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-[#008751]/10 via-emerald-500/5 to-transparent p-4 dark:from-white/[0.06] dark:via-[#14171f] dark:to-[#0c0e13]">
             <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#006b3f] dark:text-emerald-300">
               <span>Est. Combined Public Flow (Since You Opened Page)</span>
               <span className="font-mono-num rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10.5px]">
@@ -627,7 +627,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
             <div className="font-mono-num mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
               {formatExactCurrency(combinedPublicFlowPerSec * elapsedSec, currencyMode, fxRate)}
             </div>
-            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-emerald-200/75">
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
               <span>
                 Pace: <strong className="font-mono-num text-[#006b3f] dark:text-emerald-300">{formatExactCurrency(combinedPublicFlowPerSec * rateMultiplier, currencyMode, fxRate)}{rateSuffix}</strong> (State Actuals + 34-LGA FAAC)
               </span>
@@ -635,7 +635,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
             </div>
           </div>
 
-          <div className="rounded-2xl border border-sky-500/25 bg-gradient-to-br from-sky-500/10 via-sky-500/4 to-transparent p-4 dark:from-sky-500/14 dark:via-[#071c14] dark:to-[#04110c]">
+          <div className="rounded-2xl border border-sky-500/25 bg-gradient-to-br from-sky-500/10 via-sky-500/4 to-transparent p-4 dark:from-sky-500/14 dark:via-[#14171f] dark:to-[#0c0e13]">
             <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
               <span>Est. Combined Flow Today (Since 00:00 WAT)</span>
               <span className="font-mono-num rounded-md bg-sky-500/15 px-2 py-0.5 text-[10.5px]">
@@ -645,7 +645,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
             <div className="font-mono-num mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
               {formatExactCurrency(combinedPublicFlowPerSec * watSecToday, currencyMode, fxRate)}
             </div>
-            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-emerald-200/75">
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
               <span>
                 24-Hour Modeled Average:{' '}
                 <strong className="font-mono-num text-sky-700 dark:text-sky-300">
@@ -666,12 +666,12 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
             return (
               <div
                 key={stream.id}
-                className="rounded-2xl border border-emerald-200/80 bg-[#f8fcfa] p-4 transition hover:border-[#008751]/60 dark:border-emerald-500/15 dark:bg-[#071c14]/75 dark:hover:border-emerald-400/40"
+                className="rounded-2xl border border-emerald-200/80 bg-[#f8fcfa] p-4 transition hover:border-[#008751]/60 dark:border-white/[0.09] dark:bg-[#161922] dark:hover:border-white/25"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="text-xs font-extrabold text-slate-900 dark:text-white">{stream.label}</div>
-                    <div className="mt-0.5 text-[10.5px] font-medium text-slate-500 dark:text-emerald-300/65">
+                    <div className="mt-0.5 text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
                       {stream.basis}
                     </div>
                   </div>
@@ -683,7 +683,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
 
                 <div className="mt-3 flex items-baseline justify-between gap-2">
                   <div>
-                    <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-emerald-300/55">
+                    <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-400">
                       Since Opening Page
                     </div>
                     <div className={`font-mono-num text-xl font-extrabold ${stream.accent}`}>
@@ -691,25 +691,25 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-emerald-300/55">
+                    <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-400">
                       Today (WAT)
                     </div>
-                    <div className="font-mono-num text-xs font-bold text-slate-700 dark:text-emerald-100">
+                    <div className="font-mono-num text-xs font-bold text-slate-700 dark:text-slate-100">
                       {formatExactCurrency(stream.ngnPerSec * watSecToday, currencyMode, fxRate)}
                     </div>
                   </div>
                 </div>
 
                 {/* Proportional velocity bar */}
-                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-emerald-950/10 dark:bg-emerald-950/80">
+                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-emerald-950/10 dark:bg-[#161922]">
                   <div className={`h-full rounded-full ${stream.barClass} transition-all`} style={{ width: `${Math.max(4, sharePct)}%` }} />
                 </div>
 
-                <p className="mt-2.5 text-[11px] leading-snug text-slate-600 dark:text-emerald-100/70">{stream.detail}</p>
+                <p className="mt-2.5 text-[11px] leading-snug text-slate-600 dark:text-slate-200">{stream.detail}</p>
 
-                <div className="mt-2.5 flex items-center justify-between border-t border-emerald-200/60 pt-2 dark:border-emerald-500/12">
+                <div className="mt-2.5 flex items-center justify-between border-t border-emerald-200/60 pt-2 dark:border-white/[0.09]">
                   <SourcePills ids={stream.sourceIds} compact />
-                  <span className="font-mono-num text-[10px] text-slate-400 dark:text-emerald-300/55">
+                  <span className="font-mono-num text-[10px] text-slate-400 dark:text-slate-400">
                     {formatExactCurrency(stream.ngnPerSec * 86400, currencyMode, fxRate)}/day
                   </span>
                 </div>
@@ -738,7 +738,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
               haptics.tap();
               setShowDiagnostics((s) => !s);
             }}
-            className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-[11px] font-bold text-[#006b3f] dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-300"
+            className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-[11px] font-bold text-[#006b3f] dark:border-white/[0.09] dark:bg-[#161922] dark:text-emerald-300"
           >
             <Server className="h-3.5 w-3.5" />
             <span>{showDiagnostics ? 'Hide RSS Feed Diagnostics' : 'Show 5 RSS Feed Diagnostics'}</span>
@@ -755,7 +755,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
                 href={portal.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="touch-press group flex flex-col justify-between rounded-2xl border border-emerald-200/80 bg-[#f8fcfa] p-3.5 transition hover:border-[#008751] dark:border-emerald-500/15 dark:bg-[#071c14]/75 dark:hover:border-emerald-400/50"
+                className="touch-press group flex flex-col justify-between rounded-2xl border border-emerald-200/80 bg-[#f8fcfa] p-3.5 transition hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:hover:border-white/25"
               >
                 <div>
                   <div className="flex items-center justify-between gap-1.5">
@@ -771,7 +771,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
                       {isOnline ? <Wifi className="h-2.5 w-2.5" /> : <WifiOff className="h-2.5 w-2.5" />}
                       {portal.status}
                     </span>
-                    <span className="font-mono-num text-[10px] text-slate-400 dark:text-emerald-300/55">
+                    <span className="font-mono-num text-[10px] text-slate-400 dark:text-slate-400">
                       {portal.latency_ms}ms
                     </span>
                   </div>
@@ -780,10 +780,10 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
                     <span className="truncate">{portal.name}</span>
                     <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
                   </div>
-                  <p className="mt-1 text-[10.5px] leading-snug text-slate-500 dark:text-emerald-200/65">{portal.purpose}</p>
+                  <p className="mt-1 text-[10.5px] leading-snug text-slate-500 dark:text-slate-400">{portal.purpose}</p>
                 </div>
 
-                <div className="mt-2.5 flex items-center justify-between border-t border-emerald-200/60 pt-2 font-mono-num text-[10px] text-slate-400 dark:border-emerald-500/12 dark:text-emerald-300/55">
+                <div className="mt-2.5 flex items-center justify-between border-t border-emerald-200/60 pt-2 font-mono-num text-[10px] text-slate-400 dark:border-white/[0.09] dark:text-slate-400">
                   <span className="truncate">{portal.url.replace('https://', '')}</span>
                   <span>{portal.http_code ? `HTTP ${portal.http_code}` : 'Timeout'}</span>
                 </div>
@@ -794,19 +794,19 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
 
         {/* Optional expandable RSS scraper diagnostics */}
         {showDiagnostics && payload?.feed_statuses && (
-          <div className="mt-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-3.5 dark:border-emerald-500/15 dark:bg-[#05160f]">
-            <div className="mb-2 text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-300/70">
+          <div className="mt-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-3.5 dark:border-white/[0.09] dark:bg-[#0e1016]">
+            <div className="mb-2 text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Active Sanctioned Public RSS Queries ({payload.feed_statuses.length} Feeds)
             </div>
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
               {payload.feed_statuses.map((fs) => (
                 <div
                   key={fs.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-white px-3 py-2 text-[11px] dark:border-emerald-500/15 dark:bg-[#071c14]"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-white px-3 py-2 text-[11px] dark:border-white/[0.09] dark:bg-[#161922]"
                 >
                   <div className="flex min-w-0 items-center gap-2">
                     <CheckCircle2 className={`h-3.5 w-3.5 shrink-0 ${fs.ok ? 'text-emerald-500' : 'text-rose-500'}`} />
-                    <span className="truncate font-semibold text-slate-800 dark:text-emerald-100">{fs.name}</span>
+                    <span className="truncate font-semibold text-slate-800 dark:text-slate-100">{fs.name}</span>
                   </div>
                   <span className="font-mono-num shrink-0 text-[10.5px] font-bold text-[#006b3f] dark:text-emerald-300">
                     {fs.count} items · {fs.latency_ms}ms
@@ -834,7 +834,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
             </div>
 
             <div className="flex items-center gap-2 font-mono-num text-xs">
-              <span className="rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-bold text-[#006b3f] dark:border-emerald-500/25 dark:bg-emerald-500/12 dark:text-emerald-300">
+              <span className="rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-bold text-[#006b3f] dark:border-white/[0.09] dark:bg-emerald-500/12 dark:text-emerald-300">
                 {filteredItems.length} shown
               </span>
               <span className="rounded-xl border border-amber-500/30 bg-amber-500/12 px-2.5 py-1 font-bold text-amber-800 dark:text-amber-300">
@@ -846,13 +846,13 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
           {/* Search & Toggle Row */}
           <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-emerald-300/60" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter live headlines, publishers, LGA names, or Naira figures (e.g. N828bn, debt, IGR)..."
-                className="w-full rounded-2xl border border-emerald-200 bg-[#f8fcfa] py-2.5 pr-4 pl-10 text-xs font-medium text-slate-900 placeholder-slate-400 focus:border-[#008751] focus:outline-none dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-white dark:placeholder-emerald-300/45"
+                className="w-full rounded-2xl border border-emerald-200 bg-[#f8fcfa] py-2.5 pr-4 pl-10 text-xs font-medium text-slate-900 placeholder-slate-400 focus:border-[#008751] focus:outline-none dark:border-white/[0.09] dark:bg-[#161922] dark:text-white dark:placeholder-slate-500"
               />
             </div>
 
@@ -865,7 +865,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
               className={`touch-press inline-flex shrink-0 items-center justify-center gap-1.5 rounded-2xl border px-3.5 py-2.5 text-xs font-bold transition ${
                 onlyWithAmounts
                   ? 'border-[#008751] bg-[#008751] text-white shadow-sm'
-                  : 'border-emerald-200 bg-white text-slate-700 hover:border-[#008751] dark:border-emerald-500/20 dark:bg-[#071c14] dark:text-emerald-200'
+                  : 'border-emerald-200 bg-white text-slate-700 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300'
               }`}
             >
               <Filter className="h-3.5 w-3.5" />
@@ -888,7 +888,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
                   className={`touch-press inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
                     active
                       ? 'bg-[#008751] text-white shadow-xs'
-                      : 'border border-emerald-200/80 bg-[#f8fcfa] text-slate-600 hover:border-[#008751] dark:border-emerald-500/15 dark:bg-[#071c14] dark:text-emerald-200/80'
+                      : 'border border-emerald-200/80 bg-[#f8fcfa] text-slate-600 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-400'
                   }`}
                 >
                   <span>{cat.name}</span>
@@ -913,7 +913,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
           {/* Dispatches List */}
           <div className="mt-4 max-h-[680px] space-y-2.5 overflow-y-auto pr-1">
             {filteredItems.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-emerald-300/70 p-8 text-center text-xs text-slate-500 dark:border-emerald-500/25 dark:text-emerald-200/70">
+              <div className="rounded-2xl border border-dashed border-emerald-300/70 p-8 text-center text-xs text-slate-500 dark:border-white/[0.09] dark:text-slate-400">
                 {isScanning
                   ? 'Scanning sanctioned public OSINT RSS feeds...'
                   : 'No live dispatches match your current search or filter. Try clearing the search box or clicking "Scan Live Public Feeds Now".'}
@@ -922,7 +922,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
               filteredItems.map((item) => (
                 <article
                   key={item.id}
-                  className="group rounded-2xl border border-emerald-200/80 bg-[#f8fcfa] p-4 transition hover:border-[#008751] dark:border-emerald-500/15 dark:bg-[#071c14]/75 dark:hover:border-emerald-400/50"
+                  className="group rounded-2xl border border-emerald-200/80 bg-[#f8fcfa] p-4 transition hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:hover:border-white/25"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -933,12 +933,12 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
                       >
                         {item.category}
                       </span>
-                      <span className="font-bold text-slate-700 dark:text-emerald-100">{item.publisher}</span>
-                      <span className="text-slate-400 dark:text-emerald-300/45">·</span>
-                      <span className="text-slate-500 dark:text-emerald-300/65">{item.tier}</span>
+                      <span className="font-bold text-slate-700 dark:text-slate-100">{item.publisher}</span>
+                      <span className="text-slate-400 dark:text-slate-400">·</span>
+                      <span className="text-slate-500 dark:text-slate-400">{item.tier}</span>
                     </div>
 
-                    <span className="font-mono-num text-slate-500 dark:text-emerald-300/65">
+                    <span className="font-mono-num text-slate-500 dark:text-slate-400">
                       {formatRelativeTime(item.published_at)}
                     </span>
                   </div>
@@ -959,7 +959,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
                           </span>
                         ))
                       ) : (
-                        <span className="text-[10.5px] text-slate-400 dark:text-emerald-300/50">
+                        <span className="text-[10.5px] text-slate-400 dark:text-slate-400">
                           Policy / Governance / Security Alert
                         </span>
                       )}
@@ -970,7 +970,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => haptics.tap()}
-                      className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-2.5 py-1 text-[11px] font-bold text-[#006b3f] transition hover:border-[#008751] hover:bg-emerald-50 dark:border-emerald-500/25 dark:bg-[#04110c] dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                      className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-2.5 py-1 text-[11px] font-bold text-[#006b3f] transition hover:border-[#008751] hover:bg-emerald-50 dark:border-white/[0.09] dark:bg-[#0c0e13] dark:text-emerald-300 dark:hover:bg-white/[0.08]"
                     >
                       <span>Verify Article</span>
                       <ExternalLink className="h-3 w-3" />
@@ -991,7 +991,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
             <h3 className="font-editorial mt-0.5 text-lg font-extrabold text-slate-900 dark:text-white">
               Dispatches by Topic & Naira/USD Extraction
             </h3>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-emerald-200/70">
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
               Automatically parsed from the active live public RSS scan above.
             </p>
             <div className="mt-3">
@@ -1008,22 +1008,22 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
               3-Layer Open-Source Scraping Pipeline
             </h3>
 
-            <ol className="mt-3.5 space-y-3 text-xs text-slate-600 dark:text-emerald-100/80">
-              <li className="rounded-2xl border border-emerald-200/70 bg-[#f8fcfa] p-3 dark:border-emerald-500/15 dark:bg-[#071c14]/70">
+            <ol className="mt-3.5 space-y-3 text-xs text-slate-600 dark:text-slate-200">
+              <li className="rounded-2xl border border-emerald-200/70 bg-[#f8fcfa] p-3 dark:border-white/[0.09] dark:bg-[#161922]">
                 <div className="font-bold text-slate-900 dark:text-white">1. On-Demand Live Serverless Scraper</div>
                 <p className="mt-0.5 text-[11px] leading-relaxed">
                   Clicking <strong>Scan Live Public Feeds Now</strong> calls <code className="font-mono-num text-[#006b3f] dark:text-emerald-300">/api/live-feed</code> (Vercel Serverless Function & local Vite middleware), querying 5 public OSINT RSS feeds & pinging 5 transparency portals live.
                 </p>
               </li>
 
-              <li className="rounded-2xl border border-emerald-200/70 bg-[#f8fcfa] p-3 dark:border-emerald-500/15 dark:bg-[#071c14]/70">
+              <li className="rounded-2xl border border-emerald-200/70 bg-[#f8fcfa] p-3 dark:border-white/[0.09] dark:bg-[#161922]">
                 <div className="font-bold text-slate-900 dark:text-white">2. Autonomous 6-Hour GitHub Actions Bot</div>
                 <p className="mt-0.5 text-[11px] leading-relaxed">
                   Every 6 hours (<code className="font-mono-num text-[#006b3f] dark:text-emerald-300">0 */6 * * *</code>), GitHub Actions runs <code className="font-mono-num text-[#006b3f] dark:text-emerald-300">scripts/scrape_live_feeds.py</code> and auto-commits fresh dispatches to <code className="font-mono-num text-[#006b3f] dark:text-emerald-300">public/data/live_feed.json</code>.
                 </p>
               </li>
 
-              <li className="rounded-2xl border border-emerald-200/70 bg-[#f8fcfa] p-3 dark:border-emerald-500/15 dark:bg-[#071c14]/70">
+              <li className="rounded-2xl border border-emerald-200/70 bg-[#f8fcfa] p-3 dark:border-white/[0.09] dark:bg-[#161922]">
                 <div className="font-bold text-slate-900 dark:text-white">3. Strict Sanctioned OSINT Boundaries</div>
                 <p className="mt-0.5 text-[11px] leading-relaxed">
                   Reads strictly public RSS feeds and public HTTP status headers — never bypasses logins, paywalls, or CAPTCHAs, and never fabricates alerts or private bank balances.

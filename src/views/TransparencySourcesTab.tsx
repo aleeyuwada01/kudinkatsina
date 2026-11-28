@@ -80,7 +80,7 @@ export const TransparencySourcesTab: React.FC = () => {
               <h2 className="font-editorial text-lg font-bold text-slate-900 dark:text-white">
                 BudgIT States Fiscal Transparency League (Katsina State)
               </h2>
-              <p className="mt-1 text-xs text-slate-600 dark:text-emerald-200/75">
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                 Overall <strong>{tsa.budgit_sftl_summary.overall_score_pct}%</strong> (<strong className="text-amber-700 dark:text-amber-300">{tsa.budgit_sftl_summary.overall_rank}</strong>) — 16/16 on BIRs, 5/11 on e-Procurement.
               </p>
             </div>
@@ -94,7 +94,7 @@ export const TransparencySourcesTab: React.FC = () => {
             <h3 className="font-editorial text-lg font-bold text-slate-900 dark:text-white">
               Open-Data Downloads &amp; Scope Notes
             </h3>
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-slate-700 dark:border-emerald-800/50 dark:bg-emerald-950/35 dark:text-emerald-100/85">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-slate-700 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-200">
               <div className="flex items-center justify-between gap-2 font-bold text-[#006b3f] dark:text-emerald-300">
                 <span>Internal TSA vs. Public One Account</span>
                 <SourcePills ids={['SRC-11', 'SRC-02']} compact />
@@ -103,7 +103,7 @@ export const TransparencySourcesTab: React.FC = () => {
                 TSA Direction Notice signed July 3, 2023 consolidated internal accounts &amp; helped IGR hit ₦64.29B (2025), but no citizen-facing real-time payment ledger exists online.
               </p>
             </div>
-            <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-slate-700 dark:border-sky-800/50 dark:bg-sky-950/30 dark:text-emerald-100/85">
+            <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-slate-700 dark:border-sky-800/50 dark:bg-sky-950/30 dark:text-slate-200">
               <div className="flex items-center justify-between gap-2 font-bold text-sky-900 dark:text-sky-300">
                 <span>Tracka 85.84% Scope Note</span>
                 <SourcePills ids={[tsa.tracka_note.source_id]} compact />
@@ -116,13 +116,13 @@ export const TransparencySourcesTab: React.FC = () => {
             <button onClick={exportJson} className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-[#008751] px-3 py-2 text-xs font-bold text-white hover:bg-[#006b3f]">
               <FileJson className="h-3.5 w-3.5" /> Full JSON
             </button>
-            <button onClick={exportProjectsCsv} className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+            <button onClick={exportProjectsCsv} className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-950 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-300">
               <FileSpreadsheet className="h-3.5 w-3.5" /> Projects CSV
             </button>
-            <a href="/data/lga_monthly_faac_2024_2026.csv" download onClick={() => haptics.success()} className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
+            <a href="/data/lga_monthly_faac_2024_2026.csv" download onClick={() => haptics.success()} className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-300">
               <Download className="h-3.5 w-3.5" /> 34-LGA Monthly
             </a>
-            <a href="/data/state_monthly_faac_2024_2026.csv" download onClick={() => haptics.success()} className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
+            <a href="/data/state_monthly_faac_2024_2026.csv" download onClick={() => haptics.success()} className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-300">
               <Download className="h-3.5 w-3.5" /> State Monthly
             </a>
           </div>
@@ -131,21 +131,21 @@ export const TransparencySourcesTab: React.FC = () => {
 
       {/* Pledge vs Reality Matrix */}
       <div className="civic-card overflow-hidden rounded-2xl">
-        <div className="border-b border-emerald-100 px-5 py-4 dark:border-emerald-900/60">
+        <div className="border-b border-emerald-100 px-5 py-4 dark:border-white/[0.08]">
           <h3 className="font-editorial text-lg font-bold text-slate-900 dark:text-white">
             Governance &amp; TSA Matrix: Pledge vs. Verified Action vs. Gap
           </h3>
         </div>
-        <div className="divide-y divide-emerald-100 dark:divide-emerald-900/60">
+        <div className="divide-y divide-emerald-100 dark:divide-white/[0.07]">
           {tsa.pledge_vs_reality.map((row) => (
             <div key={row.dimension} className="grid grid-cols-1 gap-3.5 p-4 sm:p-5 lg:grid-cols-12">
               <div className="lg:col-span-3">
                 <div className="text-sm font-bold text-slate-900 dark:text-white">{row.dimension}</div>
                 <span className="mt-1 inline-block rounded-md bg-amber-100 px-2 py-0.5 text-[10.5px] font-bold text-amber-900 dark:bg-amber-500/15 dark:text-amber-300">{row.status}</span>
-                <p className="mt-2 text-[11px] text-slate-600 dark:text-emerald-200/75"><strong>Pledge:</strong> {row.inaugural_pledge}</p>
+                <p className="mt-2 text-[11px] text-slate-600 dark:text-slate-400"><strong>Pledge:</strong> {row.inaugural_pledge}</p>
                 <div className="mt-2"><SourcePills ids={row.source_ids} compact /></div>
               </div>
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs leading-relaxed text-slate-700 dark:border-emerald-800/50 dark:bg-emerald-950/35 dark:text-emerald-100/85 lg:col-span-4">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs leading-relaxed text-slate-700 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-200 lg:col-span-4">
                 <div className="flex items-center gap-1.5 font-bold text-[#006b3f] dark:text-emerald-300"><CheckCircle2 className="h-3.5 w-3.5" /> Verified Public Record</div>
                 <p className="mt-1">{row.verified_action}</p>
               </div>
@@ -175,19 +175,19 @@ export const TransparencySourcesTab: React.FC = () => {
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-2xl border border-indigo-200/70 bg-white/80 p-3.5 text-xs leading-relaxed dark:border-indigo-500/20 dark:bg-[#111128]">
+          <div className="rounded-2xl border border-indigo-200/70 bg-white/80 p-3.5 text-xs leading-relaxed dark:border-indigo-500/20 dark:bg-[#161922]">
             <div className="font-bold text-slate-900 dark:text-white">1. Strict Primary Sourcing</div>
             <p className="mt-1 text-[11.5px] text-slate-600 dark:text-indigo-200/80">
               Every figure traces directly to official Katsina BPRs &amp; Budgets (<code className="font-mono-num">SRC-03</code>), federal NBS/DMO/OAGF tables (<code className="font-mono-num">SRC-06, SRC-08, SRC-20, SRC-25</code>), or named independent media &amp; civic audits (<code className="font-mono-num">SRC-01–SRC-24</code>).
             </p>
           </div>
-          <div className="rounded-2xl border border-indigo-200/70 bg-white/80 p-3.5 text-xs leading-relaxed dark:border-indigo-500/20 dark:bg-[#111128]">
+          <div className="rounded-2xl border border-indigo-200/70 bg-white/80 p-3.5 text-xs leading-relaxed dark:border-indigo-500/20 dark:bg-[#161922]">
             <div className="font-bold text-slate-900 dark:text-white">2. Estimates Explicitly Labeled</div>
             <p className="mt-1 text-[11.5px] text-slate-600 dark:text-indigo-200/80">
               Individual LGA monthly splits derived via RMFAC shares, real-time BPR per-second run-rates, and unit-cost benchmark comparisons are explicitly labeled as <strong>modeled / illustrative</strong> — never presented as bank-statement actuals.
             </p>
           </div>
-          <div className="rounded-2xl border border-indigo-200/70 bg-white/80 p-3.5 text-xs leading-relaxed dark:border-indigo-500/20 dark:bg-[#111128]">
+          <div className="rounded-2xl border border-indigo-200/70 bg-white/80 p-3.5 text-xs leading-relaxed dark:border-indigo-500/20 dark:bg-[#161922]">
             <div className="font-bold text-slate-900 dark:text-white">3. Non-Accusatory Questions (?)</div>
             <p className="mt-1 text-[11.5px] text-slate-600 dark:text-indigo-200/80">
               Flagged items (<strong>?</strong>) and the ₦595.64B unitemized capital gap record <strong>missing public documentation online</strong> (BOQs, contractor registries, completion certificates) — they are NOT judicial allegations of criminal conduct.
@@ -195,7 +195,7 @@ export const TransparencySourcesTab: React.FC = () => {
           </div>
           <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-3.5 text-xs leading-relaxed dark:bg-emerald-500/12">
             <div className="font-bold text-[#005c37] dark:text-[#10f5a8]">4. Official Right of Reply (48h)</div>
-            <p className="mt-1 text-[11.5px] text-slate-700 dark:text-emerald-100/85">
+            <p className="mt-1 text-[11.5px] text-slate-700 dark:text-slate-200">
               Any Katsina MDA, LGA Council, or contractor publishing verifiable primary documents (BOQs, award letters, audited completion reports) will have the relevant entry updated transparently with full attribution within 48 hours.
             </p>
           </div>
@@ -204,7 +204,7 @@ export const TransparencySourcesTab: React.FC = () => {
 
       {/* Complete 25-Source Bibliography */}
       <div className="civic-card overflow-hidden rounded-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-100 px-5 py-4 dark:border-emerald-900/60">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-100 px-5 py-4 dark:border-white/[0.08]">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-[#008751] dark:text-emerald-400" />
             <div>
@@ -218,7 +218,7 @@ export const TransparencySourcesTab: React.FC = () => {
               <button
                 key={cat}
                 onClick={() => { haptics.tap(); setCatFilter(cat); }}
-                className={`touch-press shrink-0 rounded-xl px-3 py-1 font-semibold ${catFilter === cat ? 'bg-[#008751] text-white' : 'bg-emerald-50 text-slate-700 dark:bg-emerald-950 dark:text-emerald-200'}`}
+                className={`touch-press shrink-0 rounded-xl px-3 py-1 font-semibold ${catFilter === cat ? 'bg-[#008751] text-white' : 'bg-emerald-50 text-slate-700 dark:bg-[#161922] dark:text-slate-300'}`}
               >
                 {cat}
               </button>
@@ -228,17 +228,17 @@ export const TransparencySourcesTab: React.FC = () => {
 
         <div className="grid grid-cols-1 gap-3 p-4 sm:p-5 md:grid-cols-2">
           {filteredSources.map((src) => (
-            <div key={src.id} className="rounded-2xl border border-emerald-100 bg-[#f7fbf8] p-4 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/35">
+            <div key={src.id} className="rounded-2xl border border-emerald-100 bg-[#f7fbf8] p-4 text-xs dark:border-white/[0.08] dark:bg-[#161922]">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <span className="font-mono-num rounded bg-[#008751] px-1.5 py-0.5 text-[10px] font-bold text-white">{src.id}</span>
-                  <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200">{src.category}</span>
+                  <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-900 dark:bg-white/[0.07] dark:text-slate-300">{src.category}</span>
                 </div>
                 <span className="font-mono-num text-[10px] text-slate-500">{src.period}</span>
               </div>
               <div className="mt-2 font-bold text-slate-900 dark:text-white">{src.publisher}</div>
-              <div className="mt-0.5 font-semibold text-emerald-950 dark:text-emerald-100">{src.title}</div>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600 dark:text-emerald-200/75">{src.notes}</p>
+              <div className="mt-0.5 font-semibold text-emerald-950 dark:text-slate-100">{src.title}</div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">{src.notes}</p>
               <a href={src.url} target="_blank" rel="noreferrer" onClick={() => haptics.tap()} className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#008751] hover:underline dark:text-emerald-400">
                 {src.url} <ExternalLink className="h-3 w-3" />
               </a>

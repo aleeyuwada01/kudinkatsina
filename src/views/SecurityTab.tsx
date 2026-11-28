@@ -117,38 +117,38 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ currencyMode, fxRate }
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="civic-card flex flex-col justify-between rounded-2xl border-rose-200 p-4 dark:border-rose-800/50">
           <div>
-            <div className="text-xs font-semibold text-slate-500 dark:text-emerald-300/70">Cumulative Disclosed Spend</div>
+            <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Cumulative Disclosed Spend</div>
             <div className="font-mono-num mt-1.5 text-2xl font-extrabold text-rose-700 dark:text-rose-300">{formatMoneyBn(sec.cumulative_disclosed_bn, currencyMode, fxRate)}</div>
-            <p className="mt-1 text-[11px] text-slate-600 dark:text-emerald-200/75">State + 34 LGAs (Deputy Gov. briefings)</p>
+            <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">State + 34 LGAs (Deputy Gov. briefings)</p>
           </div>
-          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-emerald-900/50"><SourcePills ids={['SRC-09']} compact /></div>
+          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-white/[0.08]"><SourcePills ids={['SRC-09']} compact /></div>
         </div>
 
         <div className="civic-card flex flex-col justify-between rounded-2xl p-4">
           <div>
-            <div className="text-xs font-semibold text-slate-500 dark:text-emerald-300/70">Disclosed Fleet &amp; Hardware</div>
+            <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Disclosed Fleet &amp; Hardware</div>
             <div className="font-mono-num mt-1.5 text-lg font-extrabold text-slate-900 dark:text-white">10 APCs · 70 Hilux · 700 Bikes</div>
-            <p className="mt-1 text-[11px] text-slate-600 dark:text-emerald-200/75">Plus surveillance drones, trackers, comms &amp; arms gear</p>
+            <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">Plus surveillance drones, trackers, comms &amp; arms gear</p>
           </div>
-          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-emerald-900/50"><SourcePills ids={['SRC-09']} compact /></div>
+          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-white/[0.08]"><SourcePills ids={['SRC-09']} compact /></div>
         </div>
 
         <div className="civic-card flex flex-col justify-between rounded-2xl p-4">
           <div>
-            <div className="text-xs font-semibold text-slate-500 dark:text-emerald-300/70">Community Watch Corps</div>
+            <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Community Watch Corps</div>
             <div className="font-mono-num mt-1.5 text-2xl font-extrabold text-[#006b3f] dark:text-emerald-300">2,000+</div>
-            <p className="mt-1 text-[11px] text-slate-600 dark:text-emerald-200/75">Trained with Military, Police, DSS &amp; NSCDC</p>
+            <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">Trained with Military, Police, DSS &amp; NSCDC</p>
           </div>
-          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-emerald-900/50"><SourcePills ids={['SRC-09', 'SRC-10']} compact /></div>
+          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-white/[0.08]"><SourcePills ids={['SRC-09', 'SRC-10']} compact /></div>
         </div>
 
         <div className="civic-card flex flex-col justify-between rounded-2xl p-4">
           <div>
-            <div className="text-xs font-semibold text-slate-500 dark:text-emerald-300/70">34-LGA Direct Release</div>
+            <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">34-LGA Direct Release</div>
             <div className="font-mono-num mt-1.5 text-2xl font-extrabold text-amber-700 dark:text-amber-300">{formatMoneyBn(11.9, currencyMode, fxRate)}</div>
-            <p className="mt-1 text-[11px] text-slate-600 dark:text-emerald-200/75">₦350M per LGA (security, PHC &amp; erosion)</p>
+            <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">₦350M per LGA (security, PHC &amp; erosion)</p>
           </div>
-          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-emerald-900/50"><SourcePills ids={['SRC-09', 'SRC-07']} compact /></div>
+          <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-white/[0.08]"><SourcePills ids={['SRC-09', 'SRC-07']} compact /></div>
         </div>
       </div>
 
@@ -157,13 +157,13 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ currencyMode, fxRate }
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="font-editorial text-lg font-bold text-slate-900 dark:text-white">Disclosed Security Spending Trajectory</h2>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-emerald-200/75">State + 34-LGA cumulative spending announcements.</p>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">State + 34-LGA cumulative spending announcements.</p>
             </div>
             <SourcePills ids={['SRC-09']} compact />
           </div>
           <div className="mt-3"><EChartBox option={trajectoryOption} height={260} /></div>
 
-          <div className="mt-4 space-y-2 border-t border-emerald-100 pt-3 dark:border-emerald-900/60">
+          <div className="mt-4 space-y-2 border-t border-emerald-100 pt-3 dark:border-white/[0.08]">
             <div className="flex items-center justify-between text-xs font-bold text-rose-700 dark:text-rose-300">
               <span>Primary Frontline LGAs (Rugu Belt — 8)</span>
               <SourcePills ids={['SRC-10']} compact />
@@ -188,55 +188,55 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ currencyMode, fxRate }
               <h2 className="font-editorial text-lg font-bold text-slate-900 dark:text-white">
                 Security Hardware &amp; Payroll Reference Estimator (&ldquo;Even at High Cost&rdquo;)
               </h2>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-emerald-200/75">
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                 Analytical reference model comparing generous unit costs for disclosed fleet against <strong>₦36.85B</strong> cumulative spend.
               </p>
             </div>
             <div className="flex items-center gap-2">
               <SourcePills ids={['SRC-09', 'SRC-15']} compact />
-              <button onClick={resetDefaults} className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+              <button onClick={resetDefaults} className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-900 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-300">
                 <RotateCcw className="h-3.5 w-3.5" /> Reset
               </button>
             </div>
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/35">
-              <div className="flex justify-between font-semibold"><span className="text-slate-700 dark:text-emerald-100">10 APCs (Unit)</span><span className="font-mono-num text-violet-700 dark:text-violet-300">₦{apcPriceM}M</span></div>
+            <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs dark:border-white/[0.08] dark:bg-[#161922]">
+              <div className="flex justify-between font-semibold"><span className="text-slate-700 dark:text-slate-100">10 APCs (Unit)</span><span className="font-mono-num text-violet-700 dark:text-violet-300">₦{apcPriceM}M</span></div>
               <input type="range" min={200} max={550} step={25} value={apcPriceM} onChange={(e) => { haptics.tick(); setApcPriceM(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
             </label>
-            <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/35">
-              <div className="flex justify-between font-semibold"><span className="text-slate-700 dark:text-emerald-100">70 Hilux Pickups</span><span className="font-mono-num text-sky-700 dark:text-sky-300">₦{hiluxPriceM}M</span></div>
+            <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs dark:border-white/[0.08] dark:bg-[#161922]">
+              <div className="flex justify-between font-semibold"><span className="text-slate-700 dark:text-slate-100">70 Hilux Pickups</span><span className="font-mono-num text-sky-700 dark:text-sky-300">₦{hiluxPriceM}M</span></div>
               <input type="range" min={75} max={180} step={5} value={hiluxPriceM} onChange={(e) => { haptics.tick(); setHiluxPriceM(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
             </label>
-            <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/35">
-              <div className="flex justify-between font-semibold"><span className="text-slate-700 dark:text-emerald-100">700 Motorcycles</span><span className="font-mono-num text-[#006b3f] dark:text-emerald-300">₦{motoPriceM.toFixed(1)}M</span></div>
+            <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs dark:border-white/[0.08] dark:bg-[#161922]">
+              <div className="flex justify-between font-semibold"><span className="text-slate-700 dark:text-slate-100">700 Motorcycles</span><span className="font-mono-num text-[#006b3f] dark:text-emerald-300">₦{motoPriceM.toFixed(1)}M</span></div>
               <input type="range" min={1.0} max={3.5} step={0.1} value={motoPriceM} onChange={(e) => { haptics.tick(); setMotoPriceM(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
             </label>
-            <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/35">
-              <div className="flex justify-between font-semibold"><span className="text-slate-700 dark:text-emerald-100">2,000 KSCWC (30m)</span><span className="font-mono-num text-[#006b3f] dark:text-emerald-300">₦{stipendMonthlyK}k/mo</span></div>
+            <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs dark:border-white/[0.08] dark:bg-[#161922]">
+              <div className="flex justify-between font-semibold"><span className="text-slate-700 dark:text-slate-100">2,000 KSCWC (30m)</span><span className="font-mono-num text-[#006b3f] dark:text-emerald-300">₦{stipendMonthlyK}k/mo</span></div>
               <input type="range" min={50} max={160} step={10} value={stipendMonthlyK} onChange={(e) => { haptics.tick(); setStipendMonthlyK(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
             </label>
-            <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs sm:col-span-2 dark:border-emerald-900/60 dark:bg-emerald-950/35">
+            <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs sm:col-span-2 dark:border-white/[0.08] dark:bg-[#161922]">
               <div className="flex justify-between font-semibold">
-                <span className="flex items-center gap-1.5 text-slate-700 dark:text-emerald-100"><Sliders className="h-3.5 w-3.5 text-[#008751]" /> Drones, Comms, Trackers &amp; Arms</span>
+                <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-100"><Sliders className="h-3.5 w-3.5 text-[#008751]" /> Drones, Comms, Trackers &amp; Arms</span>
                 <span className="font-mono-num text-teal-700 dark:text-cyan-300">₦{commsDronesBn.toFixed(1)}B</span>
               </div>
               <input type="range" min={1.0} max={7.0} step={0.5} value={commsDronesBn} onChange={(e) => { haptics.tick(); setCommsDronesBn(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
             </label>
           </div>
 
-          <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 dark:border-emerald-900/60 dark:bg-emerald-950/40">
+          <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 dark:border-white/[0.08] dark:bg-[#161922]">
             <div>
-              <div className="text-[10px] text-slate-500 dark:text-emerald-300/70">Disclosed Total</div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">Disclosed Total</div>
               <div className="font-mono-num text-base font-extrabold text-slate-900 dark:text-white">{formatMoneyBn(sec.cumulative_disclosed_bn, currencyMode, fxRate)}</div>
             </div>
             <div>
-              <div className="text-[10px] text-slate-500 dark:text-emerald-300/70">Visible Assets + Pay</div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">Visible Assets + Pay</div>
               <div className="font-mono-num text-base font-extrabold text-[#006b3f] dark:text-emerald-300">{formatMoneyBn(model.visibleEstimatedBn, currencyMode, fxRate)}</div>
             </div>
             <div>
-              <div className="text-[10px] text-slate-500 dark:text-emerald-300/70">Unitemized Ops (?)</div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">Unitemized Ops (?)</div>
               <div className={`font-mono-num text-base font-extrabold ${model.unitemizedResidualBn >= 0 ? 'text-amber-700 dark:text-amber-300' : 'text-rose-600'}`}>
                 {formatMoneyBn(model.unitemizedResidualBn, currencyMode, fxRate)}
               </div>
@@ -248,12 +248,12 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ currencyMode, fxRate }
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <div className="civic-card rounded-2xl border-emerald-200 p-5 dark:border-emerald-800/50">
+        <div className="civic-card rounded-2xl border-emerald-200 p-5 dark:border-white/[0.1]">
           <div className="flex items-center justify-between gap-2 text-sm font-bold text-[#008751] dark:text-emerald-300">
             <span className="flex items-center gap-2"><Shield className="h-4 w-4" /> Official Disclosures &amp; Reported Operations</span>
             <SourcePills ids={['SRC-09', 'SRC-15']} compact />
           </div>
-          <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-slate-700 dark:text-emerald-100/85">
+          <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
             {sec.outcomes_balanced.reported_gains.map((g, idx) => (
               <li key={idx} className="flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2">
@@ -271,7 +271,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ currencyMode, fxRate }
             <span className="flex items-center gap-2"><ShieldAlert className="h-4 w-4" /> Independent Trackers (ACLED/SBM) &amp; Questions (?)</span>
             <SourcePills ids={['SRC-10', 'SRC-09']} compact />
           </div>
-          <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-slate-700 dark:text-emerald-100/85">
+          <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
             {sec.outcomes_balanced.documented_concerns_and_questions.map((q, idx) => (
               <li key={idx} className="flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2">

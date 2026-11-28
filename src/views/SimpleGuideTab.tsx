@@ -485,7 +485,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
                 If All ₦2.10 Trillion That Entered Katsina Were Just ₦100...
               </h3>
             </div>
-            <p className="mt-1 text-xs text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               Every ₦100 that entered Katsina State + its 34 LGAs (2023–Q3 2026) came from these 4 pockets and went into these 6 buckets:
             </p>
           </div>
@@ -495,7 +495,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
         <div className="mt-5 space-y-5">
           {/* Where ₦100 Came From */}
           <div>
-            <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-slate-800 dark:text-emerald-100">
+            <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-100">
               <span>1. WHERE EVERY ₦100 CAME FROM (INFLOWS)</span>
               <span className="font-mono-num text-[#008751] dark:text-emerald-400">
                 Total = {formatMoneyBn(k.combined_inflow_envelope_bn, currencyMode, fxRate)}
@@ -515,12 +515,12 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             </div>
             <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {naira100In.map((item) => (
-                <div key={item.label} className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-2.5 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/35">
+                <div key={item.label} className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-2.5 text-xs dark:border-white/[0.08] dark:bg-[#161922]">
                   <div className="flex items-center gap-1.5">
                     <span className={`h-2.5 w-2.5 rounded-full ${item.color}`} />
                     <span className="font-bold text-slate-900 dark:text-white">₦{item.naira} — {item.label}</span>
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-600 dark:text-emerald-200/70">{item.desc}</div>
+                  <div className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">{item.desc}</div>
                 </div>
               ))}
             </div>
@@ -528,7 +528,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
 
           {/* Where ₦100 Went */}
           <div>
-            <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-slate-800 dark:text-emerald-100">
+            <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-100">
               <span>2. WHERE EVERY ₦100 WENT (TRACKED vs. UNITEMIZED ?)</span>
               <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
                 ₦61 of ₦100 lacks contract/LGA line-item visibility (?)
@@ -548,12 +548,12 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             </div>
             <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {naira100Out.map((item) => (
-                <div key={item.label} className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-2.5 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/35">
+                <div key={item.label} className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-2.5 text-xs dark:border-white/[0.08] dark:bg-[#161922]">
                   <div className="flex items-center gap-1.5">
                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${item.color}`} />
                     <span className="font-bold text-slate-900 dark:text-white">₦{item.naira} — {item.label}</span>
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-600 dark:text-emerald-200/70">{item.desc}</div>
+                  <div className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">{item.desc}</div>
                 </div>
               ))}
             </div>
@@ -573,13 +573,13 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
                   How Much Is That Per Citizen?
                 </h3>
               </div>
-              <div className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 p-1 text-xs dark:border-emerald-800 dark:bg-emerald-950">
+              <div className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 p-1 text-xs dark:border-white/[0.1] dark:bg-[#161922]">
                 <button
                   onClick={() => {
                     haptics.tap();
                     setFamilyMode('person');
                   }}
-                  className={`rounded-lg px-2.5 py-1 font-semibold ${familyMode === 'person' ? 'bg-[#008751] text-white' : 'text-slate-600 dark:text-emerald-200'}`}
+                  className={`rounded-lg px-2.5 py-1 font-semibold ${familyMode === 'person' ? 'bg-[#008751] text-white' : 'text-slate-600 dark:text-slate-300'}`}
                 >
                   1 Person
                 </button>
@@ -588,30 +588,30 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
                     haptics.tap();
                     setFamilyMode('household');
                   }}
-                  className={`rounded-lg px-2.5 py-1 font-semibold ${familyMode === 'household' ? 'bg-[#008751] text-white' : 'text-slate-600 dark:text-emerald-200'}`}
+                  className={`rounded-lg px-2.5 py-1 font-semibold ${familyMode === 'household' ? 'bg-[#008751] text-white' : 'text-slate-600 dark:text-slate-300'}`}
                 >
                   Family of 6
                 </button>
               </div>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-[#008751]/25 bg-emerald-50/70 p-4 dark:border-emerald-700/40 dark:bg-emerald-950/40">
+            <div className="mt-4 rounded-2xl border border-[#008751]/25 bg-emerald-50/70 p-4 dark:border-white/[0.12] dark:bg-[#161922]">
               <div className="text-xs font-semibold text-emerald-900 dark:text-emerald-300">
                 Public Money Received by Katsina State + 34 LGAs (2023–Q3 2026)
               </div>
               <div className="font-mono-num mt-1 text-3xl font-extrabold text-[#006b3f] dark:text-emerald-300">
                 ₦{(familyMode === 'household' ? perHouseholdNgn : perPersonNgn).toLocaleString()}
               </div>
-              <div className="mt-1 text-xs text-slate-600 dark:text-emerald-200/80">
+              <div className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                 per {familyMode === 'household' ? 'average Katsina household (6 people)' : 'resident'} across ~{(totalProjPop / 1e6).toFixed(2)} million projected residents (NPC baseline).
               </div>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               This does <em>not</em> mean cash was meant to be handed to families — it funds roads, teachers, clinics, waterworks, security, and civil-service salaries. It simply puts ₦2.10 trillion in everyday human terms so citizens can ask: <strong>&ldquo;Do we see that value in our ward&apos;s schools, roads, water, and safety?&rdquo;</strong>
             </p>
           </div>
-          <div className="mt-3 border-t border-emerald-100 pt-2.5 dark:border-emerald-900/50">
+          <div className="mt-3 border-t border-emerald-100 pt-2.5 dark:border-white/[0.08]">
             <SourcePills ids={['SRC-03', 'SRC-23', 'SRC-25']} />
           </div>
         </div>
@@ -625,7 +625,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
                 Check Your Own Local Government&apos;s Money
               </h3>
             </div>
-            <p className="mt-1 text-xs text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               Pick your LGA below to see how much Federal FAAC money Abuja sent for your council since mid-2023:
             </p>
 
@@ -635,7 +635,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
                 haptics.select();
                 setMyLgaName(e.target.value);
               }}
-              className="mt-3 w-full rounded-xl border-2 border-[#008751]/40 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:border-[#008751] focus:outline-none dark:border-emerald-700 dark:bg-emerald-950 dark:text-white"
+              className="mt-3 w-full rounded-xl border-2 border-[#008751]/40 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:border-[#008751] focus:outline-none dark:border-white/[0.12] dark:bg-[#161922] dark:text-white"
             >
               {[...LEDGER_DATA.lgas]
                 .sort((a, b) => a.name.localeCompare(b.name))
@@ -646,27 +646,27 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
                 ))}
             </select>
 
-            <div className="mt-3 grid grid-cols-2 gap-3 rounded-2xl border border-emerald-100 bg-[#f7fbf8] p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/35">
+            <div className="mt-3 grid grid-cols-2 gap-3 rounded-2xl border border-emerald-100 bg-[#f7fbf8] p-3.5 dark:border-white/[0.08] dark:bg-[#161922]">
               <div>
-                <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-emerald-300/70">38-Month Abuja Inflow</div>
+                <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">38-Month Abuja Inflow</div>
                 <div className="font-mono-num mt-0.5 text-xl font-extrabold text-[#006b3f] dark:text-emerald-300">
                   {formatMoneyBn(myLga.cum_38m_net_bn, currencyMode, fxRate)}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-emerald-300/70">Recent Monthly Avg (25–26)</div>
+                <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Recent Monthly Avg (25–26)</div>
                 <div className="font-mono-num mt-0.5 text-xl font-extrabold text-slate-900 dark:text-white">
                   ₦{myLga.avg_monthly_25_26_m}M<span className="text-xs font-normal text-slate-500">/mo</span>
                 </div>
               </div>
             </div>
 
-            <p className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-emerald-200/80">
+            <p className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               <strong>{myLga.name} LGA</strong> ({myLga.wards} wards) also got a floor of <strong>₦{myLga.cdp_phase1_m}M</strong> in Phase 1 Ward CDP grants. Tracked projects here: <em>{myLga.key_projects.slice(0, 3).join(', ')}</em>.
             </p>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-100 pt-2.5 dark:border-emerald-900/50">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-100 pt-2.5 dark:border-white/[0.08]">
             <SourcePills ids={myLga.source_ids.slice(0, 2)} compact />
             <button
               onClick={() => {
@@ -690,7 +690,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             </span>
             <SourcePills ids={['SRC-11', 'SRC-02']} compact />
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-emerald-100/85">
+          <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
             <strong>What happened?</strong> Governor Radda DID sign a Treasury Single Account (TSA) directive on July 3, 2023 and banned cash tax collection — helping Katsina&apos;s tax collection (IGR) climb to <strong>₦64.29B in 2025</strong> (NBS). <strong>What is missing?</strong> The TSA is only an internal government bank pool; everyday citizens cannot view payments live, and BudgIT scored Katsina&apos;s contract portal just <strong>5/11</strong>.
           </p>
         </div>
@@ -702,7 +702,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             </span>
             <SourcePills ids={['SRC-09', 'SRC-10']} compact />
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-emerald-100/85">
+          <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
             <strong>What was spent?</strong> State officials say <strong>₦36.8B+</strong> (State + 34 LGAs) bought 10 APCs, 65–70 Hilux pickups, 700+ motorcycles, and trained 2,000+ Community Watch Corps operatives. <strong>What are the open questions?</strong> Independent trackers (ACLED, SBM) still log deadly raids and ambushes killing Watch Corps fighters across the 8 frontline LGAs, and no public receipt splits hardware vs. security votes.
           </p>
         </div>
@@ -714,7 +714,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             </span>
             <SourcePills ids={['SRC-22', 'SRC-05', 'SRC-04']} compact />
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-emerald-100/85">
+          <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
             <strong>What do official reports show?</strong> SolaceBase and WikkiTimes audits of Katsina&apos;s own BPRs show <strong>₦1.69B</strong> spent on Governor&apos;s travel in 9 months of 2025 (₦3B budgeted for 2026), <strong>₦1.80B</strong> on foodstuffs/catering in 2024 (4.6× the rural water agency&apos;s ₦390M capital), and <strong>₦9.39B</strong> budgeted in 2025 for vehicles &amp; lodges — while Health, Education &amp; Water capital lagged below 25% in H1 2025.
           </p>
         </div>
@@ -726,7 +726,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             </span>
             <SourcePills ids={['SRC-12', 'SRC-16']} compact />
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-emerald-100/85">
+          <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
             In Funtua, Tsohuwar Kasuwa road cost <strong>₦0.53B per km</strong> (matching standard state asphalt), while the nearby 5.9 km Funtua–Sokoto dualization cost <strong>₦2.17B per km</strong> and Mashi–Daura cost <strong>₦1.80B per km</strong>. Dual lanes, drainage, streetlights, and demolition payouts raise costs — but without published Bills of Quantities (BOQs), citizens cannot verify why.
           </p>
         </div>
@@ -734,15 +734,15 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
 
       {/* Jargon Buster Accordion */}
       <div className="civic-card overflow-hidden rounded-2xl">
-        <div className="border-b border-emerald-100 px-5 py-4 dark:border-emerald-900/60">
+        <div className="border-b border-emerald-100 px-5 py-4 dark:border-white/[0.08]">
           <h3 className="font-editorial text-lg font-bold text-slate-900 dark:text-white">
             Government Finance Jargon Buster (Tap Any Term)
           </h3>
-          <p className="text-xs text-slate-500 dark:text-emerald-300/70">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Simple 1-sentence explanations of every government finance term used in this observatory.
           </p>
         </div>
-        <div className="divide-y divide-emerald-100 dark:divide-emerald-900/60">
+        <div className="divide-y divide-emerald-100 dark:divide-white/[0.07]">
           {JARGON_ITEMS.map((j, idx) => {
             const isOpen = openJargon === idx;
             return (
@@ -753,7 +753,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
                     haptics.tap();
                     setOpenJargon(isOpen ? null : idx);
                   }}
-                  className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-emerald-50/60 dark:hover:bg-emerald-950/40"
+                  className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-emerald-50/60 dark:hover:bg-white/[0.05]"
                 >
                   <span className="text-sm font-bold text-slate-900 dark:text-white">{j.term}</span>
                   {isOpen ? (
@@ -763,7 +763,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
                   )}
                 </button>
                 {isOpen && (
-                  <div className="bg-[#f7fbf8] px-5 pb-4 pt-1 text-xs leading-relaxed text-slate-700 dark:bg-emerald-950/30 dark:text-emerald-100/85">
+                  <div className="bg-[#f7fbf8] px-5 pb-4 pt-1 text-xs leading-relaxed text-slate-700 dark:bg-[#161922] dark:text-slate-200">
                     <p>{j.simple}</p>
                     <div className="mt-2">
                       <SourcePills ids={j.sourceIds} />

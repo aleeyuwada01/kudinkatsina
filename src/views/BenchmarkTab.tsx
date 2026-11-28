@@ -160,14 +160,14 @@ export const BenchmarkTab: React.FC<BenchmarkTabProps> = ({ currencyMode, fxRate
             <h2 className="font-editorial text-xl font-bold text-slate-900 dark:text-white">
               Part A: Road Construction Cost-per-Kilometer Comparator
             </h2>
-            <p className="mt-0.5 text-xs text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
               All 7 verified Katsina road contracts with disclosed lengths vs. Nigerian state asphalt (₦0.50B/km) and adjustable dual-carriageway reference.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <SourcePills ids={['SRC-12', 'SRC-16']} compact />
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs dark:border-emerald-800 dark:bg-emerald-950">
-              <span className="text-slate-600 dark:text-emerald-200">Ref:</span>
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs dark:border-white/[0.1] dark:bg-[#161922]">
+              <span className="text-slate-600 dark:text-slate-300">Ref:</span>
               <input type="range" min={0.5} max={2.2} step={0.05} value={roadRefLine} onChange={(e) => { haptics.tick(); setRoadRefLine(Number(e.target.value)); }} className="w-24 accent-[#008751]" />
               <span className="font-mono-num font-bold text-rose-700 dark:text-rose-300">₦{roadRefLine.toFixed(2)}B</span>
             </div>
@@ -186,12 +186,12 @@ export const BenchmarkTab: React.FC<BenchmarkTabProps> = ({ currencyMode, fxRate
                 Part B: &ldquo;Even at High Cost&rdquo; Full Capital Envelope Simulator
               </h2>
             </div>
-            <p className="mt-0.5 text-xs text-slate-600 dark:text-emerald-200/75">
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
               Drag any slider to stress-test what ALL named roads, waterworks, security, tractors, schools, PHCs, CDP &amp; solar cost even at high unit prices.
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5 text-xs">
-            <button onClick={() => applyPreset('mid')} className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+            <button onClick={() => applyPreset('mid')} className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-950 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-300">
               <RotateCcw className="h-3.5 w-3.5" /> Baseline
             </button>
             <button onClick={() => applyPreset('high')} className="touch-press rounded-xl bg-amber-500 px-3 py-1.5 font-bold text-white shadow-xs hover:bg-amber-600">
@@ -209,14 +209,14 @@ export const BenchmarkTab: React.FC<BenchmarkTabProps> = ({ currencyMode, fxRate
               const val = values[item.id] ?? item.unit_cost_bn;
               const lineTotal = item.id === 'sim_model_schools' ? val * item.quantity : val;
               return (
-                <div key={item.id} className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/35">
+                <div key={item.id} className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs dark:border-white/[0.08] dark:bg-[#161922]">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200">{item.category}</span>
+                        <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-900 dark:bg-white/[0.07] dark:text-slate-300">{item.category}</span>
                         <SourcePills ids={[item.source_id]} compact />
                       </div>
-                      <div className="mt-1 font-semibold text-slate-800 dark:text-emerald-100">{item.label}</div>
+                      <div className="mt-1 font-semibold text-slate-800 dark:text-slate-100">{item.label}</div>
                     </div>
                     <div className="font-mono-num shrink-0 text-right text-sm font-extrabold text-[#006b3f] dark:text-emerald-300">
                       {formatMoneyBn(lineTotal, currencyMode, fxRate)}
@@ -245,7 +245,7 @@ export const BenchmarkTab: React.FC<BenchmarkTabProps> = ({ currencyMode, fxRate
 
           <div className="flex flex-col justify-between gap-4 lg:col-span-5">
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800/60 dark:bg-emerald-950/40">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-white/[0.1] dark:bg-[#161922]">
                 <div className="text-[11px] font-bold text-[#006b3f] dark:text-emerald-300">Modeled Total</div>
                 <div className="font-mono-num mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">
                   {formatMoneyBn(simTotals.modeledTotalBn, currencyMode, fxRate)}
@@ -259,7 +259,7 @@ export const BenchmarkTab: React.FC<BenchmarkTabProps> = ({ currencyMode, fxRate
               </div>
             </div>
 
-            <div className="rounded-xl border border-emerald-100 bg-white p-3 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+            <div className="rounded-xl border border-emerald-100 bg-white p-3 dark:border-white/[0.08] dark:bg-[#161922]">
               <EChartBox option={gapChartOption} height={300} />
             </div>
           </div>

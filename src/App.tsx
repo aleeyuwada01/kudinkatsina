@@ -8,6 +8,7 @@ import {
   Landmark,
   Map,
   Menu,
+  MessageSquareText,
   Moon,
   Plane,
   Radio,
@@ -23,6 +24,7 @@ import { SourceProvider } from './components/SourceContext';
 import { haptics } from './utils/haptics';
 import { SimpleGuideTab } from './views/SimpleGuideTab';
 import { LiveTrackerTab } from './views/LiveTrackerTab';
+import { AiChatTab } from './views/AiChatTab';
 import { OverviewTab } from './views/OverviewTab';
 import { FiscalDebtTab } from './views/FiscalDebtTab';
 import { ExecutiveTravelTab } from './views/ExecutiveTravelTab';
@@ -34,6 +36,7 @@ import { TransparencySourcesTab } from './views/TransparencySourcesTab';
 
 type TabId =
   | 'simple'
+  | 'chat'
   | 'live'
   | 'overview'
   | 'lgas'
@@ -54,6 +57,7 @@ const ALL_TABS: {
   isLive?: boolean;
 }[] = [
   { id: 'simple', label: 'Simple Guide', shortLabel: 'Simple', desc: 'Zero-jargon ₦100 breakdown & LGA lookup', icon: Sparkles, badge: 'Start' },
+  { id: 'chat', label: 'Ask AI', shortLabel: 'Ask AI', desc: 'Google Gemini chat in Hausa & English + KB', icon: MessageSquareText, badge: 'HA/EN' },
   { id: 'live', label: 'Live Radar', shortLabel: 'Live', desc: 'Real-time burn-rate odometer & auto OSINT feed scraper', icon: Radio, badge: 'LIVE', isLive: true },
   { id: 'overview', label: 'Money Flow', shortLabel: 'Money', desc: 'Interactive Sankey flows & capital treemap', icon: Activity },
   { id: 'lgas', label: '34-LGA Map', shortLabel: 'Map', desc: 'Katsina-locked Mapbox map & 31-month heatmap', icon: Map, badge: '34' },
@@ -65,10 +69,10 @@ const ALL_TABS: {
   { id: 'transparency', label: 'TSA & Sources', shortLabel: 'Sources', desc: 'TSA audit, BudgIT SFTL & CSV/JSON exports', icon: Database },
 ];
 
-const DESKTOP_PRIMARY_TABS: TabId[] = ['simple', 'live', 'overview', 'lgas', 'fiscal'];
-const DESKTOP_DROPDOWN_TABS: TabId[] = ['travels', 'security', 'projects', 'benchmarks', 'transparency'];
-const MOBILE_PRIMARY_TABS: TabId[] = ['simple', 'live', 'overview', 'lgas'];
-const MOBILE_MORE_TABS: TabId[] = ['fiscal', 'travels', 'security', 'projects', 'benchmarks', 'transparency'];
+const DESKTOP_PRIMARY_TABS: TabId[] = ['simple', 'chat', 'live', 'overview', 'lgas'];
+const DESKTOP_DROPDOWN_TABS: TabId[] = ['fiscal', 'travels', 'security', 'projects', 'benchmarks', 'transparency'];
+const MOBILE_PRIMARY_TABS: TabId[] = ['simple', 'live', 'chat', 'lgas'];
+const MOBILE_MORE_TABS: TabId[] = ['overview', 'fiscal', 'travels', 'security', 'projects', 'benchmarks', 'transparency'];
 
 const Shell: React.FC = () => {
   const { isDark, setThemeMode } = useTheme();
@@ -352,6 +356,7 @@ const Shell: React.FC = () => {
         {activeTab === 'simple' && (
           <SimpleGuideTab currencyMode={currencyMode} fxRate={fxRate} onNavigateTab={(t) => selectTab(t as TabId)} />
         )}
+        {activeTab === 'chat' && <AiChatTab />}
         {activeTab === 'live' && <LiveTrackerTab currencyMode={currencyMode} fxRate={fxRate} />}
         {activeTab === 'overview' && (
           <OverviewTab currencyMode={currencyMode} fxRate={fxRate} onNavigateTab={(t) => selectTab(t as TabId)} />
@@ -380,6 +385,20 @@ const Shell: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      {/* DESKTOP FLOATING QUICK-LAUNCH AI BUTTON (hidden on Ask AI tab & mobile where bottom bar has Ask AI) */}
+      {activeTab !== 'chat' && (
+        <button
+          type="button"
+          onClick={() => selectTab('chat')}
+          aria-label="Open KudinKatsina Gemini AI Chat (Hausa & English)"
+          className="touch-press fixed right-6 bottom-6 z-30 hidden items-center gap-2 rounded-full border border-emerald-300/40 bg-gradient-to-r from-[#00a862] via-[#008751] to-[#005c37] px-4 py-3 text-xs font-extrabold text-white shadow-2xl shadow-emerald-950/50 transition hover:scale-[1.03] lg:inline-flex"
+        >
+          <MessageSquareText className="h-4 w-4" />
+          <span>Ask Gemini AI</span>
+          <span className="rounded-full bg-white/20 px-1.5 py-0.5 font-mono-num text-[9.5px]">HA / EN</span>
+        </button>
+      )}
 
       {/* NATIVE MOBILE FIXED BOTTOM NAVIGATION BAR */}
       <nav

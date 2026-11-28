@@ -1,6 +1,152 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+
+/**
+ * Local Dev Middleware mirroring Vercel's /api/chat Serverless Function
+ * so Google Gemini AI chat (Hausa & English RAG) works locally on localhost:5173.
+ */
+function geminiChatDevApi(envApiKey: string, envModel: string): Plugin {
+  const DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+
+  return {
+    name: 'kudinkatsina-gemini-chat-dev-api',
+    configureServer(server) {
+      server.middlewares.use('/api/chat', async (req, res) => {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+
+        const serverKey = (envApiKey || process.env.GEMINI_API_KEY || '').trim();
+        const serverModel = (envModel || process.env.GEMINI_MODEL || DEFAULT_MODELS[0]).trim();
+
+        if (req.method === 'GET') {
+          res.end(JSON.stringify({ ok: true, geminiConfigured: Boolean(serverKey), model: serverModel }));
+          return;
+        }
+
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end(JSON.stringify({ error: 'Use POST /api/chat' }));
+          return;
+        }
+
+        let raw = '';
+        for await (const chunk of req) {
+          raw += chunk;
+        }
+        let body: {
+          message?: string;
+          language?: 'auto' | 'en' | 'ha';
+          history?: Array<{ role: 'user' | 'assistant'; content: string }>;
+          contextChunks?: Array<{
+            id: string;
+            category: string;
+            titleEn: string;
+            titleHa: string;
+            contentEn: string;
+            contentHa: string;
+            sourceIds: string[];
+          }>;
+        } = {};
+        try {
+          body = JSON.parse(raw || '{}');
+        } catch {
+          res.statusCode = 400;
+          res.end(JSON.stringify({ error: 'Invalid JSON body' }));
+          return;
+        }
+
+        const headerKeyRaw = req.headers['x-gemini-api-key'];
+        const headerKey = Array.isArray(headerKeyRaw) ? headerKeyRaw[0] : headerKeyRaw;
+        const apiKey = (headerKey || serverKey || '').trim();
+
+        if (!apiKey) {
+          res.end(JSON.stringify({ mode: 'local_kb_fallback', reason: 'missing_api_key', geminiConfigured: false }));
+          return;
+        }
+
+        const message = (body.message || '').trim();
+        const language = body.language || 'auto';
+        const chunks = Array.isArray(body.contextChunks) ? body.contextChunks : [];
+        const history = Array.isArray(body.history) ? body.history : [];
+
+        const langRule =
+          language === 'ha'
+            ? 'ALWAYS respond in clear, natural, respectful Northern Nigerian Hausa (kasafin kuɗi, ƙananan hukumomi, kuɗin FAAC, asusun bai ɗaya (TSA), tambayoyin bincike (?)).'
+            : language === 'en'
+              ? 'ALWAYS respond in clear, concise, accessible English.'
+              : 'Match the language of the user: fluent Northern Nigerian Hausa if asked in Hausa, or clear English if asked in English.';
+
+        const contextBlock = chunks
+          .slice(0, 8)
+          .map(
+            (c, i) =>
+              `[DOC ${i + 1} | ${c.id} | ${c.category} | Sources: ${c.sourceIds.join(', ')}]\nTitle: ${c.titleEn}\nFacts (EN): ${c.contentEn}\nFacts (HA): ${c.contentHa}`
+          )
+          .join('\n\n');
+
+        const systemInstruction = [
+          'You are KudinKatsina AI, a strictly non-partisan open-source public finance analyst for Katsina State & all 34 LGAs (May 2023 – Nov 2026).',
+          `LANGUAGE: ${langRule}`,
+          'STRICT RAG GROUNDING: Use ONLY facts and numbers from the VERIFIED KNOWLEDGE BASE below. Never invent numbers. Always cite source IDs like [SRC-03], [SRC-21]. Clearly mark missing disclosures as Open Verification Questions (?).',
+          '--- VERIFIED KNOWLEDGE BASE ---',
+          contextBlock,
+          '--- END ---',
+        ].join('\n');
+
+        const modelsToTry = [serverModel, ...DEFAULT_MODELS.filter((m) => m !== serverModel)];
+        let lastError = 'Gemini API request failed';
+
+        for (const model of modelsToTry) {
+          try {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const contents = [
+              ...history.slice(-6).map((m) => ({
+                role: m.role === 'assistant' ? 'model' : 'user',
+                parts: [{ text: m.content.slice(0, 2000) }],
+              })),
+              { role: 'user', parts: [{ text: message }] },
+            ];
+            const r = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                contents,
+                generationConfig: { temperature: 0.25, topP: 0.9, maxOutputTokens: 1200 },
+              }),
+              signal: AbortSignal.timeout(25000),
+            });
+            const data = (await r.json().catch(() => ({}))) as {
+              candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+              error?: { message?: string };
+            };
+            if (!r.ok) throw new Error(data.error?.message || `Gemini HTTP ${r.status}`);
+            const reply =
+              data.candidates?.[0]?.content?.parts
+                ?.map((p) => p.text || '')
+                .join('')
+                .trim() || '';
+            if (!reply) throw new Error('Empty Gemini response');
+            const sourceIds = Array.from(new Set(reply.match(/SRC-\d{2}/g) || []));
+            res.end(JSON.stringify({ mode: 'gemini', model, reply, sourceIds, geminiConfigured: true }));
+            return;
+          } catch (err) {
+            lastError = err instanceof Error ? err.message : String(err);
+          }
+        }
+
+        res.end(
+          JSON.stringify({
+            mode: 'local_kb_fallback',
+            reason: 'gemini_error',
+            error: lastError,
+            geminiConfigured: Boolean(serverKey),
+          })
+        );
+      });
+    },
+  };
+}
 
 /**
  * Local Dev Middleware mirroring Vercel's /api/live-feed Serverless Function
@@ -168,21 +314,29 @@ function liveOsintDevApi(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), liveOsintDevApi()],
-  build: {
-    outDir: 'dist',
-    sourcemap: false,
-    chunkSizeWarningLimit: 1200,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom'],
-          'vendor-echarts': ['echarts'],
-          'vendor-maplibre': ['maplibre-gl'],
-          'vendor-icons': ['lucide-react'],
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  return {
+    plugins: [
+      react(),
+      tailwindcss(),
+      liveOsintDevApi(),
+      geminiChatDevApi(env.GEMINI_API_KEY || '', env.GEMINI_MODEL || ''),
+    ],
+    build: {
+      outDir: 'dist',
+      sourcemap: false,
+      chunkSizeWarningLimit: 1200,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom'],
+            'vendor-echarts': ['echarts'],
+            'vendor-maplibre': ['maplibre-gl'],
+            'vendor-icons': ['lucide-react'],
+          },
         },
       },
     },
-  },
+  };
 });

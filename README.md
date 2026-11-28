@@ -6,15 +6,16 @@ A mobile-first, open-source Nigerian civic-tech observatory tracking verified pu
 
 ## Core Modules
 1. **Plain English Guide (For Everyone):** Zero-jargon *"If ₦2.10 Trillion Were ₦100"* breakdown, per-person & per-household math, instant *"Check My LGA"* lookup, 4 bite-sized stories, and an 8-term Jargon Buster.
-2. **Live Spending Radar (`@ElonJet`-Style Public Bot):** Real-time per-second modeled burn-rate odometer derived from audited BPR actuals + live on-demand public OSINT RSS & portal scraper (`/api/live-feed` on Vercel & Vite Dev + 6-hour autonomous GitHub Actions bot `.github/workflows/scrape-live-feeds.yml`).
-3. **Follow the Money:** Interactive Apache ECharts **Sankey money-flow diagram** (Cumulative, FY2025, FY2024) + **Interactive Capital Treemap** with detailed project/sector/gap drill-down inspector & dual charts.
-4. **34 LGAs Interactive Map & Monthly FAAC:** Katsina-locked **Mapbox-compatible WebGL map** (MapLibre GL with dimmed outer-state cutout & Rugu Forest frontline corridor + offline SVG toggle) paired with a **34-LGA × 31-Month FAAC Thermal Heatmap** and per-LGA monthly ledgers.
-5. **Budgets & Monthly Federal FAAC:** Annual budget cards (2023, 2024, 2025 + ₦137B Supplementary, 2026) + exact 31-month Katsina State vs. 34-LGA Abuja FAAC tables.
-6. **Travels, Vehicles & Overheads:** Audited BPR outlays for local & international travel, foodstuffs/catering, official vehicles & Abuja/state lodges, execution velocity vs. social sectors, and an interactive opportunity-cost converter.
-7. **Security & Frontline Audit:** Disclosed ₦36.85B security trajectory, interactive *"Even at High Cost"* hardware/payroll estimator, and balanced official vs. independent (ACLED/SBM) frontline outcomes.
-8. **Projects & Open Questions (`?`):** Filterable registry of 26 tracked state & LGA programs with 41 documented open questions and full Audit Dossier Drawer.
-9. **Cost Benchmark Simulator:** Road cost-per-km comparator + interactive *"Even at High Cost"* full capital disclosure-gap simulator.
-10. **TSA & 25 Verified Sources:** BudgIT States Fiscal Transparency League breakdown, Pledge vs. Reality matrix, 25 clickable primary/independent source groups, and one-click JSON/CSV downloads.
+2. **Ask Gemini AI (Hausa & English Bilingual RAG):** Google Gemini-powered civic public-finance assistant (`/api/chat`) strictly grounded in our 70+ record Verified OSINT Knowledge Base + live news wire, featuring **24 pre-built bilingual prompts**, clickable `[SRC-XX]` citations, 1-click Hausa ↔ English translation, and an automatic zero-key Verified Local KB fallback.
+3. **Live Spending Radar (`@ElonJet`-Style Public Bot):** Real-time per-second modeled burn-rate odometer derived from audited BPR actuals + live on-demand public OSINT RSS & portal scraper (`/api/live-feed` on Vercel & Vite Dev + 6-hour autonomous GitHub Actions bot `.github/workflows/scrape-live-feeds.yml`).
+4. **Follow the Money:** Interactive Apache ECharts **Sankey money-flow diagram** (Cumulative, FY2025, FY2024) + **Interactive Capital Treemap** with detailed project/sector/gap drill-down inspector & dual charts.
+5. **34 LGAs Interactive Map & Monthly FAAC:** Katsina-locked **Mapbox-compatible WebGL map** (MapLibre GL with dimmed outer-state cutout & Rugu Forest frontline corridor + offline SVG toggle) paired with a **34-LGA × 31-Month FAAC Thermal Heatmap** and per-LGA monthly ledgers.
+6. **Budgets & Monthly Federal FAAC:** Annual budget cards (2023, 2024, 2025 + ₦137B Supplementary, 2026) + exact 31-month Katsina State vs. 34-LGA Abuja FAAC tables.
+7. **Travels, Vehicles & Overheads:** Audited BPR outlays for local & international travel, foodstuffs/catering, official vehicles & Abuja/state lodges, execution velocity vs. social sectors, and an interactive opportunity-cost converter.
+8. **Security & Frontline Audit:** Disclosed ₦36.85B security trajectory, interactive *"Even at High Cost"* hardware/payroll estimator, and balanced official vs. independent (ACLED/SBM) frontline outcomes.
+9. **Projects & Open Questions (`?`):** Filterable registry of 26 tracked state & LGA programs with 41 documented open questions and full Audit Dossier Drawer.
+10. **Cost Benchmark Simulator:** Road cost-per-km comparator + interactive *"Even at High Cost"* full capital disclosure-gap simulator.
+11. **TSA & 25 Verified Sources:** BudgIT States Fiscal Transparency League breakdown, Pledge vs. Reality matrix, 25 clickable primary/independent source groups, and one-click JSON/CSV downloads.
 
 ---
 
@@ -51,7 +52,8 @@ GitHub Actions (`.github/workflows/ci.yml`) automatically verifies all OSINT mat
 
 ### 2. Deploy to Vercel (Zero Config)
 - Go to [vercel.com/new](https://vercel.com/new) and import your `kudinkatsina` GitHub repository.
-- Vercel automatically reads [`vercel.json`](./vercel.json) (`Framework: Vite`, `Build: npm run build`, `Output: dist`) and deploys [`api/live-feed.ts`](./api/live-feed.ts) as a live Serverless Function at `/api/live-feed` for on-demand real-time scraping.
+- Vercel automatically reads [`vercel.json`](./vercel.json) (`Framework: Vite`, `Build: npm run build`, `Output: dist`) and deploys [`api/live-feed.ts`](./api/live-feed.ts) (`/api/live-feed`) and [`api/chat.ts`](./api/chat.ts) (`/api/chat`) as live Serverless Functions.
+- **Google Gemini AI Chat (`GEMINI_API_KEY`):** Get a free API key from [Google AI Studio](https://aistudio.google.com/apikey) and add `GEMINI_API_KEY` in **Vercel → Project Settings → Environment Variables** (or local `.env`) to power live **Gemini 2.5 Flash** Hausa & English responses. Without a key, the chat still works immediately in built-in Verified Local Knowledge Base mode.
 - **Optional Mapbox Tiles:** The interactive Katsina map works out of the box with **zero API key** via MapLibre GL + OpenStreetMap/CARTO. If you want Mapbox-hosted tiles, add `VITE_MAPBOX_TOKEN` in **Vercel → Project Settings → Environment Variables** and redeploy.
 - Or deploy directly via CLI:
   ```bash

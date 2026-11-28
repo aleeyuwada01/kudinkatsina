@@ -35,7 +35,7 @@ TMP_DIR = ROOT / "scripts" / "_video_build"
 
 DEFAULT_VOICE_ID = "nPczCjzI2devNBz1zQrb"  # Brian — warm, clear, authoritative documentary narrator
 DEFAULT_MODEL_ID = "eleven_multilingual_v2"
-FPS = 30
+FPS = 24
 
 
 def load_env_key(name: str) -> str:
@@ -63,15 +63,15 @@ def load_font(size: int, bold: bool = True, mono: bool = False) -> ImageFont.Fre
             Path("C:/Windows/Fonts/consola.ttf"),
         ]
     elif bold:
+        # Plus Jakarta Sans natively renders ₦ (U+20A6) crisply; Instrument Sans lacks ₦ in Pillow single-font draw
         candidates = [
-            FONT_DIR / "InstrumentSans-Bold.ttf",
             FONT_DIR / "PlusJakartaSans-Bold.ttf",
             Path("C:/Windows/Fonts/segoeuib.ttf"),
             Path("C:/Windows/Fonts/arialbd.ttf"),
         ]
     else:
         candidates = [
-            FONT_DIR / "InstrumentSans-Bold.ttf",
+            FONT_DIR / "PlusJakartaSans-Bold.ttf",
             Path("C:/Windows/Fonts/segoeui.ttf"),
             Path("C:/Windows/Fonts/arial.ttf"),
         ]
@@ -79,10 +79,9 @@ def load_font(size: int, bold: bool = True, mono: bool = False) -> ImageFont.Fre
         if p.exists():
             try:
                 f = ImageFont.truetype(str(p), size)
-                # For variable fonts, set bold weight axis when supported
-                if "InstrumentSans" in p.name or "PlusJakartaSans" in p.name:
+                if "PlusJakartaSans" in p.name:
                     try:
-                        f.set_variation_by_axes([100, 700] if "Instrument" in p.name else [700 if bold else 500])
+                        f.set_variation_by_axes([700 if bold else 500])
                     except Exception:
                         pass
                 return f
@@ -337,54 +336,35 @@ def probe_audio_duration(ffmpeg_exe: str, audio_path: Path) -> float:
 
 
 def build_base_canvas(w: int, h: int) -> Image.Image:
-    # Precompute silky Orion Midnight Cosmic backdrop once for blazing-fast 30fps rendering!
+    # Sleek Carbon Obsidian editorial backdrop (#090a0d) matching the live KudinKatsina dark mode
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     nx = xx / w
     ny = yy / h
 
-    r = np.full((h, w), 6.0, dtype=np.float32)
-    g = np.full((h, w), 6.0, dtype=np.float32)
-    b = np.full((h, w), 19.0, dtype=np.float32)
+    r = np.full((h, w), 9.0, dtype=np.float32)
+    g = np.full((h, w), 10.0, dtype=np.float32)
+    b = np.full((h, w), 13.0, dtype=np.float32)
 
-    # Violet aurora top-center
-    d1 = np.exp(-(((nx - 0.58) / 0.52) ** 2 + ((ny - 0.08) / 0.34) ** 2))
-    r += d1 * 48
-    g += d1 * 32
-    b += d1 * 115
+    # Subtle neutral slate-indigo studio vignette top-right
+    d1 = np.exp(-(((nx - 0.72) / 0.55) ** 2 + ((ny - 0.14) / 0.36) ** 2))
+    r += d1 * 12
+    g += d1 * 14
+    b += d1 * 24
 
-    # Cyan glow right-mid
-    d2 = np.exp(-(((nx - 0.88) / 0.36) ** 2 + ((ny - 0.42) / 0.32) ** 2))
-    g += d2 * 56
-    b += d2 * 76
-
-    # Emerald mint glow bottom-left
-    d3 = np.exp(-(((nx - 0.14) / 0.40) ** 2 + ((ny - 0.88) / 0.30) ** 2))
-    r += d3 * 8
-    g += d3 * 62
-    b += d3 * 46
+    # Subtle cool obsidian depth bottom-left (zero green wash in dark mode)
+    d2 = np.exp(-(((nx - 0.18) / 0.48) ** 2 + ((ny - 0.88) / 0.32) ** 2))
+    r += d2 * 8
+    g += d2 * 10
+    b += d2 * 18
 
     rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
     img = Image.fromarray(rgb, mode="RGB")
     draw = ImageDraw.Draw(img)
 
-    # Top luminous Orion x Nigerian gradient accent ribbon
-    ribbon_stops = [
-        (0.0, (0, 168, 98)),
-        (0.24, (16, 245, 168)),
-        (0.48, (0, 229, 255)),
-        (0.74, (134, 118, 255)),
-        (1.0, (255, 71, 126)),
-    ]
-    for x in range(w):
-        t = x / max(1, w - 1)
-        for i in range(len(ribbon_stops) - 1):
-            t0, c0 = ribbon_stops[i]
-            t1, c1 = ribbon_stops[i + 1]
-            if t0 <= t <= t1:
-                u = (t - t0) / (t1 - t0)
-                col = tuple(int(c0[k] + (c1[k] - c0[k]) * u) for k in range(3))
-                draw.line([(x, 0), (x, 12)], fill=col)
-                break
+    # Authentic Nigerian Flag Crown Hairline (Green · White · Green)
+    draw.rectangle([0, 0, w // 3, 10], fill=(0, 135, 81))
+    draw.rectangle([w // 3, 0, (2 * w) // 3, 10], fill=(255, 255, 255))
+    draw.rectangle([(2 * w) // 3, 0, w, 10], fill=(0, 135, 81))
     return img
 
 
@@ -473,8 +453,8 @@ def render_scene_frame(
     draw.rounded_rectangle(
         [pad, stage_top, pad + stage_w, stage_bot],
         radius=34,
-        fill=(18, 18, 42, 225),
-        outline=(134, 118, 255, 95),
+        fill=(17, 19, 24, 240),
+        outline=(255, 255, 255, 28),
         width=2,
     )
 
@@ -606,67 +586,84 @@ def render_scene_frame(
             lb = draw.textbbox((0, 0), lbl_t, font=fonts["body_sm"])
             draw.text((cx - (lb[2] - lb[0]) // 2, cy_ring + rad + 22), lbl_t, font=fonts["body_sm"], fill=(*col, 255))
 
-        # Emerald Transformation Comparison Panel
+        # Carbon Obsidian Transformation Comparison Panel (clean glyphs + generous padding)
         box_y = cy_ring + rad + 84
-        draw.rounded_rectangle([inner_x, box_y, inner_x + inner_w, stage_bot - 40], radius=24, fill=(0, 135, 81, 55), outline=(16, 245, 168, 175), width=2)
-        draw.text((inner_x + 28, box_y + 24), "✦ WHAT ₦1.688B (9M TRAVEL) COULD BUILD INSTEAD:", font=fonts["mono_sm"], fill=(16, 245, 168, 255))
+        draw.rounded_rectangle([inner_x, box_y, inner_x + inner_w, stage_bot - 40], radius=24, fill=(20, 23, 31, 248), outline=(16, 245, 168, 155), width=2)
+        draw.ellipse([inner_x + 28, box_y + 30, inner_x + 42, box_y + 44], fill=(16, 245, 168, 255))
+        draw.text((inner_x + 54, box_y + 24), "WHAT ₦1.688B (9M TRAVEL) COULD BUILD INSTEAD:", font=fonts["mono_sm"], fill=(16, 245, 168, 255))
         eqs = [
-            "• 112 Solar Motorized Boreholes (at ₦15M each)",
-            "• 168 Fully Renovated Primary Classrooms (at ₦10M each)",
-            "• 28 Upgraded 24/7 Rural PHC Clinics (at ₦60M each)",
+            ("112 Solar Boreholes", "Motorized community water systems (₦15M each)", (0, 229, 255)),
+            ("168 Renovated Classrooms", "Fully equipped primary school blocks (₦10M each)", (16, 245, 168)),
+            ("28 Rural PHC Clinics", "Upgraded 24/7 primary health centres (₦60M each)", (134, 118, 255)),
         ]
-        ey = box_y + 72
-        for e in eqs:
-            draw.text((inner_x + 28, ey), e, font=fonts["h3"], fill=(240, 255, 248, 255))
-            ey += 52
+        ey = box_y + 84
+        item_h = max(92, ((stage_bot - 64) - ey) // 3)
+        for title_eq, sub_eq, col_eq in eqs:
+            draw.rounded_rectangle([inner_x + 26, ey, inner_x + inner_w - 26, ey + item_h - 18], radius=16, fill=(11, 13, 18, 240), outline=(*col_eq, 95), width=2)
+            draw.rectangle([inner_x + 26, ey + 14, inner_x + 34, ey + item_h - 32], fill=(*col_eq, 255))
+            draw.text((inner_x + 52, ey + 16), title_eq, font=fonts["h3"], fill=(255, 255, 255, 255))
+            draw.text((inner_x + 52, ey + 56), sub_eq, font=fonts["body_sm"], fill=(185, 195, 218, 235))
+            ey += item_h
 
     elif sid == "05_gap_security":
         # Proportional Capital Split + Security & BudgIT Alert Cards
         anim = ease_out_cubic(min(1.0, t_norm * 1.8))
         bar_y = stage_top + 78
-        draw.text((inner_x, bar_y - 36), "STATE CAPITAL ACTUALS (₦948.38B · 2023–Q3 2026)", font=fonts["mono_sm"], fill=(176, 184, 232, 235))
-        draw.rounded_rectangle([inner_x, bar_y, inner_x + inner_w, bar_y + 56], radius=18, fill=(10, 10, 26, 255))
+        draw.text((inner_x, bar_y - 36), "STATE CAPITAL ACTUALS (₦948.38B · 2023–Q3 2026)", font=fonts["mono_sm"], fill=(176, 184, 212, 235))
+        draw.rounded_rectangle([inner_x, bar_y, inner_x + inner_w, bar_y + 56], radius=18, fill=(11, 13, 18, 255))
         w_named = int(inner_w * 0.372 * anim)
         w_gap = int(inner_w * 0.628 * anim)
         draw.rounded_rectangle([inner_x + 4, bar_y + 4, inner_x + 4 + max(10, w_named), bar_y + 52], radius=14, fill=(16, 245, 168, 255))
         if w_gap > 10:
             draw.rounded_rectangle([inner_x + 8 + w_named, bar_y + 4, inner_x + 4 + w_named + w_gap, bar_y + 52], radius=14, fill=(255, 71, 126, 255))
-        draw.text((inner_x, bar_y + 72), "■ ₦352.74B Named Projects (37.2%)", font=fonts["body_sm"], fill=(16, 245, 168, 255))
-        draw.text((inner_x + inner_w // 2, bar_y + 72), "■ ₦595.64B Unitemized Online (62.8%)", font=fonts["body_sm"], fill=(255, 71, 126, 255))
+        draw.text((inner_x, bar_y + 72), "37.2% Named Projects (₦352.74B)", font=fonts["body_sm"], fill=(16, 245, 168, 255))
+        draw.text((inner_x + inner_w // 2, bar_y + 72), "62.8% Unitemized Online (₦595.64B)", font=fonts["body_sm"], fill=(255, 71, 126, 255))
 
-        # 3 Audit Telemetry Rows
+        # 4 Balanced Audit Telemetry Rows filling the stage cleanly
         rows = [
-            ("₦36.85B+", "Disclosed Security Spend (KSCWC · APCs · Hilux)", (255, 71, 126)),
-            ("30th / 36", "BudgIT Fiscal Transparency Rank (e-Procurement 5/11)", (255, 159, 67)),
-            ("41 Open ?", "Documented BOQ, Contractor & Completion Questions", (0, 229, 255)),
+            ("₦36.85B+", "Disclosed Security Spend", "KSCWC stipends, 10 APCs, 65 Hilux trucks & 700 motorcycles", (255, 71, 126)),
+            ("30th / 36", "BudgIT Transparency Rank", "States Fiscal Transparency League · e-Procurement 5/11", (255, 159, 67)),
+            ("41 Open ?", "FOI Verification Questions", "Documented BOQ, contractor registry & completion gaps", (0, 229, 255)),
+            ("48 Hours", "Right-of-Reply Charter", "Official corrections published immediately with full citations", (16, 245, 168)),
         ]
-        ry = bar_y + 136
-        for i, (big, desc, col) in enumerate(rows):
-            draw.rounded_rectangle([inner_x, ry, inner_x + inner_w, ry + 112], radius=22, fill=(10, 10, 28, 235), outline=(*col, 140), width=2)
-            draw.text((inner_x + 28, ry + 26), big, font=fonts["stat_md"], fill=(*col, 255))
-            draw.text((inner_x + 255, ry + 36), desc, font=fonts["body_sm"], fill=(235, 240, 255, 245))
-            ry += 134
+        ry = bar_y + 132
+        row_step = max(128, ((stage_bot - 36) - ry) // len(rows))
+        for big, title_r, desc_r, col in rows:
+            box_h = row_step - 18
+            draw.rounded_rectangle([inner_x, ry, inner_x + inner_w, ry + box_h], radius=22, fill=(11, 13, 18, 240), outline=(*col, 130), width=2)
+            draw.text((inner_x + 28, ry + box_h // 2 - 22), big, font=fonts["stat_md"], fill=(*col, 255))
+            draw.text((inner_x + 258, ry + 24), title_r, font=fonts["h3"], fill=(255, 255, 255, 255))
+            d_lines = wrap_text(draw, desc_r, fonts["body_sm"], inner_w - 284)
+            for j, dl in enumerate(d_lines[:2]):
+                draw.text((inner_x + 258, ry + 64 + j * 28), dl, font=fonts["body_sm"], fill=(180, 190, 212, 235))
+            ry += row_step
 
     elif sid == "06_guide":
-        # 3 Crisp Numbered Step Cards Animated Sequentially
+        # 3 Crisp Numbered Step Cards Animated Sequentially with UI Tab Pills
         steps = [
-            ("01", "Inspect Your LGA Map", "Click any of the 34 Katsina LGAs to see exact monthly Abuja FAAC inflows & 31-month heatmaps.", (0, 229, 255)),
-            ("02", "Ask Gemini AI (Hausa & EN)", "Chat in Hausa or English with 24 pre-built prompts grounded in 25 verified public sources.", (134, 118, 255)),
-            ("03", "Download & Share 111+ Cards", "Export crisp 1080×1350 Did You Know PNG posters and share directly to WhatsApp & X.", (16, 245, 168)),
+            ("01", "Inspect Your LGA Map", "Tap any of the 34 Katsina LGAs on the interactive hex map to view exact monthly Abuja FAAC inflows & 31-month trends.", "TAB: 34 LGAs & HEX MAP", (0, 229, 255)),
+            ("02", "Ask Gemini AI (Hausa & EN)", "Chat naturally in Hausa or English using 24 pre-built civic prompts grounded in 25 verified public documents.", "TAB: AI CHAT (HAUSA / ENGLISH)", (134, 118, 255)),
+            ("03", "Share 111+ Cards & Daily Decide", "Download crisp 1080x1350 PNG posters & INEC 2027 countdown cards to share directly to WhatsApp, X & Facebook.", "TAB: VIRAL CARDS + DAILY DECIDE", (16, 245, 168)),
         ]
         sy = stage_top + 48
         sh = (stage_h - 120) // 3
-        for i, (num, title, desc, col) in enumerate(steps):
+        for i, (num, title, desc, badge, col) in enumerate(steps):
             sp = ease_out_cubic(min(1.0, max(0.0, (t_norm - i * 0.18) * 2.5)))
             sx_off = int((1.0 - sp) * 60)
             y0 = sy + i * (sh + 18)
-            draw.rounded_rectangle([inner_x + sx_off, y0, inner_x + inner_w + sx_off, y0 + sh], radius=24, fill=(10, 10, 28, 235), outline=(*col, 170), width=2)
-            draw.rounded_rectangle([inner_x + 24 + sx_off, y0 + 24, inner_x + 92 + sx_off, y0 + 92], radius=18, fill=(*col, 255))
-            draw.text((inner_x + 40 + sx_off, y0 + 40), num, font=fonts["stat_md"], fill=(8, 8, 24, 255))
-            draw.text((inner_x + 116 + sx_off, y0 + 22), title, font=fonts["h3"], fill=(255, 255, 255, 255))
-            d_lines = wrap_text(draw, desc, fonts["body_sm"], inner_w - 140)
-            for j, dl in enumerate(d_lines[:2]):
-                draw.text((inner_x + 116 + sx_off, y0 + 68 + j * 30), dl, font=fonts["body_sm"], fill=(185, 195, 238, 240))
+            draw.rounded_rectangle([inner_x + sx_off, y0, inner_x + inner_w + sx_off, y0 + sh], radius=24, fill=(11, 13, 18, 242), outline=(*col, 155), width=2)
+            draw.rounded_rectangle([inner_x + 28 + sx_off, y0 + 34, inner_x + 96 + sx_off, y0 + 102], radius=18, fill=(*col, 255))
+            draw.text((inner_x + 44 + sx_off, y0 + 50), num, font=fonts["stat_md"], fill=(9, 10, 13, 255))
+            draw.text((inner_x + 120 + sx_off, y0 + 32), title, font=fonts["h3"], fill=(255, 255, 255, 255))
+            d_lines = wrap_text(draw, desc, fonts["body_sm"], inner_w - 150)
+            for j, dl in enumerate(d_lines[:3]):
+                draw.text((inner_x + 120 + sx_off, y0 + 80 + j * 34), dl, font=fonts["body_sm"], fill=(188, 196, 218, 240))
+            # Crisp bottom tab indicator pill
+            bb = draw.textbbox((0, 0), badge, font=fonts["mono_xs"])
+            bw = (bb[2] - bb[0]) + 28
+            by = y0 + sh - 58
+            draw.rounded_rectangle([inner_x + 120 + sx_off, by, inner_x + 120 + bw + sx_off, by + 34], radius=17, fill=(*col, 32), outline=(*col, 160), width=1)
+            draw.text((inner_x + 134 + sx_off, by + 7), badge, font=fonts["mono_xs"], fill=(*col, 255))
 
     else:
         # Outro Hero URL & Civic Mission Seal
@@ -719,16 +716,17 @@ def main() -> None:
     W, H = (1920, 1080) if args.landscape else (1080, 1920)
     scenes = get_scenes(args.lang)
 
-    print(f"1/4 Generating ElevenLabs voiceover ({DEFAULT_MODEL_ID}, lang={args.lang}) for {len(scenes)} scenes...")
+    print(f"1/4 Preparing ElevenLabs voiceover ({DEFAULT_MODEL_ID}, lang={args.lang}) for {len(scenes)} scenes...", flush=True)
     audio_files: list[Path] = []
     durations: list[float] = []
     for sc in scenes:
         mp3_path = TMP_DIR / f"{sc['id']}_{args.lang}.mp3"
-        synthesize_elevenlabs(sc["narration"], mp3_path, api_key, voice_id)
+        if not mp3_path.exists() or mp3_path.stat().st_size < 1024:
+            synthesize_elevenlabs(sc["narration"], mp3_path, api_key, voice_id)
         dur = probe_audio_duration(ffmpeg_exe, mp3_path) + 0.45  # 0.45s smooth breathing pause
         audio_files.append(mp3_path)
         durations.append(dur)
-        print(f"  [OK] {sc['id']}: {dur:.2f}s")
+        print(f"  [OK] {sc['id']}: {dur:.2f}s", flush=True)
 
     # Concatenate all scene MP3s with 0.45s silence padding into one master audio track
     print("2/4 Mastering synced ElevenLabs narration audio track...")
@@ -777,27 +775,32 @@ def main() -> None:
         "-f", "rawvideo", "-vcodec", "rawvideo", "-pix_fmt", "rgb24",
         "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
         "-i", str(master_audio),
-        "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
         str(out_mp4),
     ]
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
-    assert proc.stdin is not None
+    ffmpeg_log = TMP_DIR / "ffmpeg_encode.log"
+    with ffmpeg_log.open("wb") as log_fh:
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=log_fh)
+        assert proc.stdin is not None
 
-    for idx, (sc, dur) in enumerate(zip(scenes, durations)):
-        n_frames = max(1, int(round(dur * FPS)))
-        for f_i in range(n_frames):
-            t_norm = f_i / max(1, n_frames - 1)
-            frame = render_scene_frame(base, sc, idx, len(scenes), t_norm, W, H, fonts, geo_ring, geo_hexes)
-            proc.stdin.write(frame.tobytes())
+        for idx, (sc, dur) in enumerate(zip(scenes, durations)):
+            n_frames = max(1, int(round(dur * FPS)))
+            print(f"  Rendering scene {idx + 1}/{len(scenes)} ({sc['id']}: {n_frames} frames)...", flush=True)
+            for f_i in range(n_frames):
+                t_norm = f_i / max(1, n_frames - 1)
+                frame = render_scene_frame(base, sc, idx, len(scenes), t_norm, W, H, fonts, geo_ring, geo_hexes)
+                proc.stdin.write(frame.tobytes())
 
-    proc.stdin.close()
-    _, err = proc.communicate()
-    if proc.returncode != 0:
-        raise RuntimeError(f"FFmpeg encode failed:\n{err.decode('utf-8', errors='ignore')[-500:]}")
+        proc.stdin.close()
+        ret = proc.wait()
+
+    if ret != 0:
+        err_tail = ffmpeg_log.read_text(encoding="utf-8", errors="ignore")[-600:]
+        raise RuntimeError(f"FFmpeg encode failed (code {ret}):\n{err_tail}")
 
     size_mb = out_mp4.stat().st_size / (1024 * 1024)
-    print(f"4/4 DONE! Generated broadcast-ready MP4: {out_mp4} ({size_mb:.2f} MB, {total_dur:.1f}s)")
+    print(f"4/4 DONE! Generated broadcast-ready MP4: {out_mp4} ({size_mb:.2f} MB, {total_dur:.1f}s)", flush=True)
 
 
 if __name__ == "__main__":

@@ -176,12 +176,12 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             {/* Orion Multi-Segment Activity Bar (Current Activity / Inflow Split) */}
             <OrionActivityBar
               title="Public Money Breakdown (₦2.10T Split)"
-              sourceIds={['SRC-03', 'SRC-21', 'SRC-05']}
+              sourceIds={['SRC-03', 'SRC-25', 'SRC-21', 'SRC-06']}
               segments={[
-                { label: 'Abuja State FAAC', valueText: formatMoneyBn(851.8, currencyMode, fxRate), pct: 40, color: '#00e5ff' },
+                { label: 'Abuja State FAAC', valueText: formatMoneyBn(851.77, currencyMode, fxRate), pct: 40, color: '#00e5ff' },
                 { label: '34-LGA Monthly FAAC', valueText: formatMoneyBn(574.16, currencyMode, fxRate), pct: 27, color: '#10f5a8' },
-                { label: 'Capital Receipts & Bal', valueText: formatMoneyBn(518.2, currencyMode, fxRate), pct: 25, color: '#8676ff' },
-                { label: 'Katsina Taxes (IGR)', valueText: formatMoneyBn(160.5, currencyMode, fxRate), pct: 8, color: '#ff9f43' },
+                { label: 'Capital Receipts & Bal', valueText: formatMoneyBn(518.15, currencyMode, fxRate), pct: 25, color: '#8676ff' },
+                { label: 'Katsina Taxes (IGR)', valueText: formatMoneyBn(160.52, currencyMode, fxRate), pct: 8, color: '#ff9f43' },
               ]}
             />
           </div>
@@ -350,7 +350,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
           headline="₦773.88B in FY2025"
           delta="State + 34 LGAs"
           subtext="Comparing annual execution speed & public transparency scores"
-          sourceIds={['SRC-03', 'SRC-08', 'SRC-24']}
+          sourceIds={['SRC-03', 'SRC-02', 'SRC-24']}
           items={[
             {
               label: 'FY2025 Statewide Overheads Execution',

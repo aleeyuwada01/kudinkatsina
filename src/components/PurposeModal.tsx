@@ -104,8 +104,8 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
               className="font-editorial text-xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-2xl dark:text-white"
             >
               {isHa
-                ? "Samar da Kashe Kuɗi Mai Ma'ana, Amana da Bayyana Gaskiya — Tunda Sun Ƙi Bayyanawa"
-                : 'Making Public Spending Sensible, Responsible & Transparent — Since They Refused To Be'}
+                ? "Samar da Kashe Kuɗi Mai Ma'ana, Amana da Bayyana Gaskiya — Cike Gibin Bayanan Al'umma"
+                : 'Making Public Spending Sensible, Responsible & Transparent — Filling the Open-Data Gap'}
             </h2>
           </div>
 
@@ -137,12 +137,12 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
           <p className="text-xs leading-relaxed text-slate-700 sm:text-[13.5px] dark:text-emerald-100/85">
             {isHa ? (
               <>
-                Tsakanin Mayu 2023 da 2026, fiye da <strong className="text-slate-950 dark:text-white">Tiriliyan ₦2.10</strong> na kuɗin al&apos;umma sun shiga Jihar Katsina da ƙananan hukumominta 34. Duk da alƙawarin kafa buɗaɗɗen <strong className="text-slate-950 dark:text-white">Asusun Bai Ɗaya (TSA)</strong>, har yanzu ba a buɗe shafin bayyana kwangiloli, sunayen &apos;yan kwangila, ko takardun BOQ ga jama&apos;a ba (BudgIT ta sanya Katsina a matsayi na <strong className="text-amber-700 dark:text-amber-300">{k.budgit_sftl_rank}</strong> da maki <strong className="text-amber-700 dark:text-amber-300">{k.budgit_eprocurement_score}</strong> kan sayayyar gwamnati). <strong className="text-[#006b3f] dark:text-emerald-300">KudinKatsina</strong> an ƙirƙire ta ne domin tilasta bayyana gaskiya ta hanyar tattara dukkan hujjojin bincike a wuri guda don kowane ɗan ƙasa ya ga inda kuɗinsa ke tafiya.
+                Tsakanin Mayu 2023 da Q3 2026, fiye da <strong className="text-slate-950 dark:text-white">Tiriliyan ₦2.10</strong> na kuɗin al&apos;umma sun shiga Jihar Katsina da ƙananan hukumominta 34. Duk da umarnin <strong className="text-slate-950 dark:text-white">Asusun Bai Ɗaya (TSA)</strong> na Yuli 2023 (SRC-11), har yanzu ba a buɗe shafin intanet da jama&apos;a za su ga kwangiloli, sunayen &apos;yan kwangila, ko takardun BOQ a fili ba (BudgIT SFTL ta sanya Katsina a matsayi na <strong className="text-amber-700 dark:text-amber-300">{k.budgit_sftl_rank}</strong> da maki <strong className="text-amber-700 dark:text-amber-300">{k.budgit_eprocurement_score}</strong> kan e-Procurement — SRC-02). <strong className="text-[#006b3f] dark:text-emerald-300">KudinKatsina</strong> tana tattara tabbatattun bayanan gwamnati da masu zaman kansu a wuri guda don tallafa wa kashe kuɗi mai ma&apos;ana da amana.
               </>
             ) : (
               <>
-                Between May 2023 and 2026, over <strong className="text-slate-950 dark:text-white">₦2.10 Trillion</strong> in public funds entered Katsina State and its 34 Local Governments. Despite early promises of an open <strong className="text-slate-950 dark:text-white">Treasury Single Account (TSA)</strong>, real-time disbursements, contractor registries, and itemized BOQs remain hidden from citizens (BudgIT ranked Katsina <strong className="text-amber-700 dark:text-amber-300">{k.budgit_sftl_rank}</strong> and <strong className="text-amber-700 dark:text-amber-300">{k.budgit_eprocurement_score}</strong> on e-Procurement).{' '}
-                <strong className="text-[#006b3f] dark:text-emerald-300">Because official open-account transparency was refused, KudinKatsina brings it into the daylight</strong> — so citizens, journalists, and lawmakers can demand sensible, responsible spending that protects lives and communities.
+                Between May 2023 and Q3 2026, <strong className="text-slate-950 dark:text-white">₦2.10 Trillion</strong> in documented public funds entered Katsina State and its 34 Local Governments (SRC-03, SRC-20, SRC-21, SRC-07). Despite the July 3, 2023 TSA Direction Notice (SRC-11), a citizen-facing real-time TSA dashboard, contractor registry, and itemized BOQ portal have not yet been published online (BudgIT SFTL ranked Katsina <strong className="text-amber-700 dark:text-amber-300">{k.budgit_sftl_rank}</strong> with <strong className="text-amber-700 dark:text-amber-300">{k.budgit_eprocurement_score}</strong> on e-Procurement — SRC-02).{' '}
+                <strong className="text-[#006b3f] dark:text-emerald-300">KudinKatsina fills that public-information gap</strong> — compiling official BPRs, federal FAAC tables, and independent audits so citizens can encourage sensible, responsible, transparent spending.
               </>
             )}
           </p>
@@ -186,14 +186,14 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
             </div>
           </div>
 
-          {/* Integrity Pledge Callout */}
+          {/* Integrity & Legal Protection Callout */}
           <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/8 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-700 dark:bg-emerald-500/12 dark:text-emerald-100/85">
             <strong className="text-[#006b3f] dark:text-emerald-300">
-              {isHa ? 'Alƙawarin Binciken Gaskiya (Non-Partisan OSINT):' : 'Open-Source Civic Standard:'}
+              {isHa ? 'Ka’idar Bincike da Hakkin Martani (FOI Act 2011):' : 'Evidentiary Standard & Right of Reply (FOI Act 2011):'}
             </strong>{' '}
             {isHa
-              ? "Wannan dandali ba na jam'iyya ba ne. Idan gwamnati ta wallafa takardun BOQ, sunayen 'yan kwangila ko cikakken shafin TSA a bainar jama'a, za a sabunta kowace tambaya (?) da hujja kai-tsaye."
-              : 'This platform is strictly non-partisan and evidence-driven. Whenever missing BOQs, contractor registries, or an open TSA ledger are officially published, every flagged question (?) can be verified and updated immediately.'}
+              ? "Wannan dandali ba na jam'iyya ba ne kuma ba ya zargin kowa da laifi. Tambayoyi (?) suna nufin bukatar bayanan gwamnati (BOQ, sunayen 'yan kwangila, rasitai) bisa dokar 'Yancin Bayani ta 2011. Da zarar an wallafa sahihan takardu, za a sabunta dandali cikin awa 48."
+              : 'This platform is strictly non-partisan and makes no judicial accusation against any person. Flagged questions (?) denote public-interest requests for documentary records (BOQs, contractor registries, completion audits) under Nigeria’s FOI Act 2011. Any agency or contractor publishing verifiable primary records will be updated with attribution within 48 hours.'}
           </div>
         </div>
 

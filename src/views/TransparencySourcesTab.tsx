@@ -158,6 +158,50 @@ export const TransparencySourcesTab: React.FC = () => {
         </div>
       </div>
 
+      {/* COURT-DEFENSIBLE LEGAL, EVIDENTIARY & RIGHT-OF-REPLY CHARTER (FOI ACT 2011) */}
+      <div className="civic-card rounded-3xl border-l-4 border-l-[#008751] p-5 sm:p-6 dark:border-l-[#10f5a8]">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-3 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[#006b3f] dark:text-[#10f5a8]">
+              <ShieldCheck className="h-3.5 w-3.5" /> Evidentiary Charter · Fair Comment &amp; Public Interest
+            </div>
+            <h3 className="font-editorial mt-1.5 text-lg font-bold text-slate-950 sm:text-xl dark:text-white">
+              Legal Verification Standard, Methodology Boundaries &amp; 48-Hour Right of Reply
+            </h3>
+          </div>
+          <span className="font-mono-num rounded-xl border border-indigo-300/40 bg-indigo-500/10 px-2.5 py-1 text-[10.5px] font-bold text-indigo-700 dark:text-[#00e5ff]">
+            Sec. 39 CFRN · FOI Act 2011
+          </span>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <div className="rounded-2xl border border-indigo-200/70 bg-white/80 p-3.5 text-xs leading-relaxed dark:border-indigo-500/20 dark:bg-[#111128]">
+            <div className="font-bold text-slate-900 dark:text-white">1. Strict Primary Sourcing</div>
+            <p className="mt-1 text-[11.5px] text-slate-600 dark:text-indigo-200/80">
+              Every figure traces directly to official Katsina BPRs &amp; Budgets (<code className="font-mono-num">SRC-03</code>), federal NBS/DMO/OAGF tables (<code className="font-mono-num">SRC-06, SRC-08, SRC-20, SRC-25</code>), or named independent media &amp; civic audits (<code className="font-mono-num">SRC-01–SRC-24</code>).
+            </p>
+          </div>
+          <div className="rounded-2xl border border-indigo-200/70 bg-white/80 p-3.5 text-xs leading-relaxed dark:border-indigo-500/20 dark:bg-[#111128]">
+            <div className="font-bold text-slate-900 dark:text-white">2. Estimates Explicitly Labeled</div>
+            <p className="mt-1 text-[11.5px] text-slate-600 dark:text-indigo-200/80">
+              Individual LGA monthly splits derived via RMFAC shares, real-time BPR per-second run-rates, and unit-cost benchmark comparisons are explicitly labeled as <strong>modeled / illustrative</strong> — never presented as bank-statement actuals.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-indigo-200/70 bg-white/80 p-3.5 text-xs leading-relaxed dark:border-indigo-500/20 dark:bg-[#111128]">
+            <div className="font-bold text-slate-900 dark:text-white">3. Non-Accusatory Questions (?)</div>
+            <p className="mt-1 text-[11.5px] text-slate-600 dark:text-indigo-200/80">
+              Flagged items (<strong>?</strong>) and the ₦595.64B unitemized capital gap record <strong>missing public documentation online</strong> (BOQs, contractor registries, completion certificates) — they are NOT judicial allegations of criminal conduct.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-3.5 text-xs leading-relaxed dark:bg-emerald-500/12">
+            <div className="font-bold text-[#005c37] dark:text-[#10f5a8]">4. Official Right of Reply (48h)</div>
+            <p className="mt-1 text-[11.5px] text-slate-700 dark:text-emerald-100/85">
+              Any Katsina MDA, LGA Council, or contractor publishing verifiable primary documents (BOQs, award letters, audited completion reports) will have the relevant entry updated transparently with full attribution within 48 hours.
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Complete 25-Source Bibliography */}
       <div className="civic-card overflow-hidden rounded-2xl">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-100 px-5 py-4 dark:border-emerald-900/60">

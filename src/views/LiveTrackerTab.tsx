@@ -198,7 +198,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
         accent: 'text-[#006b3f] dark:text-emerald-300',
         badgeClass: 'bg-emerald-500/15 text-[#006b3f] dark:text-emerald-300',
         barClass: 'bg-emerald-500',
-        sourceIds: ['SRC-03', 'SRC-02'],
+        sourceIds: ['SRC-03', 'SRC-01'],
         detail: 'Combined state recurrent + capital execution pace from FY2025 full-year BPR.',
       },
       {
@@ -220,7 +220,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
         accent: 'text-amber-700 dark:text-amber-300',
         badgeClass: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
         barClass: 'bg-amber-500',
-        sourceIds: ['SRC-24', 'SRC-23'],
+        sourceIds: ['SRC-24', 'SRC-03'],
         detail: 'Government House, MDAs, vehicles, lodges, catering, and recurrent administrative running costs.',
       },
       {
@@ -231,7 +231,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
         accent: 'text-rose-700 dark:text-rose-300',
         badgeClass: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
         barClass: 'bg-rose-500',
-        sourceIds: ['SRC-04', 'SRC-05'],
+        sourceIds: ['SRC-04', 'SRC-08'],
         detail: 'Actual interest & principal repayments absorbing over half of internally generated revenue.',
       },
       {
@@ -541,7 +541,7 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
           <div className="inline-flex items-center gap-1.5 text-[10.5px] font-medium text-amber-800 dark:text-amber-300/90">
             <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
             <span>
-              <strong>OSINT Method Note:</strong> Counters below are <em>modeled run-rates</em> from audited BPR actuals (Katsina&apos;s live TSA bank ledger is not publicly open; see SRC-08).
+              <strong>OSINT Method Note:</strong> Counters below are <em>modeled linear run-rates</em> derived from audited BPR actuals — not a live government bank feed (no public real-time TSA ledger is published online; see SRC-02 &amp; SRC-11).
             </span>
           </div>
         </div>

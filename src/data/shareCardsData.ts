@@ -98,7 +98,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
       insteadWeGotHa:
         'A maimakon haka: Iyaye mata a ƙauyuka har yanzu suna wahalar samun asibiti yayin da kuɗin tafiye-tafiye ke ƙaruwa.',
       reflectionPrompt: 'Reason: Should executive travel double while basic clinics lack solar and drugs?',
-      sourceIds: ['SRC-22', 'SRC-02'],
+      sourceIds: ['SRC-22', 'SRC-03'],
       accent: 'rose',
     },
     {
@@ -109,7 +109,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
       quoteHa:
         'Shin ka sani Katsina ta kashe ₦76.15B kan gudanarwar ofisoshi (Overheads) a 2025 kaɗai — kashi 84.82% na aiwatarwa fiye da ayyukan al’umma?',
       ifSpentTruly:
-        'Redirecting just 25% (₦19B) of administrative bloat builds 1,260 solar boreholes OR 38km of quality rural-to-market asphalt roads.',
+        'Redirecting just 25% (₦19B) of administrative overhead spending builds 1,260 solar boreholes OR 38km of quality rural-to-market asphalt roads.',
       ifSpentTrulyHa:
         'Maida kashi 25% kawai (₦19B) zai gina rijiyoyin sola 1,260 ko kilomita 38 na hanyoyin ƙauye zuwa kasuwa.',
       insteadWeGot:
@@ -174,7 +174,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
       insteadWeGotHa:
         'A maimakon haka: Kashe-kashen abinci da liyafa na ofis na ci gaba da samun cikakken kaso a kowane kwata.',
       reflectionPrompt: 'Reason: Can a state preach austerity to citizens while Government House catering surges?',
-      sourceIds: ['SRC-23', 'SRC-24'],
+      sourceIds: ['SRC-22', 'SRC-04'],
       accent: 'amber',
     },
     {
@@ -189,11 +189,11 @@ export function buildCivicShareCards(): CivicShareCard[] {
       ifSpentTrulyHa:
         'Farashin motocin SUV 10 kaɗai (~₦1.5B–₦2.5B) zai sayi motocin ɗaukar marasa lafiya 25 da rijiyoyin sola 100.',
       insteadWeGot:
-        'Instead: vehicle procurement quantities, unit prices, and vendor names remain largely hidden from public e-procurement portals.',
+        'Instead: vehicle procurement quantities, unit prices, and vendor names remain largely unpublished on public e-procurement portals.',
       insteadWeGotHa:
         'A maimakon haka: Adadin motocin, farashin kowace mota, da sunayen dillalai ba a wallafa su a fili ba.',
       reflectionPrompt: 'Ask: Why are luxury official vehicles approved faster than basic ambulances?',
-      sourceIds: ['SRC-23', 'SRC-24', 'SRC-08'],
+      sourceIds: ['SRC-05', 'SRC-02'],
       accent: 'rose',
     },
     {
@@ -229,11 +229,11 @@ export function buildCivicShareCards(): CivicShareCard[] {
       ifSpentTrulyHa:
         'Da a ce ana buɗe kwangiloli a fili, kowace mazaba za ta iya tabbatar da inda kowane Naira na ₦595.64B ya tafi.',
       insteadWeGot:
-        'Instead: only ₦352.74B is traceable to 26 named costed projects — leaving nearly two-thirds of capital spending in a black box.',
+        'Instead: only ₦352.74B is traceable to 26 named costed projects — leaving nearly two-thirds of capital spending unitemized in public online portals.',
       insteadWeGotHa:
-        'A maimakon haka: ₦352.74B kaɗai aka gano a cikin ayyuka 26 — kusan kashi biyu bisa uku na manyan ayyukan na cikin duhu.',
+        'A maimakon haka: ₦352.74B kaɗai aka gano a cikin ayyuka 26 — kusan kashi biyu bisa uku na manyan ayyukan ba su da cikakken lissafi a yanar gizo.',
       reflectionPrompt: 'Ask: Where did the other ₦595.64 Billion in capital spending go, project by project?',
-      sourceIds: ['SRC-03', 'SRC-08'],
+      sourceIds: ['SRC-03', 'SRC-02'],
       accent: 'rose',
     },
     {
@@ -244,53 +244,53 @@ export function buildCivicShareCards(): CivicShareCard[] {
       quoteHa:
         'Shin ka sani binciken BudgIT ya sanya Jihar Katsina a matsayi na 30 cikin jihohi 36 na Najeriya a fannin bayyana gaskiyar kasafin kuɗi?',
       ifSpentTruly:
-        'Climbing into the Top 5 on fiscal openness costs less than ₦50M in open-data web software and saves billions by stopping inflated contracts.',
+        'Climbing into the Top 5 on fiscal openness costs less than ₦50M in open-data web software and saves billions through competitive open tenders.',
       ifSpentTrulyHa:
-        'Shiga cikin jihohi 5 mafi bayyana gaskiya ba ya wuce ₦50M na fasahar yanar gizo kuma yana hana coge a kwangila.',
+        'Shiga cikin jihohi 5 mafi bayyana gaskiya ba ya wuce ₦50M na fasahar yanar gizo kuma yana hana ƙarin farashi maras dalili a kwangila.',
       insteadWeGot:
-        'Instead: Katsina publishes static aggregate PDFs while withholding machine-readable contract awards and real-time treasury feeds.',
+        'Instead: Katsina publishes static aggregate PDFs while omitting machine-readable contract awards and real-time treasury feeds.',
       insteadWeGotHa:
         'A maimakon haka: Ana fitar da takardun PDF a dunkule ne kawai ba tare da cikakken bayanin kowace kwangila ba.',
       reflectionPrompt: 'Reason: Why should a state with ₦2.10 Trillion in inflows rank 30th on transparency?',
-      sourceIds: ['SRC-08'],
+      sourceIds: ['SRC-02'],
       accent: 'rose',
     },
     {
       sector: 'Transparency & Gap (?)',
       statHighlight: '5 / 11 Score on e-Procurement (OCDS)',
       quote:
-        'Did you know Katsina scored only 5 out of 11 on BudgIT’s e-Procurement & Open Contracting assessment — failing basic public contract transparency checks?',
+        'Did you know Katsina scored only 5 out of 11 on BudgIT’s e-Procurement & Open Contracting assessment — leaving major public procurement details unpublished?',
       quoteHa:
         'Shin ka sani Katsina ta samu maki 5 ne kawai cikin 11 a gwajin bayyana kwangiloli a intanet (e-Procurement) na ƙungiyar BudgIT?',
       ifSpentTruly:
-        'True Open Contracting (OCDS) lets every contractor compete fairly — cutting road, school, and hospital contract inflation by 15%–30%.',
+        'True Open Contracting (OCDS) lets every contractor compete fairly — cutting road, school, and hospital contract costs by 15%–30% in global benchmarks.',
       ifSpentTrulyHa:
         'Buɗe gasar kwangila a intanet yana rage tsadar kwangiloli da kashi 15%–30% tare da ƙara yawan ayyuka.',
       insteadWeGot:
         'Instead: citizens cannot click a live portal to inspect winning bids, company directors, contract variations, or completion certificates.',
       insteadWeGotHa:
         'A maimakon haka: Jama’a ba za su iya duba sunayen kamfanonin da suka ci kwangila ko farashinsu a intanet ba.',
-      reflectionPrompt: 'Question: Who benefits when public procurement bids stay hidden from the public?',
-      sourceIds: ['SRC-08', 'SRC-25'],
+      reflectionPrompt: 'Question: Why not publish public procurement bids and BOQs online for every citizen?',
+      sourceIds: ['SRC-02'],
       accent: 'amber',
     },
     {
       sector: 'Transparency & Gap (?)',
-      statHighlight: 'The Unfulfilled Public TSA Promise',
+      statHighlight: 'Internal TSA vs. Public One Account',
       quote:
-        'Did you know Governor Dikko Radda pledged on Day 1 to build a transparent Treasury Single Account (TSA), yet citizens still have ZERO public view of live state inflows and outflows?',
+        'Did you know Governor Dikko Radda signed a TSA Direction Notice on July 3, 2023 for internal accounts, yet citizens still have ZERO public website to view live inflows and outflows?',
       quoteHa:
-        'Shin ka sani Gwamna Dikko Radda ya yi alƙawarin buɗe Asusun Bai Ɗaya (TSA) mai bayyana gaskiya a rana ta farko, amma har yanzu jama’a ba su da shafin gani kai-tsaye?',
+        'Shin ka sani an sanya hannu kan umarnin Asusun Bai Ɗaya (TSA) a Yuli 2023 don amfanin ofis, amma har yanzu jama’a ba su da shafin gani kai-tsaye?',
       ifSpentTruly:
         'A true citizen-facing TSA portal builds public trust, boosts voluntary tax compliance (IGR), and ends rumor-driven politics overnight.',
       ifSpentTrulyHa:
         'Buɗaɗɗen shafin TSA yana ƙara yardar jama’a, ƙara harajin cikin gida (IGR), da kawar da zargi.',
       insteadWeGot:
-        'Instead: an internal administrative TSA directive was signed in 2023, while external public visibility remained locked behind closed doors.',
+        'Instead: internal revenue consolidation helped IGR grow, while public real-time treasury visibility has not yet been launched online.',
       insteadWeGotHa:
-        'A maimakon haka: An sanya hannu kan umarnin TSA a cikin ofis ne kawai ba tare da buɗe wa jama’a shafin gani ba.',
-      reflectionPrompt: 'Ask: If nothing is being hidden, why not open the TSA dashboard to every Katsina citizen?',
-      sourceIds: ['SRC-08', 'SRC-19', 'SRC-02'],
+        'A maimakon haka: Haɗa asusu a cikin ofis ya taimaka wa IGR, amma ba a buɗe wa jama’a shafin gani kai-tsaye ba.',
+      reflectionPrompt: 'Ask: Why not upgrade internal TSA into a live citizen-facing transparency dashboard?',
+      sourceIds: ['SRC-11', 'SRC-02', 'SRC-03'],
       accent: 'rose',
     },
     {
@@ -305,11 +305,11 @@ export function buildCivicShareCards(): CivicShareCard[] {
       ifSpentTrulyHa:
         'Wallafa cikakken bayanin ayyuka 26 (BOQ, ɗan kwangila, hoton wurin aiki) zai amsa dukkan tambayoyin 41 cikin yini ɗaya.',
       insteadWeGot:
-        'Instead: headline billions are announced at Executive Council press briefings, then go silent before completion audits appear.',
+        'Instead: headline billions are announced at Executive Council press briefings, while full BOQs and completion certificates remain unpublished.',
       insteadWeGotHa:
         'A maimakon haka: Ana shelanta biliyoyi a taron manema labarai kawai ba tare da wallafa rahoton kammala aiki ba.',
       reflectionPrompt: 'Reason: Announcing a contract is not delivery — where are the completion certificates?',
-      sourceIds: ['SRC-08', 'SRC-11', 'SRC-12', 'SRC-14'],
+      sourceIds: ['SRC-02', 'SRC-12', 'SRC-13', 'SRC-14'],
       accent: 'amber',
     },
     {
@@ -328,7 +328,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
       insteadWeGotHa:
         'A maimakon haka: Ƙarin kasafi a ƙarshen shekara yana sa binciken jama’a ya yi wahala sosai.',
       reflectionPrompt: 'Ask: Which exact communities saw visible delivery from the extra ₦137B Oct 2025 vote?',
-      sourceIds: ['SRC-02', 'SRC-03'],
+      sourceIds: ['SRC-15', 'SRC-03'],
       accent: 'amber',
     },
 
@@ -389,7 +389,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
       insteadWeGotHa:
         'A maimakon haka: Babu wani ma’aunin gaskiya da gwamnati ke wallafawa duk wata kan yadda kuɗin tsaro ke rage hare-hare.',
       reflectionPrompt: 'Ask: Measure security by lives saved and safe farms — not press releases.',
-      sourceIds: ['SRC-09', 'SRC-10', 'SRC-17'],
+      sourceIds: ['SRC-09', 'SRC-10'],
       accent: 'rose',
     },
     {
@@ -450,7 +450,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
       insteadWeGotHa:
         'A maimakon haka: Ana yaba wa raguwar bashin cikin gida yayin da biyan bashin waje ke cinye rabin harajin IGR.',
       reflectionPrompt: 'Ask: What is the complete breakdown of external loan obligations draining ₦88.8M every day?',
-      sourceIds: ['SRC-04', 'SRC-05', 'SRC-07'],
+      sourceIds: ['SRC-04', 'SRC-08', 'SRC-06'],
       accent: 'amber',
     },
     {
@@ -529,8 +529,8 @@ export function buildCivicShareCards(): CivicShareCard[] {
         'Instead: no public Bill of Quantities (BOQ), asphalt thickness spec, drainage breakdown, or compensation schedule is published to justify the premium.',
       insteadWeGotHa:
         'A maimakon haka: Ba a wallafa takardar BOQ, kaurin kwalta ko lissafin diyya ba don tabbatar da dalilin tsadar.',
-      reflectionPrompt: 'Ask: Is it bridges & drainage driving ₦1.5B+/km, or lack of competitive BOQ disclosure?',
-      sourceIds: ['SRC-11', 'SRC-16', 'SRC-08'],
+      reflectionPrompt: 'Ask: Is it bridges & drainage driving ₦1.25B–₦2.17B/km, or lack of competitive BOQ disclosure?',
+      sourceIds: ['SRC-12', 'SRC-16', 'SRC-02'],
       accent: 'amber',
     },
     {
@@ -549,7 +549,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
       insteadWeGotHa:
         'A maimakon haka: Hanyoyin birni na samun kaso mai tsoka yayin da hanyoyin karkara ke jiran gyara.',
       reflectionPrompt: 'Reason: Who feeds Katsina — city roundabouts or rural farmers?',
-      sourceIds: ['SRC-11', 'SRC-12'],
+      sourceIds: ['SRC-12', 'SRC-15'],
       accent: 'amber',
     },
 
@@ -591,16 +591,16 @@ export function buildCivicShareCards(): CivicShareCard[] {
       insteadWeGotHa:
         'A maimakon haka: Ana fitar da jimillar kuɗin ilimi a dunkule ne kawai ba tare da sunayen makarantun da aka gyara ba.',
       reflectionPrompt: 'Question: Can you look up how much was spent on the primary school in your own ward?',
-      sourceIds: ['SRC-03', 'SRC-08', 'SRC-14'],
+      sourceIds: ['SRC-13', 'SRC-04', 'SRC-02'],
       accent: 'sky',
     },
     {
       sector: 'Agriculture & Energy',
       statHighlight: 'Tractors & Inputs: Who Truly Gets Them?',
       quote:
-        'Did you know billions spent on 400 tractors, fertilizers, and farm inputs lack a public beneficiary registry verifying small-scale rural farmers over political middlemen?',
+        'Did you know ₦21.76B spent on 400 tractors plus billions in farm inputs lack a public beneficiary registry verifying small-scale rural farmers over political intermediaries?',
       quoteHa:
-        'Shin ka sani biliyoyin da aka kashe kan tarakta 400 da taki ba su da jerin sunayen manoma a fili don tabbatar da sun isa ga talakawan manoma ba ’yan siyasa ba?',
+        'Shin ka sani ₦21.76B da aka kashe kan tarakta 400 da taki ba su da jerin sunayen manoma a fili don tabbatar da sun isa ga talakawan manoma?',
       ifSpentTruly:
         'An open ward-level tractor hiring schedule & digital farmer voucher list doubles smallholder crop yields and lowers market food prices.',
       ifSpentTrulyHa:
@@ -610,26 +610,26 @@ export function buildCivicShareCards(): CivicShareCard[] {
       insteadWeGotHa:
         'A maimakon haka: Manoma a ƙauyuka masu nisa sukan koka da rashin samun tarakta bayan bikin ƙaddamarwa.',
       reflectionPrompt: 'Ask: Where are all 400 tractors operating right now, ward by ward?',
-      sourceIds: ['SRC-15', 'SRC-08'],
+      sourceIds: ['SRC-14', 'SRC-02'],
       accent: 'emerald',
     },
     {
       sector: 'Agriculture & Energy',
-      statHighlight: 'Solar Minigrids & Public Power Spend',
+      statHighlight: 'Institutional Solar Power & Public Specs',
       quote:
-        'Did you know multi-billion-Naira solar installations across public buildings and communities rarely publish kilowatt capacity, battery warranties, or per-kW installed cost?',
+        'Did you know institutional solar installations across public buildings and hospitals rarely publish kilowatt capacity, battery warranties, or per-kW installed cost?',
       quoteHa:
-        'Shin ka sani ayyukan wutar sola na biliyoyi a ofisoshi da ƙauyuka ba su cika bayyana ƙarfin wutar (kW), farashin kowane kW, ko garantin batir ba?',
+        'Shin ka sani ayyukan wutar sola a ofisoshi da asibitoci ba su cika bayyana ƙarfin wutar (kW), farashin kowane kW, ko garantin batir ba?',
       ifSpentTruly:
         'Benchmarking solar at global competitive rates (~₦1.5M–₦2.2M/kW) lights up twice as many PHCs, schools, and rural markets for the same Naira.',
       ifSpentTrulyHa:
         'Sayen wutar sola a farashin kasuwa na gaskiya yana haskaka asibitoci da makarantu ninki biyu da wannan kuɗin.',
       insteadWeGot:
-        'Instead: undisclosed unit costs make it impossible for citizens to check if solar contracts were priced fairly or inflated.',
+        'Instead: undisclosed unit costs prevent citizens from independently benchmarking solar contracts against fair market rates.',
       insteadWeGotHa:
-        'A maimakon haka: Ɓoye farashin kowane kW yana hana jama’a gane ko an yi coge a kwangilar sola.',
+        'A maimakon haka: Rashin bayyana farashin kowane kW yana hana jama’a kwatanta farashin sola da farashin kasuwa.',
       reflectionPrompt: 'Reason: Publishing kW specs and battery brands is the easiest way to prove clean value.',
-      sourceIds: ['SRC-14', 'SRC-08'],
+      sourceIds: ['SRC-13', 'SRC-02'],
       accent: 'emerald',
     },
   ];
@@ -679,7 +679,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
       quote: `Did you know "${p.name}" (${p.year}) carries ${costLabel}${unitPart} in public records — yet ${p.open_questions.length} key verification question${p.open_questions.length === 1 ? '' : 's'} remain unanswered?`,
       quoteHa: `Shin ka sani aikin "${p.name}" (${p.year}) na da kuɗin ${costLabel}${unitPart} a bayanan gwamnati — amma har yanzu akwai tambayoyin bincike ${p.open_questions.length} (?) da ba a amsa ba?`,
       ifSpentTruly: `If ${costLabel} is 100% transparently executed at fair market rates, it equals ${eqBoreholes.toLocaleString()} solar boreholes, ${eqClassrooms.toLocaleString()} renovated classrooms, or ${eqPhcs.toLocaleString()} fully equipped rural PHCs.`,
-      ifSpentTrulyHa: `Idan aka kashe ${costLabel} da cikakkiyar gaskiya ba tare da coge ba, daidai yake da rijiyoyin sola ${eqBoreholes.toLocaleString()}, ajujuwan karatu ${eqClassrooms.toLocaleString()}, ko asibitocin PHC ${eqPhcs.toLocaleString()}.`,
+      ifSpentTrulyHa: `Idan aka kashe ${costLabel} da cikakkiyar gaskiya da bayyana farashi a fili, daidai yake da rijiyoyin sola ${eqBoreholes.toLocaleString()}, ajujuwan karatu ${eqClassrooms.toLocaleString()}, ko asibitocin PHC ${eqPhcs.toLocaleString()}.`,
       insteadWeGot: `Instead today (${p.status} · Contractor: ${p.contractor}): ${firstQ}`,
       insteadWeGotHa: `A halin yanzu (${p.status} · Ɗan kwangila: ${p.contractor}): ${firstQ}`,
       reflectionPrompt: `Check ${p.lgas.slice(0, 3).join(', ')}: Demand the published BOQ & completion certificate for ${p.id}.`,
@@ -714,7 +714,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
       insteadWeGotHa:
         'A maimakon haka: Babu wani rahoton kashe-kashen ƙananan hukumomi na kowane wata da ake wallafawa a shafin jiha.',
       reflectionPrompt: 'Ask your Councillor: What did our LGA do with its ~₦595M share last month?',
-      sourceIds: ['SRC-21'],
+      sourceIds: ['SRC-07', 'SRC-21'],
       accent: 'sky',
     },
     {
@@ -732,8 +732,8 @@ export function buildCivicShareCards(): CivicShareCard[] {
         'Instead: Katsina’s FY2025 statewide overheads (₦76.15B) exceeded the entire state’s ₦64.29B IGR!',
       insteadWeGotHa:
         'A maimakon haka: Kuɗin gudanarwar ofisoshi (₦76.15B) ya wuce dukkan harajin cikin gida (₦64.29B) da aka tara a 2025!',
-      reflectionPrompt: 'Pause & think: Overheads (₦76.15B) ate more than 100% of Katsina’s entire 2025 IGR (₦64.29B).',
-      sourceIds: ['SRC-05', 'SRC-24'],
+      reflectionPrompt: 'Pause & think: Overheads (₦76.15B) exceeded 100% of Katsina’s entire 2025 IGR (₦64.29B).',
+      sourceIds: ['SRC-06', 'SRC-24'],
       accent: 'rose',
     },
     {
@@ -776,11 +776,11 @@ export function buildCivicShareCards(): CivicShareCard[] {
     },
     {
       sector: 'Budgets, FAAC & Debt',
-      statHighlight: '9M 2026: ₦224.89B State FAAC Already In',
+      statHighlight: '9M 2026: ₦235.68B State FAAC Already In',
       quote:
-        'Did you know in just 9 months of 2026, Katsina State Government collected ₦224.89B in FAAC and ₦43.82B in IGR — yet capital execution transparency still lagged behind?',
+        'Did you know in just 9 months of 2026, Katsina State Government collected ₦235.68B in FAAC and ₦43.82B in IGR (₦279.50B total) — yet project-level contractor disclosure remains unpublished?',
       quoteHa:
-        'Shin ka sani a watanni 9 na 2026 kawai, Jihar Katsina ta tattara ₦224.89B na FAAC da ₦43.82B na IGR amma har yanzu ba a buɗe shafin kwangiloli ba?',
+        'Shin ka sani a watanni 9 na 2026 kawai, Jihar Katsina ta tattara ₦235.68B na FAAC da ₦43.82B na IGR (₦279.50B) amma har yanzu ba a buɗe shafin kwangiloli ba?',
       ifSpentTruly:
         'Publishing quarterly project-by-project disbursement CSVs alongside Q3 2026 BPR PDFs turns numbers into real accountability.',
       ifSpentTrulyHa:
@@ -789,46 +789,46 @@ export function buildCivicShareCards(): CivicShareCard[] {
         'Instead: Q3 2026 BPR reports high aggregate capital numbers without naming which contractors received payments.',
       insteadWeGotHa:
         'A maimakon haka: Rahoton Q3 2026 ya faɗi jimilla ne kawai ba tare da sunayen ’yan kwangilar da aka biya ba.',
-      reflectionPrompt: 'Ask: Aggregate totals hide bad contracts — demand line-by-line payment disclosure.',
-      sourceIds: ['SRC-04', 'SRC-08'],
+      reflectionPrompt: 'Ask: Aggregate totals obscure project details — demand line-by-line payment disclosure.',
+      sourceIds: ['SRC-04', 'SRC-03', 'SRC-02'],
       accent: 'sky',
     },
     {
       sector: '34 Local Governments',
-      statHighlight: '361 Wards CDP: ₦10M–₦20M Per Ward (?)',
+      statHighlight: '361 Wards CDP: ₦7.61B Disclosed (?)',
       quote:
-        'Did you know the Community Development Programme (CDP) announced ₦10M–₦20M per ward across all 361 Katsina wards — yet no public ward-by-ward bank receipt portal exists online?',
+        'Did you know the Community Development Programme (CDP) disclosed ₦7.61 Billion (~₦10M–₦20M per ward) across all 361 Katsina wards — yet no public ward-by-ward bank receipt portal exists online?',
       quoteHa:
-        'Shin ka sani shirin CDP ya bayyana bayar da ₦10M–₦20M ga kowace mazaba a mazabu 361 na Katsina — amma babu shafin intanet mai nuna rasitan kowace mazaba?',
+        'Shin ka sani shirin CDP ya bayyana ₦7.61B (₦10M–₦20M ga kowace mazaba) a mazabu 361 na Katsina — amma babu shafin intanet mai nuna rasitan kowace mazaba?',
       ifSpentTruly:
-        'True ward-led CDP with public receipt photos lets every village see its exact borehole, clinic roof, or culvert built with zero middleman cut.',
+        'True ward-led CDP with public receipt photos lets every village see its exact borehole, clinic roof, or culvert built with full openness.',
       ifSpentTrulyHa:
         'Buɗe rasitai da hotunan ayyukan CDP a kowace mazaba zai tabbatar kowane ƙauye ya ga ainihin aikinsa.',
       insteadWeGot:
-        'Instead: without a searchable 361-ward completion dashboard, citizens cannot verify which wards got ₦10M, ₦20M, or unfinished shells.',
+        'Instead: without a searchable 361-ward completion dashboard, citizens cannot independently verify delivery ward by ward.',
       insteadWeGotHa:
         'A maimakon haka: Ba tare da shafin binciken mazabu 361 ba, jama’a ba za su tabbatar da abin da aka kammala ba.',
       reflectionPrompt: 'Check your ward: Did your ward’s CDP committee publish its receipts on a community board?',
-      sourceIds: ['SRC-18', 'SRC-08'],
+      sourceIds: ['SRC-15', 'SRC-19', 'SRC-02'],
       accent: 'violet',
     },
     {
       sector: 'Security & Frontline',
-      statHighlight: '8 Primary Rugu Forest Frontline LGAs',
+      statHighlight: '8 Frontline LGAs: Est. ₦131.73B FAAC',
       quote:
-        'Did you know Katsina’s 8 primary frontline LGAs (Jibia, Batsari, Safana, Danmusa, Kankara, Faskari, Dandume, Sabuwa) received over ₦130B+ in combined 38-month FAAC inflows?',
+        'Did you know Katsina’s 8 primary frontline LGAs (Batsari, Dan Musa, Jibia, Safana, Dandume, Faskari, Kankara, Sabuwa) received an estimated ₦131.73B in 38-month net FAAC inflows?',
       quoteHa:
-        'Shin ka sani ƙananan hukumomi 8 na gaba a Dajin Rugu (Jibia, Batsari, Safana, Danmusa, Kankara, Faskari, Dandume, Sabuwa) sun karɓi sama da ₦130B na FAAC?',
+        'Shin ka sani ƙananan hukumomi 8 na gaba a Dajin Rugu (Batsari, Dan Musa, Jibia, Safana, Dandume, Faskari, Kankara, Sabuwa) sun karɓi kusan ₦131.73B na FAAC?',
       ifSpentTruly:
         'Coordinating frontline FAAC + state security funds transparently can build fortified community clinics, safe school corridors, and early-warning towers.',
       ifSpentTrulyHa:
         'Haɗa kuɗin FAAC na yankunan gaba da na tsaro a fili zai gina makarantu masu tsaro, asibitoci da hanyoyin ceto.',
       insteadWeGot:
-        'Instead: displaced rural families still crowd towns while frontline LGA monthly FAAC spending remains completely opaque.',
+        'Instead: displaced rural families still crowd towns while frontline LGA monthly FAAC spending reports remain unpublished.',
       insteadWeGotHa:
         'A maimakon haka: ’Yan gudun hijira na cunkoso a garuruwa yayin da ba a bayyana yadda ake kashe FAAC na yankunan ba.',
       reflectionPrompt: 'Question: How much of frontline LGA FAAC directly supports displaced families and safe schools?',
-      sourceIds: ['SRC-20', 'SRC-21', 'SRC-09'],
+      sourceIds: ['SRC-20', 'SRC-21', 'SRC-07', 'SRC-09'],
       accent: 'rose',
     },
     {
@@ -839,9 +839,9 @@ export function buildCivicShareCards(): CivicShareCard[] {
       quoteHa:
         'Shin ka sani Katsina ta kashe kuɗi FIYE DA NINKI BIYU kan gudanarwar ofisoshi a SHEKARA ƊAYA (₦76.15B a 2025) fiye da jimillar kuɗin tsaro na SHEKARU 3 (₦36.85B)?',
       ifSpentTruly:
-        'Trimming overhead waste by just ₦25B/year could double frontline security logistics, night-vision gear, and KSCWC family insurance overnight.',
+        'Reallocating ₦25B/year from administrative overheads could double frontline security logistics, night-vision gear, and KSCWC family insurance.',
       ifSpentTrulyHa:
-        'Rage almubazzarancin ofisoshi da ₦25B kacal a shekara zai ninka kayan tsaro da kula da jami’an KSCWC nan take.',
+        'Maida ₦25B kacal a shekara daga kuɗin gudanarwar ofisoshi zai ninka kayan tsaro da kula da jami’an KSCWC nan take.',
       insteadWeGot:
         'Instead: running government offices absorbed over 2× the multi-year security budget in a single 12-month window.',
       insteadWeGotHa:
@@ -884,27 +884,27 @@ export function buildCivicShareCards(): CivicShareCard[] {
         'Instead: BudgIT’s 5/11 e-Procurement score confirms Katsina fails open beneficial-ownership and contract award disclosure.',
       insteadWeGotHa:
         'A maimakon haka: Makin 5/11 na BudgIT ya tabbatar da ƙarancin bayyana sunayen ’yan kwangila a fili.',
-      reflectionPrompt: 'Reason: Public money should never pay secret companies.',
-      sourceIds: ['SRC-08', 'SRC-25'],
+      reflectionPrompt: 'Reason: Public contracts should name every corporate vendor openly.',
+      sourceIds: ['SRC-02', 'SRC-03'],
       accent: 'rose',
     },
     {
       sector: 'Transparency & Gap (?)',
       statHighlight: 'FY2023–9M 2026: ₦1,408.12B State Spent',
       quote:
-        'Did you know Katsina State Government has spent ₦1.408 Trillion in verified actual expenditure between 2023 and Q3 2026 — yet Tracka & civic monitors still chase basic project locations?',
+        'Did you know Katsina State Government has spent ₦1.408 Trillion in verified actual expenditure between 2023 and Q3 2026 — yet independent monitors still lack GPS project lists?',
       quoteHa:
-        'Shin ka sani Gwamnatin Jihar Katsina ta kashe Tiriliyan ₦1.408 tsakanin 2023 da Q3 2026 — amma har yanzu ƙungiyoyin sa-ido na neman inda ayyukan suke?',
+        'Shin ka sani Gwamnatin Jihar Katsina ta kashe Tiriliyan ₦1.408 tsakanin 2023 da Q3 2026 — amma har yanzu ƙungiyoyin sa-ido ba su da taswirar GPS na kowane aiki?',
       ifSpentTruly:
         'Attaching GPS coordinates to every capital payment above ₦10M lets citizens with any smartphone verify delivery in 30 seconds.',
       ifSpentTrulyHa:
         'Sanya taswirar GPS ga kowane aikin da ya wuce ₦10M zai ba kowane mai waya damar tabbatar da aikin cikin daƙiƙa 30.',
       insteadWeGot:
-        'Instead: vague budget line descriptions ("construction of roads across the state") prevent citizens from checking what was actually built.',
+        'Instead: aggregate budget line descriptions prevent citizens from easily checking individual project locations.',
       insteadWeGotHa:
         'A maimakon haka: Rubuta sunayen ayyuka a dunkule yana hana jama’a gane inda ainihin aikin yake.',
-      reflectionPrompt: 'Ask: Why hide the GPS location of a public project paid for with public funds?',
-      sourceIds: ['SRC-03', 'SRC-04', 'SRC-08'],
+      reflectionPrompt: 'Ask: Publishing GPS locations of public projects builds instant trust.',
+      sourceIds: ['SRC-03', 'SRC-04', 'SRC-02'],
       accent: 'amber',
     },
     {
@@ -922,8 +922,8 @@ export function buildCivicShareCards(): CivicShareCard[] {
         'Instead: travel budgets expanded to ₦3.00B in 2026 while rural PHCs still struggle with power, staffing, and drug stock-outs.',
       insteadWeGotHa:
         'A maimakon haka: Kasafin tafiye-tafiye ya ƙaru zuwa ₦3.00B a 2026 yayin da asibitocin ƙauye ke ƙarancin wuta da magani.',
-      reflectionPrompt: 'Every budget is a moral choice: 28 life-saving clinics or 9 months of travel bills?',
-      sourceIds: ['SRC-22', 'SRC-14'],
+      reflectionPrompt: 'Every budget is a priority choice: 28 life-saving clinics or 9 months of travel bills?',
+      sourceIds: ['SRC-22', 'SRC-13'],
       accent: 'rose',
     },
     {
@@ -942,7 +942,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
       insteadWeGotHa:
         'A maimakon haka: Kashi 62.8% na kuɗin manyan ayyuka ba shi da sunayen ayyuka ko ’yan kwangila a fili.',
       reflectionPrompt: 'Ask: Account for the ₦595.64B gap — publish the full 2023–2026 capital contract register.',
-      sourceIds: ['SRC-03', 'SRC-16', 'SRC-08'],
+      sourceIds: ['SRC-03', 'SRC-16', 'SRC-02'],
       accent: 'amber',
     },
     {
@@ -953,9 +953,9 @@ export function buildCivicShareCards(): CivicShareCard[] {
       quoteHa:
         'Shin ka sani kuɗin gudanarwar ofisoshi na SHEKARA ƊAYA (₦76.15B a 2025) daidai yake da gyara ajujuwan firamare 7,615 kan ₦10M kowane aji?',
       ifSpentTruly:
-        'Cutting just 20% of overhead fat (₦15.2B/yr) renovates 1,520 classrooms every year — ending kids sitting on bare concrete floors.',
+        'Redirecting just 20% of overhead expenditure (₦15.2B/yr) renovates 1,520 classrooms every year — ending kids sitting on bare concrete floors.',
       ifSpentTrulyHa:
-        'Rage kashi 20% na kuɗin ofisoshi (₦15.2B a shekara) zai gyara ajujuwa 1,520 duk shekara, yara su daina zama a ƙasa.',
+        'Maida kashi 20% na kuɗin ofisoshi (₦15.2B a shekara) zai gyara ajujuwa 1,520 duk shekara, yara su daina zama a ƙasa.',
       insteadWeGot:
         'Instead: administrative spending surged to 84.8% execution while thousands of public school children still study without desks or roofs.',
       insteadWeGotHa:
@@ -972,13 +972,13 @@ export function buildCivicShareCards(): CivicShareCard[] {
       quoteHa:
         'Shin ka sani binciken kashe kuɗin kayan tsaro a fili (motoci, man fetur, alawus) yana ƙara yawan kayan aikin da ke isa hannun jami’an fagen daga?',
       ifSpentTruly:
-        'Zero leakage in security procurement means working patrol radios, serviced Hilux trucks, full fuel tanks, and zero delayed KSCWC stipends.',
+        'Full accountability in security procurement means working patrol radios, serviced Hilux trucks, full fuel tanks, and zero delayed KSCWC stipends.',
       ifSpentTrulyHa:
-        'Toshe kafar almubazzaranci a kuɗin tsaro na nufin motocin sintiri masu aiki, isasshen mai da biyan alawus kan lokaci.',
+        'Bayyana cikakken lissafin kayan tsaro na nufin motocin sintiri masu aiki, isasshen mai da biyan alawus kan lokaci.',
       insteadWeGot:
-        'Instead: hiding commercial vehicle & supply prices behind "security vote" secrecy weakens accountability when equipment fails.',
+        'Instead: keeping commercial vehicle & supply prices unpublished weakens public oversight when equipment requires servicing.',
       insteadWeGotHa:
-        'A maimakon haka: Ɓoye farashin kayan aiki a ƙarƙashin "security vote" yana raunana sa-ido idan kayan suka lalace.',
+        'A maimakon haka: Rashin wallafa farashin kayan aiki yana raunana sa-idon al’umma idan kayan suka buƙaci gyara.',
       reflectionPrompt: 'Follow the money — because accountable security spending literally saves lives.',
       sourceIds: ['SRC-09', 'SRC-10'],
       accent: 'rose',
@@ -999,7 +999,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
       insteadWeGotHa:
         'A maimakon haka: Shiru yana sa Tiriliyan ₦2.10 ta wuce ba tare da tambaya daga talakawa ba.',
       reflectionPrompt: 'Share this card — silence is expensive, transparency is free.',
-      sourceIds: ['SRC-01', 'SRC-08'],
+      sourceIds: ['SRC-01', 'SRC-02'],
       accent: 'emerald',
     },
     {
@@ -1042,11 +1042,11 @@ export function buildCivicShareCards(): CivicShareCard[] {
     },
     {
       sector: 'Budgets, FAAC & Debt',
-      statHighlight: '2026 Budget vs. Actual Reality Check',
+      statHighlight: '2026 Budget (₦897.87B) vs. Openness Score',
       quote:
-        'Did you know Katsina’s approved budgets jumped from ₦288.6B (2023) to ₦454.3B (2024), ₦682.2B+₦137B (2025), and nearly ₦897B in 2026 — yet public project tracking stayed 30th/36?',
+        'Did you know Katsina’s approved budgets jumped from ₦288.63B (2023) to ₦454.31B (2024), ₦682.24B+₦137B (2025), and ₦897.87B in 2026 — yet public project tracking stayed 30th/36?',
       quoteHa:
-        'Shin ka sani kasafin Katsina ya tashi daga ₦288.6B (2023) zuwa ₦454.3B (2024), ₦682.2B+₦137B (2025) zuwa kusan ₦897B a 2026 — amma bayyana gaskiya na matsayi na 30/36?',
+        'Shin ka sani kasafin Katsina ya tashi daga ₦288.63B (2023) zuwa ₦454.31B (2024), ₦682.24B+₦137B (2025) zuwa ₦897.87B a 2026 — amma bayyana gaskiya na matsayi na 30/36?',
       ifSpentTruly:
         'Bigger budgets MUST come with stronger transparency: every ₦100B growth in budget should trigger mandatory open-contracting dashboards.',
       ifSpentTrulyHa:
@@ -1056,45 +1056,45 @@ export function buildCivicShareCards(): CivicShareCard[] {
       insteadWeGotHa:
         'A maimakon haka: Kasafi ya ninka sau uku amma makin buɗe kwangiloli ya tsaya a 5 cikin 11.',
       reflectionPrompt: 'Record budgets demand record transparency — not secrecy.',
-      sourceIds: ['SRC-01', 'SRC-02', 'SRC-08'],
+      sourceIds: ['SRC-01', 'SRC-02', 'SRC-03'],
       accent: 'amber',
     },
     {
       sector: 'Agriculture & Energy',
-      statHighlight: 'Food Security vs. Luxury Spend',
+      statHighlight: 'Food Security vs. Overhead Spend',
       quote:
         'Did you know supporting 10,000 smallholder farmers with transparent dry-season solar irrigation kits costs less than a fraction of annual state administrative overheads?',
       quoteHa:
         'Shin ka sani tallafa wa manoma 10,000 da famfunan ban-ruwa masu amfani da sola a rani bai kai ɗan ƙaramin kason kuɗin gudanarwar ofisoshi na shekara ɗaya ba?',
       ifSpentTruly:
-        'Year-round solar irrigation across Katsina’s river basins crashes local grain prices, creates rural youth jobs, and cuts banditry recruitment.',
+        'Year-round solar irrigation across Katsina’s river basins lowers local grain prices, creates rural youth jobs, and strengthens rural stability.',
       ifSpentTrulyHa:
-        'Noman rani da famfunan sola yana rage tsadar hatsi, yana samar da ayyuka ga matasa, kuma ya rage zaman banza.',
+        'Noman rani da famfunan sola yana rage tsadar hatsi, yana samar da ayyuka ga matasa, kuma ya ƙarfafa kwanciyar hankali.',
       insteadWeGot:
         'Instead: agriculture support often lacks open ward-level impact audits showing actual acreage irrigated.',
       insteadWeGotHa:
         'A maimakon haka: Tallafin noma ba ya cika zuwa da cikakken binciken adadin gonakin da suka amfana.',
       reflectionPrompt: 'Ask: Where is the ward-by-ward audit of Katsina’s agricultural spending?',
-      sourceIds: ['SRC-15', 'SRC-24'],
+      sourceIds: ['SRC-14', 'SRC-24'],
       accent: 'emerald',
     },
     {
       sector: 'Health, Water & Schools',
-      statHighlight: 'Primary Healthcare: Funding vs. Stock-Outs',
+      statHighlight: '150+ PHCs: Disclosed Scope vs. Verification',
       quote:
-        'Did you know despite multi-billion-Naira PHC announcements across 260 centres, no live public portal lets Katsina citizens check which PHC actually received equipment, solar & staff?',
+        'Did you know despite renovation & solarization announcements covering 150+ Primary Healthcare Centres (PRJ-21), no public online portal lists exact contract costs & completion per clinic?',
       quoteHa:
-        'Shin ka sani duk da sanarwar gyaran asibitocin PHC 260, babu wani shafin intanet da jama’a za su duba wane asibiti ne ya samu kayan aiki, sola da ma’aikata?',
+        'Shin ka sani duk da sanarwar gyara da sanya sola a asibitocin PHC 150+ (PRJ-21), babu shafin intanet da ke nuna farashin kowane asibiti da matsayin kammalawa?',
       ifSpentTruly:
-        'A public 260-PHC checklist with facility names, contractors, and citizen feedback turns health budgets into saved lives.',
+        'A public 150+ PHC checklist with facility names, contractors, and citizen feedback turns health budgets into verifiable saved lives.',
       ifSpentTrulyHa:
-        'Wallafa jerin asibitocin PHC 260 tare da sunayen ’yan kwangila da ra’ayin jama’a zai tabbatar da kyakkyawan aiki.',
+        'Wallafa jerin asibitocin PHC 150+ tare da sunayen ’yan kwangila da ra’ayin jama’a zai tabbatar da kyakkyawan aiki.',
       insteadWeGot:
-        'Instead: citizens in remote wards cannot verify if their clinic was included in the contract or left out.',
+        'Instead: citizens in remote wards cannot check online whether their clinic was included in the rollout or what was paid.',
       insteadWeGotHa:
-        'A maimakon haka: Mazauna ƙauyuka masu nisa ba su san ko asibitinsu na cikin kwangilar ba.',
-      reflectionPrompt: 'Visit your local PHC this week and compare what you see with the billions announced.',
-      sourceIds: ['SRC-14', 'SRC-08'],
+        'A maimakon haka: Mazauna ƙauyuka masu nisa ba su san ko asibitinsu na cikin kwangilar ba ko nawa aka biya.',
+      reflectionPrompt: 'Visit your local PHC this week and compare what you see with published state summaries.',
+      sourceIds: ['SRC-13', 'SRC-04', 'SRC-02'],
       accent: 'sky',
     },
     {
@@ -1105,7 +1105,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
       quoteHa:
         'Shin ka sani KudinKatsina ba ta zargi ba tare da hujja ba — kowace tambaya (?) za ta koma kore da zaran gwamnati ta wallafa takardar BOQ da rasitai a fili?',
       ifSpentTruly:
-        'True democratic leadership welcomes citizen scrutiny — publishing open contracts proves clean governance faster than any media aide.',
+        'True democratic leadership welcomes citizen scrutiny — publishing open contracts proves clean governance faster than any press release.',
       ifSpentTrulyHa:
         'Shugabanci na gaskiya yana maraba da binciken jama’a — wallafa kwangiloli a fili ya fi kowane jawabi tabbatar da gaskiya.',
       insteadWeGot:
@@ -1113,7 +1113,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
       insteadWeGotHa:
         'A maimakon haka: Har sai an buɗe shafin kwangiloli a fili, dole jama’a su ci gaba da bibiyar kuɗinsu da kansu.',
       reflectionPrompt: 'Transparency is not opposition — it is the foundation of responsible governance.',
-      sourceIds: ['SRC-08', 'SRC-02'],
+      sourceIds: ['SRC-02', 'SRC-03'],
       accent: 'emerald',
     },
   ];

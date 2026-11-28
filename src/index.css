@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Newsreader', Georgia, serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    --naija-green: #008751;
+    --naija-forest: #005c37;
+    --naija-mint: #e8f5ee;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f3f7f4;
+    color: #0b2217;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .dark body {
+    background-color: #04100b;
+    color: #e6f2ec;
+  }
+
+  .font-editorial {
+    font-family: var(--font-serif);
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Nigerian Heritage Subtle Civic Background */
+.bg-naija-canvas {
+  background-color: #f3f7f4;
+  background-image:
+    radial-gradient(ellipse 85% 38% at 50% -12%, rgba(0, 135, 81, 0.10), transparent),
+    linear-gradient(to right, rgba(0, 135, 81, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 135, 81, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 36px 36px, 36px 36px;
+}
+
+.dark .bg-naija-canvas {
+  background-color: #04100b;
+  background-image:
+    radial-gradient(ellipse 80% 42% at 50% -10%, rgba(0, 135, 81, 0.16), transparent),
+    radial-gradient(ellipse 50% 35% at 92% 8%, rgba(16, 185, 129, 0.08), transparent),
+    linear-gradient(to right, rgba(16, 185, 129, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 185, 129, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+/* Flag ribbon top accent */
+.naija-flag-ribbon {
+  background: linear-gradient(90deg, #008751 0%, #008751 33.33%, #ffffff 33.33%, #ffffff 66.66%, #008751 66.66%, #008751 100%);
+}
+
+/* Crisp civic cards (Daylight Green-White & Dark Emerald-Obsidian) */
+.civic-card {
+  background: #ffffff;
+  border: 1px solid #d7e6dd;
+  box-shadow: 0 8px 24px -14px rgba(0, 66, 37, 0.12), 0 1px 2px rgba(0, 66, 37, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.dark .civic-card {
+  background: linear-gradient(165deg, rgba(8, 28, 20, 0.94) 0%, rgba(5, 19, 13, 0.98) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.16);
+  box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.civic-card-interactive:hover {
+  border-color: #008751;
+  box-shadow: 0 12px 28px -12px rgba(0, 135, 81, 0.22);
+}
+
+.civic-card-interactive:active {
+  transform: scale(0.988);
+}
+
+.dark .civic-card-interactive:hover {
+  border-color: rgba(16, 185, 129, 0.5);
+}
+
+/* Backwards-compatible alias used in inner components */
+.glass-panel {
+  background: #ffffff;
+  border: 1px solid #d7e6dd;
+  box-shadow: 0 8px 24px -14px rgba(0, 66, 37, 0.12), 0 1px 2px rgba(0, 66, 37, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.dark .glass-panel {
+  background: linear-gradient(165deg, rgba(8, 28, 20, 0.94) 0%, rgba(5, 19, 13, 0.98) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.16);
+  box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.glass-panel-hover:hover {
+  border-color: #008751;
+}
+
+.dark .glass-panel-hover:hover {
+  border-color: rgba(16, 185, 129, 0.5);
+}
+
+.touch-press {
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+}
+.touch-press:active {
+  transform: scale(0.96);
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.92); opacity: 0.75; }
+  70% { transform: scale(1.75); opacity: 0; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-tab-in {
+  animation: fadeSlideUp 0.24s ease-out forwards;
+}
+
+/* Native hide-scrollbar helper for mobile horizontal chip rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* MapLibre popup clean styling */
+.maplibregl-popup-content {
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+  box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.35) !important;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+}
+.dark .maplibregl-popup-content {
+  background: #071b13 !important;
+  color: #ecfdf5 !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+}
+.dark .maplibregl-popup-tip {
+  border-top-color: #071b13 !important;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 135, 81, 0.28);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 135, 81, 0.5);
+}

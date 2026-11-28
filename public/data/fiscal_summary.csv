@@ -1,0 +1,5 @@
+year,label,approved_budget,revised_budget,state_faac_actual,state_igr_actual,total_state_revenue_actual,actual_recurrent_exp,actual_capital_exp,total_state_exp_actual,capital_execution_pct,lga_faac_inflow,domestic_debt,debt_servicing_actual,source_ids
+2023,FY 2023 (Transition),288.63,289.63,105.15,20.8,156.33,100.81,55.92,156.73,30.38,68.41,62.0,,SRC-01 | SRC-03 | SRC-05 | SRC-06 | SRC-08
+2024,FY 2024 (Full Year),454.31,526.5,256.81,31.61,529.33,101.04,304.44,405.48,76.23,155.19,38.0,,SRC-01 | SRC-03 | SRC-20 | SRC-08
+2025,FY 2025 (Full Year),682.24,692.24,254.13,64.29,565.28,139.89,342.53,482.42,64.11,208.6,14.11,16.0,SRC-01 | SRC-03 | SRC-04 | SRC-06 | SRC-08 | SRC-21 | SRC-24
+2026-Q3,FY 2026 (YTD Q3 / Sep),897.87,897.87,235.68,43.82,279.5,118.0,245.49,363.49,34.6,141.96,14.11,24.24,SRC-03 | SRC-04 | SRC-07

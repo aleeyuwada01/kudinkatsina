@@ -1,0 +1,10 @@
+{
+  "name": "KudinKatsina — Katsina Public Money & Project Observatory",
+  "short_name": "KudinKatsina",
+  "description": "Open-source Nigerian civic-tech observatory tracking Katsina State & 34 LGA monthly FAAC inflows, annual budgets, security spend, executive travels, and public projects (2023–2026).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f8f5",
+  "theme_color": "#008751",
+  "orientation": "portrait-primary"
+}

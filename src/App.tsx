@@ -12,6 +12,7 @@ import {
   MessageSquareText,
   Moon,
   Plane,
+  Puzzle,
   Radio,
   ShieldAlert,
   Sparkles,
@@ -25,6 +26,7 @@ import { SourceProvider } from './components/SourceContext';
 import { PurposeModal, PURPOSE_SEEN_KEY } from './components/PurposeModal';
 import { haptics } from './utils/haptics';
 import { SimpleGuideTab } from './views/SimpleGuideTab';
+import { ShareCardsTab } from './views/ShareCardsTab';
 import { LiveTrackerTab } from './views/LiveTrackerTab';
 import { AiChatTab } from './views/AiChatTab';
 import { OverviewTab } from './views/OverviewTab';
@@ -38,6 +40,7 @@ import { TransparencySourcesTab } from './views/TransparencySourcesTab';
 
 type TabId =
   | 'simple'
+  | 'cards'
   | 'chat'
   | 'live'
   | 'overview'
@@ -59,10 +62,11 @@ const ALL_TABS: {
   isLive?: boolean;
 }[] = [
   { id: 'simple', label: 'Simple Guide', shortLabel: 'Simple', desc: 'Zero-jargon ₦100 breakdown & LGA lookup', icon: Sparkles, badge: 'Start' },
+  { id: 'cards', label: 'Share Cards', shortLabel: 'Cards', desc: '111+ viral Did You Know PNG puzzle cards', icon: Puzzle, badge: '111+' },
   { id: 'chat', label: 'Ask AI', shortLabel: 'Ask AI', desc: 'Google Gemini chat in Hausa & English + KB', icon: MessageSquareText, badge: 'HA/EN' },
   { id: 'live', label: 'Live Radar', shortLabel: 'Live', desc: 'Real-time burn-rate odometer & auto OSINT feed scraper', icon: Radio, badge: 'LIVE', isLive: true },
-  { id: 'overview', label: 'Money Flow', shortLabel: 'Money', desc: 'Interactive Sankey flows & capital treemap', icon: Activity },
   { id: 'lgas', label: '34-LGA Map', shortLabel: 'Map', desc: 'Katsina-locked Mapbox map & 31-month heatmap', icon: Map, badge: '34' },
+  { id: 'overview', label: 'Money Flow', shortLabel: 'Money', desc: 'Interactive Sankey flows & capital treemap', icon: Activity },
   { id: 'fiscal', label: 'Budgets & FAAC', shortLabel: 'Budgets', desc: '2023–2026 budgets & monthly Abuja FAAC', icon: Landmark },
   { id: 'travels', label: 'Travels & Overheads', shortLabel: 'Travels', desc: 'Governor travel, catering, vehicles & lodges', icon: Plane },
   { id: 'security', label: 'Security Audit', shortLabel: 'Security', desc: '₦36.85B security spend, fleet & frontline map', icon: ShieldAlert },
@@ -71,10 +75,10 @@ const ALL_TABS: {
   { id: 'transparency', label: 'TSA & Sources', shortLabel: 'Sources', desc: 'TSA audit, BudgIT SFTL & CSV/JSON exports', icon: Database },
 ];
 
-const DESKTOP_PRIMARY_TABS: TabId[] = ['simple', 'chat', 'live', 'overview', 'lgas'];
-const DESKTOP_DROPDOWN_TABS: TabId[] = ['fiscal', 'travels', 'security', 'projects', 'benchmarks', 'transparency'];
-const MOBILE_PRIMARY_TABS: TabId[] = ['simple', 'live', 'chat', 'lgas'];
-const MOBILE_MORE_TABS: TabId[] = ['overview', 'fiscal', 'travels', 'security', 'projects', 'benchmarks', 'transparency'];
+const DESKTOP_PRIMARY_TABS: TabId[] = ['simple', 'cards', 'chat', 'live', 'lgas'];
+const DESKTOP_DROPDOWN_TABS: TabId[] = ['overview', 'fiscal', 'travels', 'security', 'projects', 'benchmarks', 'transparency'];
+const MOBILE_PRIMARY_TABS: TabId[] = ['simple', 'cards', 'chat', 'live'];
+const MOBILE_MORE_TABS: TabId[] = ['lgas', 'overview', 'fiscal', 'travels', 'security', 'projects', 'benchmarks', 'transparency'];
 
 const Shell: React.FC = () => {
   const { isDark, setThemeMode } = useTheme();
@@ -379,6 +383,7 @@ const Shell: React.FC = () => {
         {activeTab === 'simple' && (
           <SimpleGuideTab currencyMode={currencyMode} fxRate={fxRate} onNavigateTab={(t) => selectTab(t as TabId)} />
         )}
+        {activeTab === 'cards' && <ShareCardsTab />}
         {activeTab === 'chat' && <AiChatTab />}
         {activeTab === 'live' && <LiveTrackerTab currencyMode={currencyMode} fxRate={fxRate} />}
         {activeTab === 'overview' && (
@@ -402,7 +407,7 @@ const Shell: React.FC = () => {
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 text-[11px] text-slate-600 sm:px-6 dark:text-emerald-300/70">
           <div className="flex flex-wrap items-center gap-2">
             <span>
-              <strong className="text-[#005c37] dark:text-white">KudinKatsina</strong> · Non-Partisan Open-Source Public Finance Observatory · {LEDGER_DATA.summary_kpis.as_of_date}
+              <strong className="text-[#005c37] dark:text-white">KudinKatsina</strong> (<span className="font-mono-num font-bold text-[#006b3f] dark:text-emerald-300">www.kudinkasina.com.ng</span>) · Non-Partisan Open-Source Public Finance Observatory · {LEDGER_DATA.summary_kpis.as_of_date}
             </span>
             <button
               type="button"

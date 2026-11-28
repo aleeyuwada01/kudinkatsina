@@ -125,30 +125,48 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             <Sparkles className="h-3.5 w-3.5 text-amber-300" />
             PLAIN ENGLISH GUIDE — ZERO ACCOUNTING JARGON
           </div>
-          <h2 className="font-editorial mt-3 text-2xl font-bold leading-tight sm:text-3xl">
+          <h2 className="font-editorial mt-3 text-2xl font-bold leading-tight tracking-tight sm:text-4xl">
             Everything About Katsina&apos;s Money Since May 2023 — Explained Simply in 2 Minutes
           </h2>
-          <p className="mt-2.5 text-sm leading-relaxed text-emerald-50/90">
+          <p className="mt-3 text-sm font-medium leading-relaxed text-emerald-50/95 sm:text-base">
             Billions and trillions of Naira are hard to picture. Here we translate Katsina State&apos;s official budgets, monthly Abuja FAAC transfers, 34 Local Government inflows, security spending, and executive travel bills into plain everyday numbers — with clickable proof on every fact.
           </p>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            <button
+              onClick={() => {
+                haptics.select();
+                onNavigateTab('cards');
+              }}
+              className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-[#005c37] shadow-md hover:bg-emerald-50"
+            >
+              111+ Viral Share Cards <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+            <button
+              onClick={() => {
+                haptics.select();
+                onNavigateTab('chat');
+              }}
+              className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-amber-300 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-md hover:bg-amber-200"
+            >
+              Ask Gemini AI (Hausa / EN)
+            </button>
+            <button
+              onClick={() => {
+                haptics.select();
+                onNavigateTab('live');
+              }}
+              className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-4 py-2.5 text-xs font-bold text-white ring-1 ring-white/35 hover:bg-white/25"
+            >
+              Live Spending Radar
+            </button>
             <button
               onClick={() => {
                 haptics.select();
                 onNavigateTab('lgas');
               }}
-              className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#005c37] shadow-sm hover:bg-emerald-50"
+              className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-4 py-2.5 text-xs font-bold text-white ring-1 ring-white/35 hover:bg-white/25"
             >
-              Explore Live Katsina Map <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-            <button
-              onClick={() => {
-                haptics.select();
-                onNavigateTab('fiscal');
-              }}
-              className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-4 py-2.5 text-xs font-bold text-white ring-1 ring-white/30 hover:bg-white/25"
-            >
-              See Every Year&apos;s Budget &amp; Monthly FAAC
+              Explore 34-LGA Map
             </button>
           </div>
         </div>

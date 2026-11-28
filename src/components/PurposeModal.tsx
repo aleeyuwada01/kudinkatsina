@@ -1,0 +1,243 @@
+import React, { useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  Languages,
+  MessageSquareText,
+  Scale,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
+import { LEDGER_DATA } from '../data/ledgerData';
+import { haptics } from '../utils/haptics';
+
+interface PurposeModalProps {
+  open: boolean;
+  onClose: () => void;
+  onNavigateTab: (tab: string) => void;
+}
+
+export const PURPOSE_SEEN_KEY = 'kudinkatsina-purpose-seen-v1';
+
+export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNavigateTab }) => {
+  const [lang, setLang] = useState<'en' | 'ha'>('en');
+  const [dontShowAgain, setDontShowAgain] = useState(true);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleDismiss();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, dontShowAgain]);
+
+  if (!open) return null;
+
+  const k = LEDGER_DATA.summary_kpis;
+  const gapBn = (k.state_capital_actual_2023_2026q3_bn - k.disclosed_projects_sum_bn).toFixed(2);
+
+  const persistPreference = () => {
+    try {
+      if (dontShowAgain) {
+        localStorage.setItem(PURPOSE_SEEN_KEY, '1');
+      } else {
+        localStorage.removeItem(PURPOSE_SEEN_KEY);
+      }
+    } catch {
+      // Ignore storage failures in private browsing
+    }
+  };
+
+  const handleDismiss = () => {
+    haptics.success();
+    persistPreference();
+    onClose();
+  };
+
+  const handleJump = (tab: string) => {
+    haptics.select();
+    persistPreference();
+    onClose();
+    onNavigateTab(tab);
+  };
+
+  const isHa = lang === 'ha';
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="purpose-modal-title"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-3.5 backdrop-blur-md sm:p-6"
+      onClick={handleDismiss}
+    >
+      <div
+        className="animate-tab-in relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-emerald-300/60 bg-white shadow-2xl shadow-black/60 dark:border-emerald-500/35 dark:bg-[#051811]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Top Luminous Nigerian Flag Accent Bar */}
+        <div className="naija-flag-ribbon h-1.5 w-full shrink-0" />
+
+        {/* Subtle Ambient Glow */}
+        <div className="pointer-events-none absolute -top-20 right-0 h-56 w-56 rounded-full bg-emerald-500/15 blur-3xl dark:bg-emerald-400/20" />
+
+        {/* Modal Header */}
+        <div className="relative flex items-start justify-between gap-3 border-b border-emerald-200/80 px-5 pt-5 pb-4 sm:px-6 dark:border-emerald-500/20">
+          <div className="space-y-1.5">
+            <div className="inline-flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-[#006b3f] dark:text-emerald-300">
+                <Eye className="h-3 w-3" />
+                {isHa ? 'Manufar Wannan Dandali' : 'Why KudinKatsina Exists'}
+              </span>
+              <span className="font-mono-num rounded-full border border-amber-500/35 bg-amber-500/12 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                ₦2.10T Tracked · 34 LGAs
+              </span>
+            </div>
+
+            <h2
+              id="purpose-modal-title"
+              className="font-editorial text-xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-2xl dark:text-white"
+            >
+              {isHa
+                ? "Samar da Kashe Kuɗi Mai Ma'ana, Amana da Bayyana Gaskiya — Tunda Sun Ƙi Bayyanawa"
+                : 'Making Public Spending Sensible, Responsible & Transparent — Since They Refused To Be'}
+            </h2>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                haptics.tap();
+                setLang((prev) => (prev === 'en' ? 'ha' : 'en'));
+              }}
+              className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-[#006b3f] hover:border-[#008751] dark:border-emerald-500/25 dark:bg-[#082218] dark:text-emerald-300"
+            >
+              <Languages className="h-3.5 w-3.5" />
+              <span>{isHa ? 'English' : 'Hausa'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDismiss}
+              aria-label="Close mission statement popup"
+              className="touch-press rounded-xl border border-emerald-200 bg-white p-1.5 text-slate-500 hover:border-[#008751] hover:text-slate-900 dark:border-emerald-500/25 dark:bg-[#082218] dark:text-emerald-200"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
+          <p className="text-xs leading-relaxed text-slate-700 sm:text-[13.5px] dark:text-emerald-100/85">
+            {isHa ? (
+              <>
+                Tsakanin Mayu 2023 da 2026, fiye da <strong className="text-slate-950 dark:text-white">Tiriliyan ₦2.10</strong> na kuɗin al&apos;umma sun shiga Jihar Katsina da ƙananan hukumominta 34. Duk da alƙawarin kafa buɗaɗɗen <strong className="text-slate-950 dark:text-white">Asusun Bai Ɗaya (TSA)</strong>, har yanzu ba a buɗe shafin bayyana kwangiloli, sunayen &apos;yan kwangila, ko takardun BOQ ga jama&apos;a ba (BudgIT ta sanya Katsina a matsayi na <strong className="text-amber-700 dark:text-amber-300">{k.budgit_sftl_rank}</strong> da maki <strong className="text-amber-700 dark:text-amber-300">{k.budgit_eprocurement_score}</strong> kan sayayyar gwamnati). <strong className="text-[#006b3f] dark:text-emerald-300">KudinKatsina</strong> an ƙirƙire ta ne domin tilasta bayyana gaskiya ta hanyar tattara dukkan hujjojin bincike a wuri guda don kowane ɗan ƙasa ya ga inda kuɗinsa ke tafiya.
+              </>
+            ) : (
+              <>
+                Between May 2023 and 2026, over <strong className="text-slate-950 dark:text-white">₦2.10 Trillion</strong> in public funds entered Katsina State and its 34 Local Governments. Despite early promises of an open <strong className="text-slate-950 dark:text-white">Treasury Single Account (TSA)</strong>, real-time disbursements, contractor registries, and itemized BOQs remain hidden from citizens (BudgIT ranked Katsina <strong className="text-amber-700 dark:text-amber-300">{k.budgit_sftl_rank}</strong> and <strong className="text-amber-700 dark:text-amber-300">{k.budgit_eprocurement_score}</strong> on e-Procurement).{' '}
+                <strong className="text-[#006b3f] dark:text-emerald-300">Because official open-account transparency was refused, KudinKatsina brings it into the daylight</strong> — so citizens, journalists, and lawmakers can demand sensible, responsible spending that protects lives and communities.
+              </>
+            )}
+          </p>
+
+          {/* 3 Civic Mission Pillars */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl border border-emerald-200/90 bg-[#f6fbf8] p-3.5 dark:border-emerald-500/20 dark:bg-[#082017]">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#006b3f] dark:text-emerald-300">
+                <Scale className="h-4 w-4 shrink-0" />
+                <span>{isHa ? "Kashe Kuɗi Mai Ma'ana" : 'Sensible Spending'}</span>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600 dark:text-emerald-100/75">
+                {isHa
+                  ? 'Kwatanta kuɗin tafiye-tafiye (₦1.69B → ₦3.0B) da gudanarwa (₦76.15B) da bukatun makarantu, asibitoci, ruwan sha da tsaro.'
+                  : 'Benchmark executive travel (₦1.69B → ₦3.0B FY26) & overheads (₦76.15B) directly against classrooms, PHCs, clean water & frontline security.'}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-amber-500/30 bg-amber-500/8 p-3.5 dark:border-amber-400/25 dark:bg-amber-500/10">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-800 dark:text-amber-300">
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                <span>{isHa ? 'Amana da Riƙon Amana' : 'Responsible Audit'}</span>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-700 dark:text-amber-100/80">
+                {isHa
+                  ? `Bibiyar kuɗin FAAC na kowace ƙaramar hukuma 34 da nuna tambayoyin bincike ${k.open_questions_count} (?) da gibin ₦${gapBn}B na manyan ayyuka.`
+                  : `Track exact monthly FAAC for every one of the 34 LGAs while flagging ${k.open_questions_count} open questions (?) and the ₦${gapBn}B unitemized capital gap.`}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-sky-500/30 bg-sky-500/8 p-3.5 dark:border-sky-400/25 dark:bg-sky-500/10">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-sky-800 dark:text-sky-300">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>{isHa ? 'Hujjoji 100% a Fili' : '100% Open Sources'}</span>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-700 dark:text-sky-100/80">
+                {isHa
+                  ? 'Babu ƙage: kowace lamba tana da tushe (SRC-01–SRC-25), rahotannin BPR, FAAC, BudgIT, SolaceBase da kuma AI cikin Hausa.'
+                  : 'Zero fabricated claims: every figure links to 25 verified public sources (BPRs, FAAC, NBS, BudgIT, SolaceBase, ACLED) + open CSV/JSON.'}
+              </p>
+            </div>
+          </div>
+
+          {/* Integrity Pledge Callout */}
+          <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/8 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-700 dark:bg-emerald-500/12 dark:text-emerald-100/85">
+            <strong className="text-[#006b3f] dark:text-emerald-300">
+              {isHa ? 'Alƙawarin Binciken Gaskiya (Non-Partisan OSINT):' : 'Open-Source Civic Standard:'}
+            </strong>{' '}
+            {isHa
+              ? "Wannan dandali ba na jam'iyya ba ne. Idan gwamnati ta wallafa takardun BOQ, sunayen 'yan kwangila ko cikakken shafin TSA a bainar jama'a, za a sabunta kowace tambaya (?) da hujja kai-tsaye."
+              : 'This platform is strictly non-partisan and evidence-driven. Whenever missing BOQs, contractor registries, or an open TSA ledger are officially published, every flagged question (?) can be verified and updated immediately.'}
+          </div>
+        </div>
+
+        {/* Footer Actions */}
+        <div className="flex flex-col gap-3 border-t border-emerald-200/80 bg-[#f7fbf8] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-emerald-500/20 dark:bg-[#04120c]">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-[11.5px] font-medium text-slate-600 select-none dark:text-emerald-200/75">
+            <input
+              type="checkbox"
+              checked={dontShowAgain}
+              onChange={(e) => setDontShowAgain(e.target.checked)}
+              className="h-4 w-4 rounded border-emerald-400 accent-[#008751]"
+            />
+            <span>{isHa ? 'Kar a sake nunawa da kanta' : "Don't show automatically again"}</span>
+          </label>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleJump('chat')}
+              className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-[#006b3f] hover:border-[#008751] dark:border-emerald-500/30 dark:bg-[#082218] dark:text-emerald-300"
+            >
+              <MessageSquareText className="h-3.5 w-3.5" />
+              <span>{isHa ? 'Tambayi AI (Hausa)' : 'Ask AI (HA/EN)'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleJump('transparency')}
+              className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-[#008751] dark:border-emerald-500/30 dark:bg-[#082218] dark:text-emerald-200"
+            >
+              <span>{isHa ? 'Binciken TSA' : 'TSA Audit'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDismiss}
+              className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-[#008751] px-4 py-2 text-xs font-extrabold text-white shadow-lg shadow-emerald-950/35 hover:bg-[#006b3f] dark:bg-gradient-to-r dark:from-[#00a862] dark:to-[#007a47]"
+            >
+              <span>{isHa ? 'Shiga Dandali' : 'Follow the Money'}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

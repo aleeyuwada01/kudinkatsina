@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Database,
   FileSearch,
+  Info,
   Landmark,
   Map,
   Menu,
@@ -21,6 +22,7 @@ import { LEDGER_DATA } from './data/ledgerData';
 import { type CurrencyMode, formatMoneyBn } from './utils/format';
 import { ThemeProvider, useTheme } from './components/ThemeContext';
 import { SourceProvider } from './components/SourceContext';
+import { PurposeModal, PURPOSE_SEEN_KEY } from './components/PurposeModal';
 import { haptics } from './utils/haptics';
 import { SimpleGuideTab } from './views/SimpleGuideTab';
 import { LiveTrackerTab } from './views/LiveTrackerTab';
@@ -82,6 +84,13 @@ const Shell: React.FC = () => {
   const [projectSearchSeed, setProjectSearchSeed] = useState('');
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
   const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
+  const [purposeOpen, setPurposeOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(PURPOSE_SEEN_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -257,8 +266,22 @@ const Shell: React.FC = () => {
               </div>
             </nav>
 
-            {/* RIGHT: Currency Pill + Tactile Light / Dark Switch */}
+            {/* RIGHT: Purpose Info + Currency Pill + Tactile Light / Dark Switch */}
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tap();
+                  setPurposeOpen(true);
+                }}
+                title="Why KudinKatsina Exists — Mission & Purpose"
+                aria-label="Open platform purpose and mission statement"
+                className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200/90 bg-emerald-50/85 px-2 py-1.5 text-[11px] font-bold text-[#006b3f] hover:border-[#008751] dark:border-emerald-500/25 dark:bg-[#071c14] dark:text-emerald-300 dark:hover:border-emerald-400/50"
+              >
+                <Info className="h-3.5 w-3.5" />
+                <span className="hidden 2xl:inline">Purpose</span>
+              </button>
+
               {/* Mobile 1-tap currency pill */}
               <button
                 type="button"
@@ -377,14 +400,33 @@ const Shell: React.FC = () => {
       {/* Footer */}
       <footer className="mt-8 border-t border-emerald-200/80 bg-white/75 py-5 dark:border-emerald-500/15 dark:bg-[#04110c]/75">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 text-[11px] text-slate-600 sm:px-6 dark:text-emerald-300/70">
-          <div>
-            <strong className="text-[#005c37] dark:text-white">KudinKatsina</strong> · Non-Partisan Open-Source Public Finance Observatory · {LEDGER_DATA.summary_kpis.as_of_date}
+          <div className="flex flex-wrap items-center gap-2">
+            <span>
+              <strong className="text-[#005c37] dark:text-white">KudinKatsina</strong> · Non-Partisan Open-Source Public Finance Observatory · {LEDGER_DATA.summary_kpis.as_of_date}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                haptics.tap();
+                setPurposeOpen(true);
+              }}
+              className="font-bold text-[#008751] underline underline-offset-2 hover:text-[#005c37] dark:text-emerald-300"
+            >
+              Why This Exists
+            </button>
           </div>
           <div>
             25 Verified Source Groups · Katsina BPRs · NBS · FAAC · BudgIT · SolaceBase · WikkiTimes · NigeriaOpenData · OurNigeria · ACLED
           </div>
         </div>
       </footer>
+
+      {/* CIVIC PURPOSE & MISSION WELCOME POPUP (English & Hausa) */}
+      <PurposeModal
+        open={purposeOpen}
+        onClose={() => setPurposeOpen(false)}
+        onNavigateTab={(t) => selectTab(t as TabId)}
+      />
 
       {/* DESKTOP FLOATING QUICK-LAUNCH AI BUTTON (hidden on Ask AI tab & mobile where bottom bar has Ask AI) */}
       {activeTab !== 'chat' && (

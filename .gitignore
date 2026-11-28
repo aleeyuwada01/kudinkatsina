@@ -16,11 +16,12 @@ dist-ssr/
 .vercel/
 .netlify/
 
-# Python cache
+# Python cache & temporary video build files
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+scripts/_video_build/
 
 # Editor & OS files
 .vscode/*

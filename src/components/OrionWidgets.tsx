@@ -4,8 +4,7 @@ import { SourcePills } from './SourcePills';
 import { haptics } from '../utils/haptics';
 
 /**
- * Orion Multi-Segment Activity Bar + Crisp Tabular Breakdown
- * Inspired by "Current activity" bar in Orion Dark & Light UI.
+ * Clean Editorial Multi-Segment Activity Bar + Tabular Breakdown
  */
 export const OrionActivityBar: React.FC<{
   title: string;
@@ -14,12 +13,11 @@ export const OrionActivityBar: React.FC<{
 }> = ({ title, segments, sourceIds }) => (
   <div className="space-y-3">
     <div className="flex items-center justify-between gap-2">
-      <span className="text-xs font-bold tracking-wide text-slate-700 dark:text-indigo-200/90">{title}</span>
+      <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{title}</span>
       {sourceIds && <SourcePills ids={sourceIds} compact />}
     </div>
 
-    {/* Segmented Neon Progress Track */}
-    <div className="flex h-2.5 w-full gap-1 overflow-hidden rounded-full bg-indigo-950/10 p-0.5 dark:bg-white/6">
+    <div className="flex h-2 w-full gap-1 overflow-hidden rounded-full bg-slate-200/80 dark:bg-white/[0.07]">
       {segments.map((seg) => (
         <div
           key={seg.label}
@@ -30,17 +28,16 @@ export const OrionActivityBar: React.FC<{
       ))}
     </div>
 
-    {/* Tabular Breakdown Rows */}
-    <div className="divide-y divide-indigo-500/10">
+    <div className="divide-y divide-slate-200/70 dark:divide-white/[0.06]">
       {segments.map((seg) => (
-        <div key={seg.label} className="flex items-center justify-between gap-2 py-2 text-xs">
-          <div className="flex min-w-0 items-center gap-2">
+        <div key={seg.label} className="flex items-center justify-between gap-2 py-2.5 text-sm">
+          <div className="flex min-w-0 items-center gap-2.5">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: seg.color }} />
-            <span className="truncate font-semibold text-slate-700 dark:text-indigo-100/90">{seg.label}</span>
+            <span className="truncate text-xs font-medium text-slate-700 sm:text-[13px] dark:text-slate-200">{seg.label}</span>
           </div>
-          <div className="flex shrink-0 items-center gap-3 font-mono-num">
-            <span className="font-bold text-slate-900 dark:text-white">{seg.valueText}</span>
-            <span className="w-10 text-right font-bold text-slate-500 dark:text-indigo-300/70">{seg.pct}%</span>
+          <div className="flex shrink-0 items-center gap-3 font-mono-num text-xs">
+            <span className="font-semibold text-slate-950 dark:text-white">{seg.valueText}</span>
+            <span className="w-9 text-right text-slate-500 dark:text-slate-400">{seg.pct}%</span>
           </div>
         </div>
       ))}
@@ -49,8 +46,7 @@ export const OrionActivityBar: React.FC<{
 );
 
 /**
- * Orion Circular Radial Donut Ring Card
- * Inspired by "23% · Total coverage · 53,430,001" card in Orion samples.
+ * Clean Circular Progress Ring Card (No excessive glow)
  */
 export const OrionDonutRingCard: React.FC<{
   pct: number;
@@ -61,7 +57,7 @@ export const OrionDonutRingCard: React.FC<{
   onClick?: () => void;
 }> = ({ pct, label, valueText, subtext, strokeColor, onClick }) => {
   const clamped = Math.max(0, Math.min(100, pct));
-  const r = 28;
+  const r = 27;
   const circ = 2 * Math.PI * r;
   const offset = circ - (clamped / 100) * circ;
 
@@ -77,50 +73,47 @@ export const OrionDonutRingCard: React.FC<{
       }
       className={`civic-card flex items-center gap-4 rounded-2xl p-4 ${onClick ? 'civic-card-interactive cursor-pointer' : ''}`}
     >
-      <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
-        <svg viewBox="0 0 72 72" className="h-full w-full -rotate-90">
+      <div className="relative flex h-15 w-15 shrink-0 items-center justify-center">
+        <svg viewBox="0 0 68 68" className="h-full w-full -rotate-90">
           <circle
-            cx="36"
-            cy="36"
+            cx="34"
+            cy="34"
             r={r}
             fill="none"
             stroke="currentColor"
-            strokeWidth="5"
-            className="text-indigo-950/10 dark:text-white/10"
+            strokeWidth="4.5"
+            className="text-slate-200 dark:text-white/10"
           />
           <circle
-            cx="36"
-            cy="36"
+            cx="34"
+            cy="34"
             r={r}
             fill="none"
             stroke={strokeColor}
-            strokeWidth="5.5"
+            strokeWidth="5"
             strokeLinecap="round"
             strokeDasharray={circ}
             strokeDashoffset={offset}
-            style={{ filter: `drop-shadow(0 0 6px ${strokeColor}80)` }}
           />
         </svg>
-        <span className="font-mono-num absolute text-sm font-extrabold text-slate-900 dark:text-white">
-          {Math.round(clamped)}
-          <span className="text-[10px] opacity-75">%</span>
+        <span className="font-mono-num absolute text-xs font-bold text-slate-900 dark:text-white">
+          {Math.round(clamped)}%
         </span>
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="text-[11px] font-bold text-slate-500 dark:text-indigo-300/75">{label}</div>
-        <div className="font-mono-num mt-0.5 truncate text-xl font-extrabold text-slate-950 dark:text-white">
+        <div className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</div>
+        <div className="font-mono-num mt-0.5 truncate text-lg font-bold text-slate-950 sm:text-xl dark:text-white">
           {valueText}
         </div>
-        <div className="mt-0.5 truncate text-[11px] font-medium text-slate-500 dark:text-indigo-300/65">{subtext}</div>
+        <div className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">{subtext}</div>
       </div>
     </div>
   );
 };
 
 /**
- * Orion Equalizer Capsule Pill-Bar Card
- * Inspired by "Total earning $12,875 ▲10%" vertical glowing floating pill bars in Orion Dark & Light UI!
+ * Clean Editorial Vertical Equalizer Bar Card
  */
 export const OrionEqualizerCard: React.FC<{
   title: string;
@@ -134,32 +127,22 @@ export const OrionEqualizerCard: React.FC<{
   const maxVal = Math.max(...bars, 1);
 
   return (
-    <div className="civic-card flex flex-col justify-between rounded-3xl p-5">
+    <div className="civic-card flex flex-col justify-between rounded-2xl p-5 sm:p-6">
       <div>
-        {/* Floating Rounded Capsule Equalizer Bars */}
-        <div className="mb-4 flex h-24 items-center justify-between gap-1.5 px-1">
+        <div className="mb-5 flex h-20 items-end justify-between gap-1.5 px-1">
           {bars.map((val, idx) => {
-            const norm = Math.max(0.22, val / maxVal);
-            const hPct = Math.round(norm * 88);
-            const topHalf = Math.round(hPct * 0.56);
-            const botHalf = Math.max(12, hPct - topHalf);
-            const isCyan = idx % 3 === 1;
-            const isCoral = idx % 5 === 4;
-            const topColor = isCoral ? '#ff477e' : isCyan ? '#00e5ff' : '#8676ff';
-            const botColor = isCoral ? '#ff9f43' : isCyan ? '#10f5a8' : '#5e50f5';
+            const norm = Math.max(0.24, val / maxVal);
+            const hPct = Math.round(norm * 92);
+            const isPeak = val >= maxVal * 0.9;
             return (
-              <div key={idx} className="flex h-full flex-1 flex-col items-center justify-center gap-1">
+              <div key={idx} className="flex h-full flex-1 flex-col items-center justify-end">
                 <span
-                  className="w-2 rounded-full transition-all duration-500"
+                  className="w-full max-w-[10px] rounded-full transition-all duration-500"
                   style={{
-                    height: `${topHalf}%`,
-                    backgroundColor: topColor,
-                    boxShadow: `0 0 10px ${topColor}66`,
+                    height: `${hPct}%`,
+                    backgroundColor: isPeak ? '#008751' : idx >= 9 ? '#10b981' : '#6366f1',
+                    opacity: isPeak ? 1 : 0.78,
                   }}
-                />
-                <span
-                  className="w-2 rounded-full opacity-85 transition-all duration-500"
-                  style={{ height: `${botHalf}%`, backgroundColor: botColor }}
                 />
               </div>
             );
@@ -167,28 +150,27 @@ export const OrionEqualizerCard: React.FC<{
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <div className="text-xs font-bold text-slate-600 dark:text-indigo-200/80">{title}</div>
+          <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">{title}</div>
           {sourceIds && <SourcePills ids={sourceIds} compact />}
         </div>
 
-        <div className="mt-1 flex items-baseline gap-2">
-          <span className="font-mono-num text-2xl font-extrabold text-slate-950 dark:text-white">{valueText}</span>
-          <span className="font-mono-num inline-flex items-center text-xs font-bold text-emerald-600 dark:text-[#10f5a8]">
-            ▲ {deltaText}
+        <div className="mt-1 flex items-baseline gap-2.5">
+          <span className="font-mono-num text-2xl font-bold text-slate-950 dark:text-white">{valueText}</span>
+          <span className="font-mono-num text-xs font-semibold text-[#008751] dark:text-emerald-400">
+            {deltaText}
           </span>
         </div>
-        <div className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-indigo-300/65">{subtext}</div>
+        <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{subtext}</div>
       </div>
 
-      {/* Bottom 3 Compact Tabular Rows */}
-      <div className="mt-4 space-y-2 border-t border-indigo-500/12 pt-3 text-xs">
+      <div className="mt-4 space-y-2.5 border-t border-slate-200/80 pt-3.5 text-xs dark:border-white/[0.08]">
         {rows.map((r) => (
           <div key={r.label} className="flex items-center justify-between gap-2">
-            <span className="font-semibold text-slate-700 dark:text-indigo-100/85">{r.label}</span>
+            <span className="font-medium text-slate-700 dark:text-slate-300">{r.label}</span>
             <div className="flex items-center gap-3 font-mono-num">
-              <span className="text-slate-500 dark:text-indigo-300/65">{r.col1}</span>
-              <span className="font-bold text-slate-900 dark:text-white">{r.col2}</span>
-              <span className={r.trend === 'up' ? 'text-emerald-500 dark:text-[#10f5a8]' : 'text-rose-500 dark:text-[#ff477e]'}>
+              <span className="text-slate-500 dark:text-slate-400">{r.col1}</span>
+              <span className="font-semibold text-slate-950 dark:text-white">{r.col2}</span>
+              <span className={r.trend === 'up' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
                 {r.trend === 'up' ? '▲' : '▼'}
               </span>
             </div>
@@ -200,8 +182,7 @@ export const OrionEqualizerCard: React.FC<{
 };
 
 /**
- * Orion Horizontal Gradient Progress Bars Card
- * Inspired by "January / February / March" bars in Images #1 and #3.
+ * Clean Horizontal Progress Bars Card
  */
 export const OrionHorizontalBarsCard: React.FC<{
   title: string;
@@ -211,27 +192,25 @@ export const OrionHorizontalBarsCard: React.FC<{
   items: { label: string; valueText: string; pct: number; gradient: string }[];
   sourceIds?: string[];
 }> = ({ title, headline, delta, subtext, items, sourceIds }) => (
-  <div className="civic-card rounded-3xl p-5">
+  <div className="civic-card rounded-2xl p-5 sm:p-6">
     <div className="flex items-center justify-between gap-2">
-      <span className="text-xs font-bold text-slate-600 dark:text-indigo-200/85">{title}</span>
+      <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{title}</span>
       {sourceIds && <SourcePills ids={sourceIds} compact />}
     </div>
-    <div className="mt-1 flex items-baseline gap-2">
-      <span className="font-mono-num text-2xl font-extrabold text-slate-950 dark:text-white">{headline}</span>
-      {delta && (
-        <span className="font-mono-num text-xs font-bold text-emerald-600 dark:text-[#10f5a8]">{delta}</span>
-      )}
+    <div className="mt-1 flex items-baseline gap-2.5">
+      <span className="font-mono-num text-2xl font-bold text-slate-950 dark:text-white">{headline}</span>
+      {delta && <span className="font-mono-num text-xs font-semibold text-[#008751] dark:text-emerald-400">{delta}</span>}
     </div>
-    <p className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-indigo-300/65">{subtext}</p>
+    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{subtext}</p>
 
-    <div className="mt-4 space-y-3.5">
+    <div className="mt-5 space-y-3.5">
       {items.map((it) => (
         <div key={it.label} className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-slate-700 dark:text-indigo-100/90">{it.label}</span>
-            <span className="font-mono-num font-bold text-slate-900 dark:text-white">{it.valueText}</span>
+            <span className="font-medium text-slate-700 dark:text-slate-200">{it.label}</span>
+            <span className="font-mono-num font-semibold text-slate-950 dark:text-white">{it.valueText}</span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-indigo-950/10 dark:bg-white/8">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-white/[0.07]">
             <div
               className="h-full rounded-full transition-all duration-700"
               style={{ width: `${Math.max(6, Math.min(100, it.pct))}%`, background: it.gradient }}
@@ -244,8 +223,7 @@ export const OrionHorizontalBarsCard: React.FC<{
 );
 
 /**
- * Orion Glowing Dual-Wave Dynamics Strip
- * Inspired by the sleek dark "Dynamics 875 · 34%" glowing spline ribbon in Image #1!
+ * Clean Editorial Dynamics Strip
  */
 export const OrionDynamicsStrip: React.FC<{
   label: string;
@@ -263,63 +241,41 @@ export const OrionDynamicsStrip: React.FC<{
           }
         : undefined
     }
-    className={`orion-ribbon-card group relative flex flex-col items-start justify-between gap-4 overflow-hidden rounded-3xl px-5 py-4 text-white sm:flex-row sm:items-center sm:px-6 ${
-      onAction ? 'cursor-pointer transition hover:scale-[1.005]' : ''
+    className={`orion-ribbon-card group flex flex-col items-start justify-between gap-4 rounded-2xl px-5 py-4 text-white sm:flex-row sm:items-center sm:px-6 ${
+      onAction ? 'cursor-pointer transition hover:border-white/25' : ''
     }`}
   >
-    <div className="flex items-center gap-4">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/35 bg-cyan-400/12 text-cyan-300 shadow-[0_0_24px_rgba(0,229,255,0.3)]">
-        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2">
-          <polyline points="4 16 9 11 13 14 20 7" />
-          <polyline points="15 7 20 7 20 12" />
-        </svg>
-      </div>
-      <div>
-        <div className="text-xs font-bold tracking-wide text-indigo-200/80">{label}</div>
-        <div className="font-mono-num text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{headline}</div>
-        <div className="text-[11px] font-medium text-cyan-200/75">{sublabel}</div>
-      </div>
+    <div>
+      <div className="text-xs font-medium text-slate-400">{label}</div>
+      <div className="font-mono-num mt-0.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">{headline}</div>
+      <div className="mt-0.5 text-xs text-slate-400">{sublabel}</div>
     </div>
 
-    {/* Glowing Dual Bezier Wave SVG */}
-    <div className="flex w-full items-center gap-3 sm:w-auto">
-      <svg viewBox="0 0 260 64" className="h-14 w-full max-w-[260px] overflow-visible">
-        <defs>
-          <linearGradient id="orionWaveA" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#8676ff" />
-            <stop offset="55%" stopColor="#00e5ff" />
-            <stop offset="100%" stopColor="#10f5a8" />
-          </linearGradient>
-          <linearGradient id="orionWaveB" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#ff477e" />
-            <stop offset="55%" stopColor="#8676ff" />
-            <stop offset="100%" stopColor="#00e5ff" />
-          </linearGradient>
-        </defs>
+    <div className="flex w-full items-center justify-between gap-4 sm:w-auto">
+      <svg viewBox="0 0 220 50" className="h-11 w-44 overflow-visible">
         <path
-          d="M 4 50 C 42 50, 58 14, 102 22 C 146 30, 174 44, 212 20 C 232 8, 244 16, 252 18"
+          d="M 4 40 C 38 40, 56 14, 96 20 C 134 26, 160 34, 212 12"
           fill="none"
-          stroke="url(#orionWaveB)"
-          strokeWidth="2.5"
+          stroke="#10b981"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 4 44 C 46 28, 86 38, 134 22 C 166 12, 186 24, 212 18"
+          fill="none"
+          stroke="#6366f1"
+          strokeWidth="1.8"
           strokeOpacity="0.65"
         />
-        <path
-          d="M 4 52 C 36 32, 70 46, 114 28 C 156 11, 188 38, 250 18"
-          fill="none"
-          stroke="url(#orionWaveA)"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          style={{ filter: 'drop-shadow(0 0 8px rgba(0,229,255,0.75))' }}
-        />
-        <circle cx="250" cy="18" r="5" fill="#09091a" stroke="#10f5a8" strokeWidth="3" />
+        <circle cx="212" cy="12" r="4" fill="#111318" stroke="#10b981" strokeWidth="2.5" />
       </svg>
 
       <div className="shrink-0 text-right">
-        <div className="font-mono-num text-sm font-extrabold text-[#10f5a8]">{badgeText}</div>
+        <div className="font-mono-num text-sm font-bold text-emerald-400">{badgeText}</div>
         {onAction && (
-          <div className="mt-1 inline-flex items-center gap-0.5 text-[10.5px] font-bold text-indigo-200 group-hover:text-white">
-            <span>Inspect</span>
-            <ChevronRight className="h-3 w-3" />
+          <div className="mt-0.5 inline-flex items-center gap-0.5 text-xs font-medium text-slate-300 group-hover:text-white">
+            <span>Open Radar</span>
+            <ChevronRight className="h-3.5 w-3.5" />
           </div>
         )}
       </div>
@@ -328,8 +284,7 @@ export const OrionDynamicsStrip: React.FC<{
 );
 
 /**
- * Orion Icon Stat Tile
- * Inspired by "Total earning 540,320 / Sales 1,205,677" glowing icon tiles in Images #1 & #3.
+ * Clean Editorial Icon Stat Tile
  */
 export const OrionIconStatTile: React.FC<{
   icon: React.ReactNode;
@@ -353,15 +308,13 @@ export const OrionIconStatTile: React.FC<{
       onClick ? 'civic-card-interactive cursor-pointer' : 'cursor-default'
     }`}
   >
-    <div
-      className={`orion-icon-${variant} flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white`}
-    >
+    <div className={`orion-icon-${variant} flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white`}>
       {icon}
     </div>
     <div className="min-w-0 flex-1">
-      <div className="truncate text-[11.5px] font-semibold text-slate-500 dark:text-indigo-300/75">{label}</div>
-      <div className="font-mono-num truncate text-lg font-extrabold text-slate-950 dark:text-white">{valueText}</div>
-      {subtext && <div className="truncate text-[10.5px] font-medium text-slate-400 dark:text-indigo-300/60">{subtext}</div>}
+      <div className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">{label}</div>
+      <div className="font-mono-num truncate text-base font-bold text-slate-950 dark:text-white">{valueText}</div>
+      {subtext && <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">{subtext}</div>}
     </div>
   </button>
 );

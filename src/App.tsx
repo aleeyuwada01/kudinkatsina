@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Activity,
   Calculator,
+  CalendarClock,
   Database,
   FileSearch,
   Info,
@@ -19,12 +20,14 @@ import {
   X,
 } from 'lucide-react';
 import { LEDGER_DATA } from './data/ledgerData';
+import { getInecCountdown } from './data/dailyDecideCards';
 import { type CurrencyMode, formatMoneyBn } from './utils/format';
 import { ThemeProvider, useTheme } from './components/ThemeContext';
 import { SourceProvider } from './components/SourceContext';
 import { PurposeModal, PURPOSE_SEEN_KEY } from './components/PurposeModal';
 import { haptics } from './utils/haptics';
 import { SimpleGuideTab } from './views/SimpleGuideTab';
+import { DailyDecideTab } from './views/DailyDecideTab';
 import { ShareCardsTab } from './views/ShareCardsTab';
 import { LiveTrackerTab } from './views/LiveTrackerTab';
 import { AiChatTab } from './views/AiChatTab';
@@ -39,8 +42,9 @@ import { TransparencySourcesTab } from './views/TransparencySourcesTab';
 
 type TabId =
   | 'simple'
-  | 'lgas'
+  | 'decide'
   | 'cards'
+  | 'lgas'
   | 'chat'
   | 'live'
   | 'overview'
@@ -56,29 +60,24 @@ interface TabMeta {
   label: string;
   shortLabel: string;
   desc: string;
-  group: 'command' | 'audits';
+  group: 'primary' | 'audits';
   icon: React.ComponentType<{ className?: string }>;
   badge?: string;
   isLive?: boolean;
 }
 
-const ALL_TABS: TabMeta[] = [
-  { id: 'simple', label: 'Overview & Guide', shortLabel: 'Home', desc: 'Orion command stats, hex map & ₦100 plain guide', group: 'command', icon: Sparkles, badge: 'Start' },
-  { id: 'lgas', label: '34-LGA Hex Map', shortLabel: 'Map', desc: 'Real Katsina ADM1/ADM2 borders & 31-month heatmap', group: 'command', icon: Map, badge: '34' },
-  { id: 'cards', label: 'Share Cards', shortLabel: 'Cards', desc: '111+ viral Did You Know HD PNG puzzle cards', group: 'command', icon: Puzzle, badge: '111+' },
-  { id: 'chat', label: 'Ask Gemini AI', shortLabel: 'Ask AI', desc: 'Bilingual Hausa & English AI + verified KB', group: 'command', icon: MessageSquareText, badge: 'HA/EN' },
-  { id: 'live', label: 'Live Radar', shortLabel: 'Live', desc: 'Real-time burn-rate odometer & auto OSINT scraper', group: 'command', icon: Radio, badge: 'LIVE', isLive: true },
-  { id: 'overview', label: 'Money Flow', shortLabel: 'Money', desc: 'Interactive Sankey flows & capital treemap', group: 'audits', icon: Activity },
-  { id: 'fiscal', label: 'Budgets & FAAC', shortLabel: 'Budgets', desc: '2023–2026 budgets & monthly Abuja FAAC', group: 'audits', icon: Landmark },
-  { id: 'travels', label: 'Travels & Overheads', shortLabel: 'Travels', desc: 'Governor travel, catering, vehicles & lodges', group: 'audits', icon: Plane },
-  { id: 'security', label: 'Security Audit', shortLabel: 'Security', desc: '₦36.85B security spend, fleet & frontline map', group: 'audits', icon: ShieldAlert },
-  { id: 'projects', label: 'Projects (?)', shortLabel: 'Projects', desc: '26 verified projects & 41 open questions', group: 'audits', icon: FileSearch, badge: '41?' },
-  { id: 'benchmarks', label: 'Cost Simulator', shortLabel: 'Costs', desc: 'Road ₦/km & Even-at-High-Cost stress test', group: 'audits', icon: Calculator },
-  { id: 'transparency', label: 'TSA & Sources', shortLabel: 'Sources', desc: 'TSA audit, BudgIT SFTL & CSV/JSON exports', group: 'audits', icon: Database },
+const MOBILE_PRIMARY_TABS: TabId[] = ['simple', 'decide', 'lgas', 'chat'];
+const MOBILE_MORE_TABS: TabId[] = [
+  'cards',
+  'live',
+  'overview',
+  'fiscal',
+  'travels',
+  'security',
+  'projects',
+  'benchmarks',
+  'transparency',
 ];
-
-const MOBILE_PRIMARY_TABS: TabId[] = ['simple', 'cards', 'chat', 'lgas'];
-const MOBILE_MORE_TABS: TabId[] = ['live', 'overview', 'fiscal', 'travels', 'security', 'projects', 'benchmarks', 'transparency'];
 
 const Shell: React.FC = () => {
   const { isDark, setThemeMode } = useTheme();
@@ -94,6 +93,27 @@ const Shell: React.FC = () => {
       return true;
     }
   });
+
+  const daysToGov = useMemo(() => getInecCountdown('governorship').totalDaysLeft, []);
+
+  const allTabs: TabMeta[] = useMemo(
+    () => [
+      { id: 'simple', label: 'Overview', shortLabel: 'Home', desc: '3D globe, key statistics & plain ₦100 guide', group: 'primary', icon: Sparkles },
+      { id: 'decide', label: 'Daily Decide', shortLabel: 'Decide', desc: `${daysToGov} daily INEC election countdown posters`, group: 'primary', icon: CalendarClock, badge: `${daysToGov}d` },
+      { id: 'cards', label: 'Share Cards', shortLabel: 'Cards', desc: '111+ verified Did You Know PNG puzzle cards', group: 'primary', icon: Puzzle, badge: '111' },
+      { id: 'lgas', label: '34-LGA Map', shortLabel: 'Map', desc: 'Real Katsina ADM1/ADM2 borders & 31-month FAAC', group: 'primary', icon: Map, badge: '34' },
+      { id: 'chat', label: 'Ask AI (HA/EN)', shortLabel: 'Ask AI', desc: 'Bilingual Hausa & English Gemini analyst', group: 'primary', icon: MessageSquareText },
+      { id: 'live', label: 'Live Radar', shortLabel: 'Live', desc: 'Modeled BPR run-rate & live OSINT RSS wire', group: 'primary', icon: Radio, isLive: true },
+      { id: 'overview', label: 'Money Flow', shortLabel: 'Money', desc: 'Sankey diagram & capital disclosure treemap', group: 'audits', icon: Activity },
+      { id: 'fiscal', label: 'Budgets & FAAC', shortLabel: 'Budgets', desc: '2023–2026 budgets & monthly Abuja FAAC', group: 'audits', icon: Landmark },
+      { id: 'travels', label: 'Travels & Overheads', shortLabel: 'Travels', desc: 'Governor travel, catering, vehicles & lodges', group: 'audits', icon: Plane },
+      { id: 'security', label: 'Security Audit', shortLabel: 'Security', desc: '₦36.85B security spend, fleet & frontline data', group: 'audits', icon: ShieldAlert },
+      { id: 'projects', label: 'Projects (?)', shortLabel: 'Projects', desc: '26 verified projects & 41 open questions', group: 'audits', icon: FileSearch, badge: '41?' },
+      { id: 'benchmarks', label: 'Cost Simulator', shortLabel: 'Costs', desc: 'Road ₦/km & high-cost benchmark simulator', group: 'audits', icon: Calculator },
+      { id: 'transparency', label: 'TSA & Sources', shortLabel: 'Sources', desc: 'Legal charter, BudgIT SFTL & 25 sources', group: 'audits', icon: Database },
+    ],
+    [daysToGov]
+  );
 
   const selectTab = (tab: TabId) => {
     haptics.tap();
@@ -113,49 +133,47 @@ const Shell: React.FC = () => {
   };
 
   const isMoreTabActive = MOBILE_MORE_TABS.includes(activeTab);
-  const activeTabMeta = ALL_TABS.find((t) => t.id === activeTab)!;
-  const commandTabs = ALL_TABS.filter((t) => t.group === 'command');
-  const auditTabs = ALL_TABS.filter((t) => t.group === 'audits');
+  const activeTabMeta = allTabs.find((t) => t.id === activeTab)!;
+  const primaryTabs = allTabs.filter((t) => t.group === 'primary');
+  const auditTabs = allTabs.filter((t) => t.group === 'audits');
 
   return (
-    <div className="bg-naija-canvas min-h-screen text-[#17173b] dark:text-[#f4f5ff]">
-      {/* Slim Luminous Orion × Nigerian Flag Crown */}
-      <div className="naija-flag-ribbon sticky top-0 z-50 h-[3px] w-full" />
+    <div className="bg-naija-canvas min-h-screen text-slate-900 dark:text-slate-100">
+      {/* Slim Authentic Nigerian Flag Hairline (2px) */}
+      <div className="naija-flag-ribbon sticky top-0 z-50 h-[2px] w-full" />
 
-      <div className="flex min-h-[calc(100vh-3px)]">
-        {/* DESKTOP ORION LEFT SIDEBAR RAIL (Matches Images #2 & #3!) */}
+      <div className="flex min-h-[calc(100vh-2px)]">
+        {/* DESKTOP EDITORIAL SIDEBAR (Clean, Calm, Zero Clutter) */}
         <aside
-          aria-label="Orion Primary Sidebar"
-          className="sticky top-[3px] hidden h-[calc(100vh-3px)] w-[76px] shrink-0 flex-col justify-between border-r border-indigo-200/70 bg-white/92 px-2.5 py-4 backdrop-blur-xl transition-colors lg:flex xl:w-[238px] xl:px-3.5 dark:border-indigo-500/18 dark:bg-[#0b0b1d]/92"
+          aria-label="Primary Sidebar"
+          className="sticky top-[2px] hidden h-[calc(100vh-2px)] w-[72px] shrink-0 flex-col justify-between border-r border-slate-200/90 bg-white px-2.5 py-4 lg:flex xl:w-[244px] xl:px-4 dark:border-white/[0.08] dark:bg-[#0c0e13]"
         >
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto no-scrollbar">
-            {/* Orion Glowing Orb Brand Mark */}
+          <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto">
+            {/* Brand Mark */}
             <button
               type="button"
               onClick={() => selectTab('simple')}
-              className="touch-press group mb-6 flex items-center justify-center gap-3 rounded-2xl p-1 text-left xl:justify-start"
+              className="touch-press mb-6 flex items-center justify-center gap-3 rounded-xl p-1 text-left xl:justify-start"
             >
-              <div className="orion-orb relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full p-[3px] transition group-hover:scale-105">
-                <div className="flex h-full w-full items-center justify-center rounded-full bg-white text-xs font-extrabold text-[#17173b] dark:bg-[#0b0b1d] dark:text-white">
-                  K₦
-                </div>
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#008751] font-mono-num text-sm font-bold text-white">
+                K₦
               </div>
               <div className="hidden min-w-0 leading-tight xl:block">
-                <div className="font-editorial truncate text-lg font-extrabold tracking-tight text-[#17173b] dark:text-white">
+                <div className="font-editorial truncate text-base font-bold text-slate-950 dark:text-white">
                   KudinKatsina
                 </div>
-                <div className="font-mono-num truncate text-[10px] font-bold text-indigo-600 dark:text-[#00e5ff]">
+                <div className="font-mono-num truncate text-[10.5px] text-slate-500 dark:text-slate-400">
                   www.kudinkasina.com.ng
                 </div>
               </div>
             </button>
 
-            {/* Group 1: Command Center */}
-            <div className="mb-1.5 hidden px-2.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 xl:block dark:text-indigo-300/55">
-              Command Center
+            {/* Primary Navigation */}
+            <div className="mb-1.5 hidden px-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 xl:block dark:text-slate-500">
+              Platform
             </div>
-            <nav className="space-y-1">
-              {commandTabs.map((tab) => {
+            <nav className="space-y-0.5">
+              {primaryTabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
                 return (
@@ -164,16 +182,19 @@ const Shell: React.FC = () => {
                     type="button"
                     title={tab.label}
                     onClick={() => selectTab(tab.id)}
-                    className={`touch-press relative flex w-full items-center justify-center gap-2.5 rounded-2xl px-2.5 py-2.5 text-xs font-bold transition xl:justify-start xl:px-3 ${
+                    className={`touch-press relative flex w-full items-center justify-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition xl:justify-start xl:px-3 ${
                       isActive
-                        ? 'bg-gradient-to-r from-[#8676ff] to-[#5e50f5] text-white shadow-lg shadow-indigo-600/35'
-                        : 'text-slate-600 hover:bg-indigo-50 hover:text-[#17173b] dark:text-indigo-200/75 dark:hover:bg-white/6 dark:hover:text-white'
+                        ? 'bg-slate-900 font-semibold text-white dark:bg-white/[0.1] dark:text-white'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
                     }`}
                   >
+                    {isActive && (
+                      <span className="absolute top-2 bottom-2 left-0 hidden w-[3px] rounded-r-full bg-[#008751] dark:bg-emerald-400 xl:block" />
+                    )}
                     {tab.isLive ? (
                       <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
-                        <span className="absolute inline-flex h-3 w-3 animate-ping rounded-full bg-[#10f5a8] opacity-75" />
-                        <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${isActive ? 'bg-white' : 'bg-[#10f5a8]'}`} />
+                        <span className="absolute inline-flex h-2.5 w-2.5 animate-ping rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                       </span>
                     ) : (
                       <Icon className="h-4 w-4 shrink-0" />
@@ -181,10 +202,10 @@ const Shell: React.FC = () => {
                     <span className="hidden flex-1 truncate text-left xl:inline">{tab.label}</span>
                     {tab.badge && (
                       <span
-                        className={`font-mono-num hidden rounded-md px-1.5 py-0.5 text-[9.5px] font-bold xl:inline ${
+                        className={`font-mono-num hidden rounded-md px-1.5 py-0.5 text-[10px] font-semibold xl:inline ${
                           isActive
-                            ? 'bg-white/20 text-white'
-                            : 'bg-indigo-500/12 text-indigo-700 dark:bg-indigo-500/20 dark:text-[#00e5ff]'
+                            ? 'bg-white/15 text-white'
+                            : 'bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300'
                         }`}
                       >
                         {tab.badge}
@@ -195,12 +216,12 @@ const Shell: React.FC = () => {
               })}
             </nav>
 
-            {/* Group 2: Deep-Dive Audits */}
-            <div className="mt-5 mb-1.5 hidden px-2.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 xl:block dark:text-indigo-300/55">
-              Accountability Audits
+            {/* Audits Navigation */}
+            <div className="mt-6 mb-1.5 hidden px-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 xl:block dark:text-slate-500">
+              Fiscal Audits
             </div>
-            <div className="my-3 h-px bg-indigo-200/60 xl:hidden dark:bg-indigo-500/20" />
-            <nav className="space-y-1">
+            <div className="my-3 h-px bg-slate-200 xl:hidden dark:bg-white/[0.08]" />
+            <nav className="space-y-0.5">
               {auditTabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
@@ -210,20 +231,23 @@ const Shell: React.FC = () => {
                     type="button"
                     title={tab.label}
                     onClick={() => selectTab(tab.id)}
-                    className={`touch-press relative flex w-full items-center justify-center gap-2.5 rounded-2xl px-2.5 py-2.5 text-xs font-bold transition xl:justify-start xl:px-3 ${
+                    className={`touch-press relative flex w-full items-center justify-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition xl:justify-start xl:px-3 ${
                       isActive
-                        ? 'bg-gradient-to-r from-[#8676ff] to-[#5e50f5] text-white shadow-lg shadow-indigo-600/35'
-                        : 'text-slate-600 hover:bg-indigo-50 hover:text-[#17173b] dark:text-indigo-200/75 dark:hover:bg-white/6 dark:hover:text-white'
+                        ? 'bg-slate-900 font-semibold text-white dark:bg-white/[0.1] dark:text-white'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
                     }`}
                   >
+                    {isActive && (
+                      <span className="absolute top-2 bottom-2 left-0 hidden w-[3px] rounded-r-full bg-[#008751] dark:bg-emerald-400 xl:block" />
+                    )}
                     <Icon className="h-4 w-4 shrink-0" />
                     <span className="hidden flex-1 truncate text-left xl:inline">{tab.label}</span>
                     {tab.badge && (
                       <span
-                        className={`font-mono-num hidden rounded-md px-1.5 py-0.5 text-[9.5px] font-bold xl:inline ${
+                        className={`font-mono-num hidden rounded-md px-1.5 py-0.5 text-[10px] font-semibold xl:inline ${
                           isActive
-                            ? 'bg-white/20 text-white'
-                            : 'bg-rose-500/15 text-rose-700 dark:text-[#ff477e]'
+                            ? 'bg-white/15 text-white'
+                            : 'bg-rose-500/12 text-rose-700 dark:text-rose-400'
                         }`}
                       >
                         {tab.badge}
@@ -235,64 +259,55 @@ const Shell: React.FC = () => {
             </nav>
           </div>
 
-          {/* Sidebar Footer: Purpose + Compact Status */}
-          <div className="mt-3 border-t border-indigo-200/70 pt-3 dark:border-indigo-500/18">
+          {/* Sidebar Bottom: Mission Info */}
+          <div className="mt-4 border-t border-slate-200/80 pt-3 dark:border-white/[0.08]">
             <button
               type="button"
               onClick={() => {
                 haptics.tap();
                 setPurposeOpen(true);
               }}
-              title="Why KudinKatsina Exists"
-              className="touch-press flex w-full items-center justify-center gap-2 rounded-2xl border border-indigo-200/80 bg-indigo-50/70 px-2.5 py-2 text-xs font-bold text-indigo-700 hover:border-[#8676ff] xl:justify-start xl:px-3 dark:border-indigo-500/25 dark:bg-[#13132c] dark:text-indigo-200"
+              className="touch-press flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 xl:justify-start xl:px-3 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300"
             >
-              <Info className="h-4 w-4 shrink-0 text-[#8676ff] dark:text-[#00e5ff]" />
-              <span className="hidden truncate xl:inline">Why This Exists</span>
+              <Info className="h-4 w-4 shrink-0 text-[#008751] dark:text-emerald-400" />
+              <span className="hidden truncate xl:inline">Mission &amp; Legal Standard</span>
             </button>
           </div>
         </aside>
 
-        {/* RIGHT MAIN WORKSPACE COLUMN */}
+        {/* MAIN CONTENT AREA */}
         <div className="flex min-w-0 flex-1 flex-col pb-24 lg:pb-8">
-          {/* Sleek Floating Top Utility Header */}
-          <header className="sticky top-[3px] z-40 border-b border-indigo-200/70 bg-white/85 backdrop-blur-xl transition-colors dark:border-indigo-500/18 dark:bg-[#080818]/85">
-            <div className="mx-auto flex h-15 max-w-[1440px] items-center justify-between gap-3 px-3.5 sm:px-6">
-              {/* Mobile Brand OR Desktop Active Module Breadcrumb */}
+          {/* Clean Minimal Sticky Header */}
+          <header className="sticky top-[2px] z-40 border-b border-slate-200/90 bg-white/90 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#090a0d]/90">
+            <div className="mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-3 px-4 sm:px-6">
+              {/* Mobile Brand / Desktop Current Section Title */}
               <div className="flex min-w-0 items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => selectTab('simple')}
-                  className="touch-press flex items-center gap-2 lg:hidden"
+                  className="touch-press flex items-center gap-2.5 lg:hidden"
                 >
-                  <div className="orion-orb flex h-9 w-9 shrink-0 items-center justify-center rounded-full p-[2.5px]">
-                    <div className="flex h-full w-full items-center justify-center rounded-full bg-white text-xs font-extrabold text-[#17173b] dark:bg-[#0b0b1d] dark:text-white">
-                      K₦
-                    </div>
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#008751] font-mono-num text-xs font-bold text-white">
+                    K₦
                   </div>
-                  <div className="leading-tight text-left">
-                    <div className="font-editorial text-base font-extrabold text-[#17173b] dark:text-white">KudinKatsina</div>
-                    <div className="text-[10px] font-semibold text-indigo-600 dark:text-[#00e5ff]">{activeTabMeta.label}</div>
+                  <div className="text-left leading-tight">
+                    <div className="font-editorial text-sm font-bold text-slate-950 dark:text-white">KudinKatsina</div>
+                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{activeTabMeta.label}</div>
                   </div>
                 </button>
 
                 <div className="hidden min-w-0 items-center gap-3 lg:flex">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-editorial truncate text-base font-extrabold text-[#17173b] dark:text-white">
-                        {activeTabMeta.label}
-                      </span>
-                      <span className="rounded-full border border-indigo-400/30 bg-indigo-500/12 px-2.5 py-0.5 font-mono-num text-[10px] font-bold text-indigo-700 dark:text-[#10f5a8]">
-                        {formatMoneyBn(LEDGER_DATA.summary_kpis.combined_inflow_envelope_bn, currencyMode, fxRate)} TRACKED
-                      </span>
-                    </div>
-                    <p className="truncate text-[11px] font-medium text-slate-500 dark:text-indigo-300/70">
-                      {activeTabMeta.desc}
-                    </p>
-                  </div>
+                  <h1 className="font-editorial truncate text-base font-bold text-slate-950 dark:text-white">
+                    {activeTabMeta.label}
+                  </h1>
+                  <span className="h-4 w-px bg-slate-200 dark:bg-white/10" />
+                  <span className="font-mono-num text-xs font-semibold text-[#008751] dark:text-emerald-400">
+                    {formatMoneyBn(LEDGER_DATA.summary_kpis.combined_inflow_envelope_bn, currencyMode, fxRate)} Tracked
+                  </span>
                 </div>
               </div>
 
-              {/* RIGHT CONTROLS: Purpose (Mobile) + Currency + Tactile Dark/Light Orion Switch */}
+              {/* Right Utilities */}
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
@@ -300,24 +315,22 @@ const Shell: React.FC = () => {
                     haptics.tap();
                     setPurposeOpen(true);
                   }}
-                  aria-label="Open platform purpose"
-                  className="touch-press inline-flex items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50/80 p-1.5 text-indigo-700 lg:hidden dark:border-indigo-500/25 dark:bg-[#13132b] dark:text-[#00e5ff]"
+                  aria-label="Platform mission"
+                  className="touch-press inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 lg:hidden dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
                 >
                   <Info className="h-4 w-4" />
                 </button>
 
-                {/* Mobile 1-tap currency pill */}
                 <button
                   type="button"
                   onClick={cycleCurrencyMobile}
                   aria-label="Switch currency unit"
-                  className="touch-press font-mono-num rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-700 sm:hidden dark:border-indigo-500/25 dark:bg-[#13132b] dark:text-[#00e5ff]"
+                  className="touch-press font-mono-num rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 sm:hidden dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
                 >
                   {currencyMode === 'NGN_BN' ? '₦B' : currencyMode === 'NGN_M' ? '₦M' : 'USD'}
                 </button>
 
-                {/* Tablet/Desktop currency segmented pill */}
-                <div className="hidden items-center rounded-xl border border-indigo-200/90 bg-indigo-50/80 p-0.5 text-[11px] sm:inline-flex dark:border-indigo-500/25 dark:bg-[#111128]">
+                <div className="hidden items-center rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 text-[11px] sm:inline-flex dark:border-white/10 dark:bg-white/[0.05]">
                   {(
                     [
                       ['NGN_BN', '₦B'],
@@ -332,10 +345,10 @@ const Shell: React.FC = () => {
                         haptics.tap();
                         setCurrencyMode(mode);
                       }}
-                      className={`font-mono-num rounded-lg px-2.5 py-1 font-bold transition ${
+                      className={`font-mono-num rounded-md px-2 py-1 font-semibold transition ${
                         currencyMode === mode
-                          ? 'bg-gradient-to-r from-[#8676ff] to-[#5e50f5] text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-indigo-200/75 dark:hover:text-white'
+                          ? 'bg-white text-slate-950 shadow-xs dark:bg-white/15 dark:text-white'
+                          : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                       }`}
                     >
                       {lbl}
@@ -344,8 +357,8 @@ const Shell: React.FC = () => {
                 </div>
 
                 {currencyMode === 'USD_M' && (
-                  <label className="hidden items-center gap-1 rounded-xl border border-indigo-200 bg-white px-2 py-1 text-[11px] xl:flex dark:border-indigo-500/25 dark:bg-[#111128]">
-                    <span className="text-slate-500 dark:text-indigo-300/70">₦/$</span>
+                  <label className="hidden items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] xl:flex dark:border-white/10 dark:bg-white/5">
+                    <span className="text-slate-400">₦/$</span>
                     <input
                       type="number"
                       min={800}
@@ -353,26 +366,22 @@ const Shell: React.FC = () => {
                       step={50}
                       value={fxRate}
                       onChange={(e) => setFxRate(Math.max(400, Number(e.target.value) || 1550))}
-                      className="font-mono-num w-12 bg-transparent text-right font-bold text-indigo-700 focus:outline-none dark:text-[#00e5ff]"
+                      className="font-mono-num w-12 bg-transparent text-right font-semibold text-slate-900 focus:outline-none dark:text-white"
                     />
                   </label>
                 )}
 
-                {/* Orion Dual Dark / Light Switch */}
                 <div
                   role="group"
                   aria-label="Theme mode switch"
-                  className="inline-flex items-center rounded-xl border border-indigo-200/90 bg-indigo-50/90 p-0.5 dark:border-indigo-500/25 dark:bg-[#111128]"
+                  className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 dark:border-white/10 dark:bg-white/[0.05]"
                 >
                   <button
                     type="button"
                     onClick={() => setThemeMode('dark')}
-                    title="Orion Cosmic Dark Mode"
-                    aria-label="Switch to Dark Mode"
-                    className={`touch-press inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
-                      isDark
-                        ? 'bg-gradient-to-r from-[#8676ff] to-[#5e50f5] text-white shadow-sm'
-                        : 'text-slate-500 hover:text-slate-900'
+                    aria-label="Dark Mode"
+                    className={`touch-press inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                      isDark ? 'bg-white/15 text-white' : 'text-slate-500 hover:text-slate-900'
                     }`}
                   >
                     <Moon className="h-3.5 w-3.5" />
@@ -381,12 +390,9 @@ const Shell: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setThemeMode('light')}
-                    title="Orion Frost Light Mode"
-                    aria-label="Switch to Light Mode"
-                    className={`touch-press inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
-                      !isDark
-                        ? 'bg-gradient-to-r from-[#8676ff] to-[#5e50f5] text-white shadow-sm'
-                        : 'text-indigo-300/70 hover:text-white'
+                    aria-label="Light Mode"
+                    className={`touch-press inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                      !isDark ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-400 hover:text-white'
                     }`}
                   >
                     <Sun className="h-3.5 w-3.5" />
@@ -397,11 +403,47 @@ const Shell: React.FC = () => {
             </div>
           </header>
 
-          {/* Main Content */}
-          <main className="mx-auto w-full max-w-[1440px] flex-1 px-3.5 py-5 sm:px-6 sm:py-6">
+          {/* Main Workspace */}
+          <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-5 sm:px-6 sm:py-6">
+            {/* Clean 2-Deck Switcher whenever user is on either Share Cards or Daily Decide */}
+            {(activeTab === 'cards' || activeTab === 'decide') && (
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-2 dark:border-white/10 dark:bg-[#111318]">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => selectTab('cards')}
+                    className={`touch-press inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                      activeTab === 'cards'
+                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
+                        : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/6'
+                    }`}
+                  >
+                    <Puzzle className="h-3.5 w-3.5" />
+                    <span>Original Viral Share Cards (111)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => selectTab('decide')}
+                    className={`touch-press inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                      activeTab === 'decide'
+                        ? 'bg-[#008751] text-white'
+                        : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/6'
+                    }`}
+                  >
+                    <CalendarClock className="h-3.5 w-3.5" />
+                    <span>Daily Election Decide Deck ({daysToGov} Days · INEC Sync)</span>
+                  </button>
+                </div>
+                <span className="hidden px-2 text-[11px] font-medium text-slate-500 md:inline dark:text-slate-400">
+                  Separate decks — original 111 cards remain untouched
+                </span>
+              </div>
+            )}
+
             {activeTab === 'simple' && (
               <SimpleGuideTab currencyMode={currencyMode} fxRate={fxRate} onNavigateTab={(t) => selectTab(t as TabId)} />
             )}
+            {activeTab === 'decide' && <DailyDecideTab />}
             {activeTab === 'cards' && <ShareCardsTab />}
             {activeTab === 'chat' && <AiChatTab />}
             {activeTab === 'live' && <LiveTrackerTab currencyMode={currencyMode} fxRate={fxRate} />}
@@ -421,13 +463,13 @@ const Shell: React.FC = () => {
             {activeTab === 'transparency' && <TransparencySourcesTab />}
           </main>
 
-          {/* Footer */}
-          <footer className="mt-8 border-t border-indigo-200/70 bg-white/70 py-5 dark:border-indigo-500/18 dark:bg-[#080818]/75">
-            <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 text-[11px] text-slate-600 sm:px-6 dark:text-indigo-300/75">
+          {/* Clean Editorial Footer */}
+          <footer className="mt-8 border-t border-slate-200/90 bg-white py-5 dark:border-white/[0.08] dark:bg-[#0c0e13]">
+            <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:px-6 dark:text-slate-400">
               <div className="flex flex-wrap items-center gap-2">
                 <span>
-                  <strong className="text-[#17173b] dark:text-white">KudinKatsina</strong> (
-                  <span className="font-mono-num font-bold text-indigo-700 dark:text-[#00e5ff]">www.kudinkasina.com.ng</span>) · Non-Partisan Open-Source Observatory · {LEDGER_DATA.summary_kpis.as_of_date}
+                  <strong className="text-slate-900 dark:text-white">KudinKatsina</strong> (
+                  <span className="font-mono-num font-semibold text-[#008751] dark:text-emerald-400">www.kudinkasina.com.ng</span>) · {LEDGER_DATA.summary_kpis.as_of_date}
                 </span>
                 <button
                   type="button"
@@ -435,48 +477,34 @@ const Shell: React.FC = () => {
                     haptics.tap();
                     setPurposeOpen(true);
                   }}
-                  className="font-bold text-indigo-700 underline underline-offset-2 hover:text-indigo-500 dark:text-[#10f5a8]"
+                  className="font-semibold text-slate-700 underline underline-offset-2 hover:text-[#008751] dark:text-slate-300"
                 >
-                  Why This Exists
+                  Legal &amp; Mission Charter
                 </button>
               </div>
-              <div>
-                25 Verified Source Groups · Katsina BPRs · NBS · FAAC · BudgIT · SolaceBase · geoBoundaries ADM1/ADM2 · ACLED
+              <div className="text-[11px]">
+                25 Verified Sources · INEC 2027 Timetable · geoBoundaries ADM1/ADM2 · FOI Act 2011
               </div>
             </div>
           </footer>
         </div>
       </div>
 
-      {/* CIVIC PURPOSE & MISSION WELCOME POPUP (English & Hausa) */}
+      {/* Mission & Legal Welcome Popup */}
       <PurposeModal
         open={purposeOpen}
         onClose={() => setPurposeOpen(false)}
         onNavigateTab={(t) => selectTab(t as TabId)}
       />
 
-      {/* DESKTOP FLOATING QUICK-LAUNCH AI BUTTON */}
-      {activeTab !== 'chat' && (
-        <button
-          type="button"
-          onClick={() => selectTab('chat')}
-          aria-label="Open KudinKatsina Gemini AI Chat (Hausa & English)"
-          className="touch-press fixed right-6 bottom-6 z-30 hidden items-center gap-2 rounded-full border border-cyan-300/40 bg-gradient-to-r from-[#8676ff] via-[#5e50f5] to-[#00b4d8] px-4 py-3 text-xs font-extrabold text-white shadow-2xl shadow-indigo-950/60 transition hover:scale-[1.03] lg:inline-flex"
-        >
-          <MessageSquareText className="h-4 w-4" />
-          <span>Ask Gemini AI</span>
-          <span className="rounded-full bg-white/20 px-1.5 py-0.5 font-mono-num text-[9.5px]">HA / EN</span>
-        </button>
-      )}
-
-      {/* NATIVE MOBILE FIXED BOTTOM NAVIGATION BAR */}
+      {/* NATIVE MOBILE BOTTOM NAVIGATION BAR (Clean, Spacious 48px Touch Targets) */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-indigo-200/80 bg-white/95 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-12px_rgba(23,23,59,0.22)] backdrop-blur-xl lg:hidden dark:border-indigo-500/20 dark:bg-[#09091c]/95"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden dark:border-white/[0.08] dark:bg-[#0c0e13]/95"
       >
         <div className="mx-auto grid max-w-md grid-cols-5 gap-1">
           {MOBILE_PRIMARY_TABS.map((id) => {
-            const tab = ALL_TABS.find((t) => t.id === id)!;
+            const tab = allTabs.find((t) => t.id === id)!;
             const Icon = tab.icon;
             const isActive = activeTab === id;
             return (
@@ -487,17 +515,15 @@ const Shell: React.FC = () => {
                 className="touch-press flex min-h-[48px] flex-col items-center justify-center rounded-xl py-1"
               >
                 <div
-                  className={`relative flex h-7 w-12 items-center justify-center rounded-full transition ${
-                    isActive
-                      ? 'bg-gradient-to-r from-[#8676ff] to-[#00b4d8] text-white shadow-md shadow-indigo-900/40'
-                      : 'text-slate-500 dark:text-indigo-300/70'
+                  className={`flex h-7 w-11 items-center justify-center rounded-full transition ${
+                    isActive ? 'bg-[#008751] text-white' : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
                 </div>
                 <span
-                  className={`mt-0.5 text-[10px] font-bold ${
-                    isActive ? 'text-indigo-700 dark:text-[#00e5ff]' : 'text-slate-500 dark:text-indigo-300/65'
+                  className={`mt-0.5 text-[10.5px] font-semibold ${
+                    isActive ? 'text-[#008751] dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   {tab.shortLabel}
@@ -515,17 +541,15 @@ const Shell: React.FC = () => {
             className="touch-press flex min-h-[48px] flex-col items-center justify-center rounded-xl py-1"
           >
             <div
-              className={`flex h-7 w-12 items-center justify-center rounded-full transition ${
-                isMoreTabActive || moreSheetOpen
-                  ? 'bg-gradient-to-r from-[#8676ff] to-[#00b4d8] text-white shadow-md'
-                  : 'text-slate-500 dark:text-indigo-300/70'
+              className={`flex h-7 w-11 items-center justify-center rounded-full transition ${
+                isMoreTabActive || moreSheetOpen ? 'bg-[#008751] text-white' : 'text-slate-500 dark:text-slate-400'
               }`}
             >
               <Menu className="h-4 w-4" />
             </div>
             <span
-              className={`mt-0.5 text-[10px] font-bold ${
-                isMoreTabActive || moreSheetOpen ? 'text-indigo-700 dark:text-[#00e5ff]' : 'text-slate-500 dark:text-indigo-300/65'
+              className={`mt-0.5 text-[10.5px] font-semibold ${
+                isMoreTabActive || moreSheetOpen ? 'text-[#008751] dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
               }`}
             >
               More
@@ -534,39 +558,39 @@ const Shell: React.FC = () => {
         </div>
       </nav>
 
-      {/* NATIVE MOBILE SLIDE-UP "MORE SECTIONS" BOTTOM SHEET */}
+      {/* NATIVE MOBILE SLIDE-UP SHEET */}
       {moreSheetOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end bg-black/65 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-50 flex items-end bg-black/60 backdrop-blur-xs lg:hidden"
           onClick={() => {
             haptics.tap();
             setMoreSheetOpen(false);
           }}
         >
           <div
-            className="max-h-[82vh] w-full overflow-y-auto rounded-t-3xl border-t border-indigo-200 bg-white px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl dark:border-indigo-500/25 dark:bg-[#0d0d22]"
+            className="max-h-[82vh] w-full overflow-y-auto rounded-t-3xl border-t border-slate-200 bg-white px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl dark:border-white/10 dark:bg-[#111318]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-indigo-200 dark:bg-indigo-800" />
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 dark:bg-white/20" />
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <div className="font-editorial text-lg font-bold text-slate-900 dark:text-white">All Audit Modules</div>
-                <div className="text-[11px] text-slate-500 dark:text-indigo-300/70">Tap any section to jump directly</div>
+                <div className="font-editorial text-lg font-bold text-slate-950 dark:text-white">All Sections</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">Jump to any audit module</div>
               </div>
               <button
                 onClick={() => {
                   haptics.tap();
                   setMoreSheetOpen(false);
                 }}
-                className="rounded-xl bg-indigo-50 p-2 text-slate-600 dark:bg-indigo-900/50 dark:text-indigo-200"
+                className="rounded-lg bg-slate-100 p-2 text-slate-600 dark:bg-white/10 dark:text-slate-300"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {MOBILE_MORE_TABS.map((id) => {
-                const tab = ALL_TABS.find((t) => t.id === id)!;
+                const tab = allTabs.find((t) => t.id === id)!;
                 const Icon = tab.icon;
                 const isActive = activeTab === id;
                 return (
@@ -574,24 +598,24 @@ const Shell: React.FC = () => {
                     key={id}
                     type="button"
                     onClick={() => selectTab(id)}
-                    className={`touch-press flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition ${
+                    className={`touch-press flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${
                       isActive
-                        ? 'border-[#8676ff] bg-indigo-50 dark:border-[#00e5ff]/60 dark:bg-indigo-500/20'
-                        : 'border-indigo-100 bg-[#f6f8ff] dark:border-indigo-500/18 dark:bg-[#13132c]'
+                        ? 'border-[#008751] bg-emerald-50/70 dark:border-emerald-500/50 dark:bg-emerald-500/12'
+                        : 'border-slate-200/80 bg-slate-50/70 dark:border-white/[0.07] dark:bg-white/[0.03]'
                     }`}
                   >
                     <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                         isActive
-                          ? 'bg-gradient-to-r from-[#8676ff] to-[#00b4d8] text-white'
-                          : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/18 dark:text-[#00e5ff]'
+                          ? 'bg-[#008751] text-white'
+                          : 'bg-white text-slate-700 shadow-xs dark:bg-white/8 dark:text-slate-200'
                       }`}
                     >
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm font-bold text-slate-900 dark:text-white">{tab.label}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-indigo-300/75">{tab.desc}</div>
+                      <div className="text-sm font-semibold text-slate-950 dark:text-white">{tab.label}</div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400">{tab.desc}</div>
                     </div>
                   </button>
                 );

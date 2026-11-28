@@ -15,6 +15,7 @@
     "scrape-live": "python scripts/scrape_live_feeds.py"
   },
   "dependencies": {
+    "cobe": "^2.0.1",
     "echarts": "^5.6.0",
     "lucide-react": "^0.475.0",
     "maplibre-gl": "^6.20.0",

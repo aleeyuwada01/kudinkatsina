@@ -1,22 +1,21 @@
 /**
- * Shared ECharts theme tokens synchronized with Orion Cosmic Midnight Dark Mode
- * and Orion Frost-Lavender Daylight Mode.
+ * Shared ECharts theme tokens — Disciplined Editorial Carbon Dark & Crisp Paper Light.
  */
 export function getChartTokens(isDark: boolean) {
   return {
-    text: isDark ? '#f4f6ff' : '#17173b',
-    muted: isDark ? '#9498c4' : '#616692',
-    gridLine: isDark ? 'rgba(134, 118, 255, 0.12)' : 'rgba(108, 92, 231, 0.10)',
-    axisLine: isDark ? 'rgba(134, 118, 255, 0.28)' : 'rgba(108, 92, 231, 0.22)',
-    tooltipBg: isDark ? 'rgba(14, 14, 34, 0.97)' : '#ffffff',
-    tooltipBorder: isDark ? 'rgba(134, 118, 255, 0.45)' : 'rgba(108, 92, 231, 0.28)',
-    tooltipText: isDark ? '#f4f6ff' : '#17173b',
-    naijaGreen: isDark ? '#10f5a8' : '#008751',
-    naijaBright: isDark ? '#10f5a8' : '#00a862',
+    text: isDark ? '#f4f5f7' : '#0f172a',
+    muted: isDark ? '#94a3b8' : '#64748b',
+    gridLine: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(15, 23, 42, 0.07)',
+    axisLine: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.15)',
+    tooltipBg: isDark ? '#14171f' : '#ffffff',
+    tooltipBorder: isDark ? 'rgba(255, 255, 255, 0.14)' : '#e2e8f0',
+    tooltipText: isDark ? '#f4f5f7' : '#0f172a',
+    naijaGreen: isDark ? '#10b981' : '#008751',
+    naijaBright: isDark ? '#34d399' : '#008751',
     naijaDeep: isDark ? '#059669' : '#005c37',
-    sky: isDark ? '#00e5ff' : '#0284c7',
-    amber: isDark ? '#ff9f43' : '#f59e0b',
-    rose: isDark ? '#ff477e' : '#e11d48',
-    violet: isDark ? '#8676ff' : '#6c5ce7',
+    sky: isDark ? '#38bdf8' : '#0284c7',
+    amber: isDark ? '#f59e0b' : '#d97706',
+    rose: isDark ? '#fb7185' : '#e11d48',
+    violet: isDark ? '#818cf8' : '#4f46e5',
   };
 }

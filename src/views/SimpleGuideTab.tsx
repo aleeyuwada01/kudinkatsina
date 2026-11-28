@@ -2,12 +2,15 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpenCheck,
+  Calendar,
   ChevronDown,
   ChevronRight,
   ChevronUp,
   Coins,
+  Globe,
   HelpCircle,
   Landmark,
+  Map as MapIcon,
   MapPin,
   Plane,
   Puzzle,
@@ -16,6 +19,8 @@ import {
   Users,
 } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
+import { getInecCountdown, INEC_2027_ELECTIONS } from '../data/dailyDecideCards';
+import { KatsinaGlobe3D } from '../components/KatsinaGlobe3D';
 import { KatsinaMapboxMap } from '../components/KatsinaMapboxMap';
 import {
   OrionActivityBar,
@@ -93,8 +98,10 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
 }) => {
   const [familyMode, setFamilyMode] = useState<'person' | 'household'>('household');
   const [myLgaName, setMyLgaName] = useState('Katsina');
+  const [heroVisual, setHeroVisual] = useState<'globe' | 'map'>('globe');
   const [heroMapMode, setHeroMapMode] = useState<'faac' | 'security' | 'zone' | 'projects'>('faac');
   const [openJargon, setOpenJargon] = useState<number | null>(0);
+  const govCountdown = useMemo(() => getInecCountdown('governorship'), []);
 
   const k = LEDGER_DATA.summary_kpis;
   const totalProjPop = useMemo(
@@ -140,15 +147,48 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
 
   return (
     <div className="animate-tab-in space-y-6">
-      {/* ORION GENERAL STATISTICS + INTERACTIVE KATSINA HEX-MATRIX COMMAND HERO */}
+      {/* OFFICIAL INEC 2027 ELECTION COUNTDOWN CALLOUT STRIP */}
+      <div className="civic-card flex flex-col justify-between gap-3 rounded-2xl border-l-4 border-l-[#008751] p-4 sm:flex-row sm:items-center sm:px-5">
+        <div className="flex items-start gap-3">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#008751]/12 text-[#008751] dark:text-emerald-400">
+            <Calendar className="h-4.5 w-4.5" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono-num text-sm font-bold text-slate-950 dark:text-white">
+                {govCountdown.totalDaysLeft} Days to Katsina Governorship Election
+              </span>
+              <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono-num text-[11px] font-semibold text-slate-600 dark:bg-white/8 dark:text-slate-300">
+                {INEC_2027_ELECTIONS.governorship.displayDateEn}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+              {govCountdown.totalDaysLeft} daily &ldquo;Decide&rdquo; poster cards synced to INEC&apos;s official timetable — with Katsina emblem &amp; Nigerian flag.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            haptics.select();
+            onNavigateTab('decide');
+          }}
+          className="touch-press inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#008751] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#006b3f]"
+        >
+          <span>Open Daily Decide Deck ({govCountdown.totalDaysLeft})</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
+
+      {/* EDITORIAL GENERAL STATISTICS + INTERACTIVE 3D GLOBE / KATSINA BORDERS HERO */}
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        {/* LEFT COLUMN (Orion "General statistics" Panel — Images #1, #2, #3) */}
-        <div className="civic-card flex flex-col justify-between rounded-3xl p-5 sm:p-6 xl:col-span-4">
+        {/* LEFT COLUMN (General Statistics Panel) */}
+        <div className="civic-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 xl:col-span-4">
           <div className="space-y-5">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/12 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-indigo-700 dark:text-[#00e5ff]">
-                  <Sparkles className="h-3 w-3" /> General Statistics · 2023–2026
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  General Statistics · 2023–2026
                 </span>
                 <button
                   type="button"
@@ -156,48 +196,46 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
                     haptics.tap();
                     onNavigateTab('overview');
                   }}
-                  className="inline-flex items-center gap-0.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 hover:text-indigo-500 dark:text-[#8676ff] dark:hover:text-[#00e5ff]"
+                  className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#008751] hover:underline dark:text-emerald-400"
                 >
                   Detail <ChevronRight className="h-3.5 w-3.5" />
                 </button>
               </div>
 
-              <div className="mt-3 text-xs font-bold text-slate-500 dark:text-indigo-300/75">
-                Total Tracked Public Inflows (State + 34 LGAs)
+              <div className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+                Total Documented Public Inflows (State + 34 LGAs)
               </div>
-              <div className="font-mono-num mt-1 text-4xl font-extrabold tracking-tight text-slate-950 sm:text-[42px] dark:text-white">
+              <div className="font-mono-num mt-1 text-4xl font-bold tracking-tight text-slate-950 dark:text-white">
                 {formatMoneyBn(k.combined_inflow_envelope_bn, currencyMode, fxRate)}
               </div>
-              <p className="mt-1.5 text-xs font-medium text-slate-600 dark:text-indigo-200/75">
-                Verified May 2023 – Q3 2026 across official BPRs, monthly Abuja FAAC &amp; NBS ledgers.
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                Compiled from official Katsina BPRs, monthly Abuja FAAC schedules &amp; NBS publications.
               </p>
             </div>
 
-            {/* Orion Multi-Segment Activity Bar (Current Activity / Inflow Split) */}
             <OrionActivityBar
               title="Public Money Breakdown (₦2.10T Split)"
               sourceIds={['SRC-03', 'SRC-25', 'SRC-21', 'SRC-06']}
               segments={[
-                { label: 'Abuja State FAAC', valueText: formatMoneyBn(851.77, currencyMode, fxRate), pct: 40, color: '#00e5ff' },
-                { label: '34-LGA Monthly FAAC', valueText: formatMoneyBn(574.16, currencyMode, fxRate), pct: 27, color: '#10f5a8' },
-                { label: 'Capital Receipts & Bal', valueText: formatMoneyBn(518.15, currencyMode, fxRate), pct: 25, color: '#8676ff' },
-                { label: 'Katsina Taxes (IGR)', valueText: formatMoneyBn(160.52, currencyMode, fxRate), pct: 8, color: '#ff9f43' },
+                { label: 'Abuja State FAAC', valueText: formatMoneyBn(851.77, currencyMode, fxRate), pct: 40, color: '#008751' },
+                { label: '34-LGA Monthly FAAC', valueText: formatMoneyBn(574.16, currencyMode, fxRate), pct: 27, color: '#0284c7' },
+                { label: 'Capital Receipts & Bal', valueText: formatMoneyBn(518.15, currencyMode, fxRate), pct: 25, color: '#4f46e5' },
+                { label: 'Katsina Taxes (IGR)', valueText: formatMoneyBn(160.52, currencyMode, fxRate), pct: 8, color: '#d97706' },
               ]}
             />
           </div>
 
-          {/* Glowing Orion Icon Stat Tiles (Image #1 left stack) */}
           <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-1">
             <OrionIconStatTile
-              icon={<Landmark className="h-5 w-5" />}
-              variant="violet"
+              icon={<Landmark className="h-4.5 w-4.5" />}
+              variant="emerald"
               label="State Capital Actuals"
               valueText={formatMoneyBn(k.state_capital_actual_2023_2026q3_bn, currencyMode, fxRate)}
-              subtext="Click to open Sankey & Treemap"
+              subtext="Sankey flow & capital treemap"
               onClick={() => onNavigateTab('overview')}
             />
             <OrionIconStatTile
-              icon={<ShieldAlert className="h-5 w-5" />}
+              icon={<ShieldAlert className="h-4.5 w-4.5" />}
               variant="rose"
               label="Disclosed Security Spend"
               valueText={formatMoneyBn(k.security_cumulative_bn, currencyMode, fxRate)}
@@ -205,9 +243,9 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               onClick={() => onNavigateTab('security')}
             />
             <OrionIconStatTile
-              icon={<Puzzle className="h-5 w-5" />}
-              variant="emerald"
-              label="111+ Viral Share Cards"
+              icon={<Puzzle className="h-4.5 w-4.5" />}
+              variant="violet"
+              label="111+ Shareable Fact Cards"
               valueText="Download HD PNG"
               subtext="www.kudinkasina.com.ng · EN & Hausa"
               onClick={() => onNavigateTab('cards')}
@@ -215,89 +253,132 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
           </div>
         </div>
 
-        {/* CENTER / RIGHT COLUMN (8 cols): REAL KATSINA ORION HEX-MATRIX MAP + FLOATING METRIC RINGS */}
+        {/* CENTER / RIGHT COLUMN (8 cols): INTERACTIVE 3D GLOBE <-> REAL KATSINA 34-LGA MAP */}
         <div className="space-y-5 xl:col-span-8">
-          <div className="civic-card rounded-3xl p-4 sm:p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="civic-card rounded-2xl p-4 sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-[#00e5ff]">
-                  Live Katsina Geo-Matrix · Authentic ADM1 &amp; 34-LGA Borders
+                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  {heroVisual === 'globe'
+                    ? 'Interactive 3D WebGL Globe · Drag to Rotate'
+                    : 'Authentic Katsina ADM1 & 34-LGA Borders · Click Any LGA'}
                 </div>
                 <h2 className="font-editorial text-lg font-bold text-slate-950 sm:text-xl dark:text-white">
-                  Katsina State Interactive Hex-Grid &amp; LGA Borders Map — Click Any LGA
+                  {heroVisual === 'globe'
+                    ? 'Katsina Public Finance Observatory — 3D Geographic View'
+                    : 'Katsina State 34-LGA Borders & Hex-Matrix Map'}
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(
-                  [
-                    ['faac', 'FAAC Heat'],
-                    ['security', 'Security'],
-                    ['zone', 'Zones'],
-                    ['projects', 'Projects'],
-                  ] as const
-                ).map(([m, lbl]) => (
+              {/* Clean Segmented Toggle: 3D Globe | 34-LGA Borders Map */}
+              <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-white/10 dark:bg-white/[0.05]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.tap();
+                    setHeroVisual('globe');
+                  }}
+                  className={`touch-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    heroVisual === 'globe'
+                      ? 'bg-white text-slate-950 shadow-xs dark:bg-white/12 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white'
+                  }`}
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  <span>3D Globe</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.tap();
+                    setHeroVisual('map');
+                  }}
+                  className={`touch-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    heroVisual === 'map'
+                      ? 'bg-white text-slate-950 shadow-xs dark:bg-white/12 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white'
+                  }`}
+                >
+                  <MapIcon className="h-3.5 w-3.5" />
+                  <span>34-LGA Map</span>
+                </button>
+              </div>
+            </div>
+
+            {heroVisual === 'globe' ? (
+              <KatsinaGlobe3D onOpenFullMap={() => setHeroVisual('map')} />
+            ) : (
+              <>
+                <div className="mb-3 flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      ['faac', 'FAAC Heat'],
+                      ['security', 'Security'],
+                      ['zone', 'Zones'],
+                      ['projects', 'Projects'],
+                    ] as const
+                  ).map(([m, lbl]) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => {
+                        haptics.tap();
+                        setHeroMapMode(m);
+                      }}
+                      className={`touch-press rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                        heroMapMode === m
+                          ? 'bg-[#008751] text-white'
+                          : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+
+                <KatsinaMapboxMap
+                  selectedLga={myLga}
+                  onSelectLga={(lga) => setMyLgaName(lga.name)}
+                  colorMode={heroMapMode}
+                  compact
+                />
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-white/10 dark:bg-white/[0.04]">
+                  <div className="flex flex-wrap items-center gap-3 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-slate-950 dark:text-white">
+                      <MapPin className="h-4 w-4 text-[#008751] dark:text-emerald-400" />
+                      {myLga.name} LGA ({myLga.wards} Wards)
+                    </span>
+                    <span className="font-mono-num font-semibold text-[#006b3f] dark:text-emerald-400">
+                      38-Mo FAAC: {formatMoneyBn(myLga.cum_38m_net_bn, currencyMode, fxRate)}
+                    </span>
+                    <span className="font-mono-num text-slate-600 dark:text-slate-300">
+                      Avg: ₦{myLga.avg_monthly_25_26_m}M/mo
+                    </span>
+                  </div>
                   <button
-                    key={m}
                     type="button"
                     onClick={() => {
-                      haptics.tap();
-                      setHeroMapMode(m);
+                      haptics.select();
+                      onNavigateTab('lgas');
                     }}
-                    className={`touch-press rounded-xl px-2.5 py-1 text-[11px] font-bold transition ${
-                      heroMapMode === m
-                        ? 'bg-gradient-to-r from-[#8676ff] to-[#00b4d8] text-white shadow-sm'
-                        : 'border border-indigo-200 bg-white text-slate-700 hover:border-[#8676ff] dark:border-indigo-500/25 dark:bg-[#13132b] dark:text-indigo-200'
-                    }`}
+                    className="touch-press inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
                   >
-                    {lbl}
+                    Full 34-LGA Heatmap <ArrowRight className="h-3 w-3" />
                   </button>
-                ))}
-              </div>
-            </div>
-
-            <KatsinaMapboxMap
-              selectedLga={myLga}
-              onSelectLga={(lga) => setMyLgaName(lga.name)}
-              colorMode={heroMapMode}
-              compact
-            />
-
-            {/* Selected LGA Instant Callout Ribbon */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200/70 bg-indigo-50/70 px-4 py-2.5 dark:border-indigo-500/25 dark:bg-[#12122d]">
-              <div className="flex flex-wrap items-center gap-3 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-extrabold text-slate-950 dark:text-white">
-                  <MapPin className="h-4 w-4 text-[#008751] dark:text-[#10f5a8]" />
-                  {myLga.name} LGA ({myLga.wards} Wards)
-                </span>
-                <span className="font-mono-num font-bold text-[#006b3f] dark:text-[#10f5a8]">
-                  38-Mo FAAC: {formatMoneyBn(myLga.cum_38m_net_bn, currencyMode, fxRate)}
-                </span>
-                <span className="font-mono-num font-semibold text-indigo-700 dark:text-[#00e5ff]">
-                  Avg: ₦{myLga.avg_monthly_25_26_m}M/mo
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  haptics.select();
-                  onNavigateTab('lgas');
-                }}
-                className="touch-press inline-flex items-center gap-1 rounded-xl bg-[#008751] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#006b3f] dark:bg-gradient-to-r dark:from-[#8676ff] dark:to-[#00b4d8]"
-              >
-                Full 34-LGA Heatmap <ArrowRight className="h-3 w-3" />
-              </button>
-            </div>
+                </div>
+              </>
+            )}
           </div>
 
-          {/* 3 Orion Circular Donut Progress Rings (matching Images #1, #2, #3!) */}
+          {/* 3 Clean Radial Progress Rings */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <OrionDonutRingCard
               pct={gapPct}
               label="Unitemized Capital Gap (?)"
               valueText={formatMoneyBn(gapBn, currencyMode, fxRate)}
               subtext="Of ₦948.38B state capex"
-              strokeColor="#ff477e"
+              strokeColor="#e11d48"
               onClick={() => onNavigateTab('overview')}
             />
             <OrionDonutRingCard
@@ -305,7 +386,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               label="FY25 Overheads Velocity"
               valueText={formatMoneyBn(76.15, currencyMode, fxRate)}
               subtext="vs. ₦1.69B 9M gov travel"
-              strokeColor="#ff9f43"
+              strokeColor="#d97706"
               onClick={() => onNavigateTab('travels')}
             />
             <OrionDonutRingCard
@@ -313,26 +394,26 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               label="Named Projects Verified"
               valueText={formatMoneyBn(k.disclosed_projects_sum_bn, currencyMode, fxRate)}
               subtext={`${k.tracked_projects_count} projects · ${k.open_questions_count} open Qs (?)`}
-              strokeColor="#10f5a8"
+              strokeColor="#008751"
               onClick={() => onNavigateTab('projects')}
             />
           </div>
         </div>
       </section>
 
-      {/* ORION GLOWING DYNAMICS STRIP (Matches "Dynamics 875 · 34%" ribbon in Image #1) */}
+      {/* CLEAN EDITORIAL DYNAMICS STRIP */}
       <OrionDynamicsStrip
         label="Katsina Public Money Dynamics (2023 → Q3 2026)"
         headline={`${formatMoneyBn(k.state_exp_actual_2023_2026q3_bn, currencyMode, fxRate)} State Spent`}
-        sublabel={`FY25 Burn Rate: ₦15,297 / sec · BudgIT Rank: ${k.budgit_sftl_rank} · Tap to open Live Radar`}
+        sublabel={`FY25 Run-Rate: ₦15,297/sec · BudgIT Rank: ${k.budgit_sftl_rank} · Tap to open Live Radar`}
         badgeText="+34% LGA FAAC"
         onAction={() => onNavigateTab('live')}
       />
 
-      {/* ORION EQUALIZER CAPSULE CHART + HORIZONTAL PROGRESS BARS ROW (Images #1, #2, #3) */}
+      {/* EQUALIZER BAR + EXECUTION COMPARISON ROW */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <OrionEqualizerCard
-          title="2025 34-LGA Monthly FAAC Equalizer"
+          title="2025 34-LGA Monthly FAAC Inflows"
           valueText={formatMoneyBn(208.6, currencyMode, fxRate)}
           deltaText="+34.4% vs 2024"
           subtext="Exact 12-month Jan–Dec 2025 federal inflows to 34 Katsina LGAs"
@@ -346,48 +427,28 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
         />
 
         <OrionHorizontalBarsCard
-          title="Key Fiscal & Transparency Pulse"
+          title="Key Fiscal & Transparency Benchmarks"
           headline="₦773.88B in FY2025"
           delta="State + 34 LGAs"
-          subtext="Comparing annual execution speed & public transparency scores"
+          subtext="Comparing annual execution velocity & public disclosure scores"
           sourceIds={['SRC-03', 'SRC-02', 'SRC-24']}
           items={[
-            {
-              label: 'FY2025 Statewide Overheads Execution',
-              valueText: '84.8% (₦76.15B)',
-              pct: 84.8,
-              gradient: 'linear-gradient(90deg, #ff9f43 0%, #ff477e 100%)',
-            },
-            {
-              label: 'FY2024 Capital Budget Execution',
-              valueText: '76.2% (₦304.44B)',
-              pct: 76.2,
-              gradient: 'linear-gradient(90deg, #00e5ff 0%, #8676ff 100%)',
-            },
-            {
-              label: 'FY2025 Capital Budget Execution',
-              valueText: '64.1% (₦342.53B)',
-              pct: 64.1,
-              gradient: 'linear-gradient(90deg, #10f5a8 0%, #00e5ff 100%)',
-            },
-            {
-              label: 'BudgIT e-Procurement Openness (OCDS)',
-              valueText: '5 / 11 (45%)',
-              pct: 45,
-              gradient: 'linear-gradient(90deg, #8676ff 0%, #ff477e 100%)',
-            },
+            { label: 'FY2025 Statewide Overheads Execution', valueText: '84.8% (₦76.15B)', pct: 84.8, gradient: '#d97706' },
+            { label: 'FY2024 Capital Budget Execution', valueText: '76.2% (₦304.44B)', pct: 76.2, gradient: '#0284c7' },
+            { label: 'FY2025 Capital Budget Execution', valueText: '64.1% (₦342.53B)', pct: 64.1, gradient: '#008751' },
+            { label: 'BudgIT e-Procurement Openness (OCDS)', valueText: '5 / 11 (45%)', pct: 45, gradient: '#e11d48' },
           ]}
         />
       </section>
 
-      {/* QUICK ACTION LAUNCH BANNER */}
-      <div className="civic-card flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4 sm:px-6">
+      {/* CLEAN ACTION FOOTER BANNER */}
+      <div className="civic-card flex flex-col justify-between gap-3 rounded-2xl p-5 sm:flex-row sm:items-center">
         <div>
-          <div className="text-sm font-extrabold text-slate-950 dark:text-white">
-            Want to question a specific LGA, project, or share viral facts in Hausa or English?
+          <div className="text-sm font-bold text-slate-950 dark:text-white">
+            Ask questions in Hausa or English, or download daily election countdown posters
           </div>
-          <p className="text-xs font-medium text-slate-600 dark:text-indigo-200/75">
-            Jump straight into our bilingual Google Gemini AI chat or 111+ downloadable HD PNG share cards.
+          <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+            Every card and AI answer cites verifiable public sources (SRC-01–SRC-25).
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -395,11 +456,11 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             type="button"
             onClick={() => {
               haptics.select();
-              onNavigateTab('cards');
+              onNavigateTab('decide');
             }}
-            className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8676ff] to-[#00b4d8] px-4 py-2.5 text-xs font-extrabold text-white shadow-md"
+            className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-[#008751] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#006b3f]"
           >
-            111+ Share Cards <ArrowRight className="h-3.5 w-3.5" />
+            Daily Decide ({govCountdown.totalDaysLeft} Days) <ArrowRight className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
@@ -407,7 +468,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               haptics.select();
               onNavigateTab('chat');
             }}
-            className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-[#008751] px-4 py-2.5 text-xs font-extrabold text-white shadow-md hover:bg-[#006b3f]"
+            className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
           >
             Ask Gemini AI (Hausa / EN)
           </button>

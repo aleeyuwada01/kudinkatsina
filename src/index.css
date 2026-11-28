@@ -4,16 +4,15 @@
 
 @layer base {
   :root {
-    --font-sans: 'Instrument Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-display: 'Instrument Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Instrument Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Instrument Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
-    --naija-green: #008751;
-    --naija-forest: #005c37;
-    --orion-violet: #8676ff;
-    --orion-cyan: #00e5ff;
-    --orion-coral: #ff477e;
-    --orion-amber: #ff9f43;
-    --orion-mint: #10f5a8;
+    --brand-green: #008751;
+    --brand-green-dark: #006b3f;
+    --surface-light: #ffffff;
+    --canvas-light: #f6f7f9;
+    --surface-dark: #111318;
+    --canvas-dark: #090a0d;
   }
 
   html {
@@ -25,26 +24,28 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #eef1fb;
-    color: #17173b;
-    font-weight: 500;
+    background-color: var(--canvas-light);
+    color: #0f172a;
+    font-weight: 400;
     line-height: 1.55;
-    transition: background-color 0.25s ease, color 0.25s ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   .dark body {
-    background-color: #060612;
-    color: #f4f5ff;
+    background-color: var(--canvas-dark);
+    color: #f4f5f7;
   }
 
   h1, h2, h3, .font-editorial {
     font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.028em;
   }
 
   strong, b {
-    font-weight: 700;
+    font-weight: 600;
   }
 
   .font-mono-num {
@@ -53,139 +54,104 @@
   }
 }
 
-/* ORION FROST-LAVENDER DAYLIGHT CANVAS (Light Mode — Inspired by Orion Light UI) */
+/* Disciplined Editorial Canvas — Clean Alabaster (Light) & Carbon Obsidian (Dark) */
 .bg-naija-canvas {
-  background-color: #eef1fb;
-  background-image:
-    radial-gradient(ellipse 68% 42% at 50% -10%, rgba(134, 118, 255, 0.20), transparent 68%),
-    radial-gradient(ellipse 46% 36% at 88% 12%, rgba(0, 200, 255, 0.14), transparent 72%),
-    radial-gradient(ellipse 42% 32% at 12% 24%, rgba(0, 135, 81, 0.08), transparent 70%);
+  background-color: #f6f7f9;
 }
 
-/* ORION COSMIC MIDNIGHT OBSIDIAN CANVAS (Default Dark Mode — Inspired by Orion Dark UI) */
 .dark .bg-naija-canvas {
-  background-color: #060612;
-  background-image:
-    radial-gradient(ellipse 66% 42% at 58% -8%, rgba(124, 92, 255, 0.26), transparent 65%),
-    radial-gradient(ellipse 44% 34% at 88% 14%, rgba(0, 229, 255, 0.12), transparent 70%),
-    radial-gradient(ellipse 40% 34% at 8% 22%, rgba(255, 71, 126, 0.10), transparent 70%),
-    radial-gradient(ellipse 45% 28% at 50% 100%, rgba(16, 245, 168, 0.08), transparent 70%);
+  background-color: #090a0d;
 }
 
-/* Luminous Orion × Nigerian Heritage Accent Crown */
+/* Authentic Slim Nigerian Flag Accent Hairline (Green · White · Green) */
 .naija-flag-ribbon {
   background: linear-gradient(
     90deg,
     #008751 0%,
-    #10f5a8 22%,
-    #00e5ff 44%,
-    #8676ff 68%,
-    #ff477e 86%,
+    #008751 33.33%,
+    #ffffff 33.33%,
+    #ffffff 66.66%,
+    #008751 66.66%,
     #008751 100%
   );
 }
 
-.dark .naija-flag-ribbon {
-  background: linear-gradient(
-    90deg,
-    #00a862 0%,
-    #10f5a8 22%,
-    #00e5ff 46%,
-    #8676ff 70%,
-    #ff477e 88%,
-    #00a862 100%
-  );
-  box-shadow: 0 1px 18px rgba(134, 118, 255, 0.55);
-}
-
-/* Orion Floating Glass Cards — Snow White (Light) & Midnight Indigo-Obsidian (Dark) */
+/* Editorial Precision Cards — Crisp 1px Hairline, Zero Neon Clutter */
 .civic-card,
 .glass-panel {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(110, 115, 210, 0.16);
+  background: #ffffff;
+  border: 1px solid #e4e7ec;
   box-shadow:
-    0 18px 42px -20px rgba(42, 46, 114, 0.16),
-    0 2px 6px -2px rgba(42, 46, 114, 0.05);
-  transition: border-color 0.22s ease, box-shadow 0.25s ease, transform 0.16s ease;
+    0 1px 2px rgba(16, 24, 40, 0.04),
+    0 8px 24px -16px rgba(16, 24, 40, 0.08);
+  transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.14s ease;
 }
 
 .dark .civic-card,
 .dark .glass-panel {
-  background: linear-gradient(160deg, rgba(22, 22, 48, 0.92) 0%, rgba(13, 13, 30, 0.96) 100%);
-  border: 1px solid rgba(134, 118, 255, 0.18);
+  background: #111318;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow:
-    0 24px 52px -22px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(16px);
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 16px 36px -24px rgba(0, 0, 0, 0.75);
 }
 
 .civic-card-interactive:hover,
 .glass-panel-hover:hover {
-  border-color: rgba(134, 118, 255, 0.55);
-  box-shadow: 0 20px 44px -16px rgba(108, 92, 231, 0.24);
+  border-color: #cbd5e1;
+  box-shadow: 0 12px 28px -14px rgba(16, 24, 40, 0.12);
 }
 
 .dark .civic-card-interactive:hover,
 .dark .glass-panel-hover:hover {
-  border-color: rgba(134, 118, 255, 0.5);
-  box-shadow:
-    0 0 0 1px rgba(134, 118, 255, 0.22),
-    0 24px 50px -18px rgba(134, 118, 255, 0.34),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.85);
 }
 
-/* Signature Orion Orb Brand Ring (Matches top-left orb in reference images) */
+/* Subtle Monochrome Brand Mark */
 .orion-orb {
-  background: conic-gradient(from 140deg, #00e5ff, #8676ff, #ff477e, #10f5a8, #00e5ff);
-  box-shadow: 0 0 22px rgba(134, 118, 255, 0.55);
+  background: linear-gradient(145deg, #008751 0%, #059669 100%);
 }
 
-/* Signature Orion Luminous Ribbon Card ("Dynamics" strip from Image #1) */
+/* Clean Editorial Dark Banner Strip (No garish neon glows) */
 .orion-ribbon-card {
-  background: linear-gradient(135deg, #09091a 0%, #141432 55%, #0c1228 100%);
-  border: 1px solid rgba(0, 229, 255, 0.28);
-  box-shadow:
-    0 22px 48px -18px rgba(0, 0, 0, 0.85),
-    0 0 26px -10px rgba(134, 118, 255, 0.45);
+  background: #111318;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.5);
 }
 
-/* Orion Icon Badge Glows */
+/* Restrained Semantic Icon Containers */
 .orion-icon-violet {
-  background: linear-gradient(135deg, #9b6bff 0%, #6f4dff 100%);
-  box-shadow: 0 10px 22px -6px rgba(134, 118, 255, 0.65);
+  background: #4f46e5;
 }
 .orion-icon-cyan {
-  background: linear-gradient(135deg, #38e8ff 0%, #0099ff 100%);
-  box-shadow: 0 10px 22px -6px rgba(0, 229, 255, 0.55);
+  background: #0284c7;
 }
 .orion-icon-amber {
-  background: linear-gradient(135deg, #ffb84d 0%, #ff7a30 100%);
-  box-shadow: 0 10px 22px -6px rgba(255, 159, 67, 0.6);
+  background: #d97706;
 }
 .orion-icon-rose {
-  background: linear-gradient(135deg, #ff5e8e 0%, #e11d48 100%);
-  box-shadow: 0 10px 22px -6px rgba(255, 71, 126, 0.6);
+  background: #e11d48;
 }
 .orion-icon-emerald {
-  background: linear-gradient(135deg, #10f5a8 0%, #008751 100%);
-  box-shadow: 0 10px 22px -6px rgba(16, 245, 168, 0.5);
+  background: #008751;
 }
 
 .civic-card-interactive:active {
-  transform: scale(0.988);
+  transform: scale(0.99);
 }
 
 .touch-press {
   transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, border-color 0.15s ease;
 }
 .touch-press:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 @keyframes pulseRing {
-  0% { transform: scale(0.92); opacity: 0.85; }
-  70% { transform: scale(1.85); opacity: 0; }
-  100% { transform: scale(1.85); opacity: 0; }
+  0% { transform: scale(0.92); opacity: 0.8; }
+  70% { transform: scale(1.75); opacity: 0; }
+  100% { transform: scale(1.75); opacity: 0; }
 }
 
 .animate-pulse-ring {
@@ -195,12 +161,12 @@
 }
 
 @keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-tab-in {
-  animation: fadeSlideUp 0.24s ease-out forwards;
+  animation: fadeSlideUp 0.2s ease-out forwards;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -211,35 +177,34 @@
   scrollbar-width: none;
 }
 
-/* MapLibre Orion Popup Styling */
+/* MapLibre Clean Editorial Popup */
 .maplibregl-popup-content {
-  border-radius: 16px !important;
-  padding: 13px 15px !important;
-  box-shadow: 0 20px 44px -10px rgba(8, 8, 28, 0.6) !important;
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.25) !important;
   font-family: 'Instrument Sans', 'Plus Jakarta Sans', system-ui, sans-serif !important;
-  border: 1px solid rgba(134, 118, 255, 0.28) !important;
+  border: 1px solid #e2e8f0 !important;
 }
 .dark .maplibregl-popup-content {
-  background: rgba(15, 15, 36, 0.96) !important;
-  color: #f4f6ff !important;
-  border: 1px solid rgba(134, 118, 255, 0.45) !important;
-  backdrop-filter: blur(12px);
+  background: #14171f !important;
+  color: #f4f5f7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
 .dark .maplibregl-popup-tip {
-  border-top-color: rgba(15, 15, 36, 0.96) !important;
+  border-top-color: #14171f !important;
 }
 
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(134, 118, 255, 0.32);
-  border-radius: 4px;
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(134, 118, 255, 0.6);
+  background: rgba(100, 116, 139, 0.5);
 }

@@ -9,7 +9,6 @@
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
     --naija-green: #008751;
     --naija-forest: #005c37;
-    --naija-mint: #e8f5ee;
   }
 
   html {
@@ -22,12 +21,12 @@
     font-family: var(--font-sans);
     background-color: #f3f7f4;
     color: #0b2217;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   .dark body {
-    background-color: #04100b;
-    color: #e6f2ec;
+    background-color: #030b08;
+    color: #ebf7f1;
   }
 
   .font-editorial {
@@ -40,89 +39,101 @@
   }
 }
 
-/* Nigerian Heritage Subtle Civic Background */
+/* Nigerian Heritage Daylight Canvas (Light Mode) */
 .bg-naija-canvas {
   background-color: #f3f7f4;
   background-image:
-    radial-gradient(ellipse 85% 38% at 50% -12%, rgba(0, 135, 81, 0.10), transparent),
+    radial-gradient(ellipse 85% 38% at 50% -12%, rgba(0, 135, 81, 0.11), transparent),
     linear-gradient(to right, rgba(0, 135, 81, 0.035) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(0, 135, 81, 0.035) 1px, transparent 1px);
   background-size: 100% 100%, 36px 36px, 36px 36px;
 }
 
+/* Luxury Obsidian-Emerald Aurora Canvas (Default Dark Mode) */
 .dark .bg-naija-canvas {
-  background-color: #04100b;
+  background-color: #030b08;
   background-image:
-    radial-gradient(ellipse 80% 42% at 50% -10%, rgba(0, 135, 81, 0.16), transparent),
-    radial-gradient(ellipse 50% 35% at 92% 8%, rgba(16, 185, 129, 0.08), transparent),
-    linear-gradient(to right, rgba(16, 185, 129, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 185, 129, 0.045) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    radial-gradient(ellipse 75% 42% at 50% -14%, rgba(0, 135, 81, 0.28), transparent 65%),
+    radial-gradient(ellipse 45% 32% at 88% 4%, rgba(16, 185, 129, 0.14), transparent 70%),
+    radial-gradient(ellipse 40% 28% at 10% 18%, rgba(6, 182, 212, 0.08), transparent 70%),
+    linear-gradient(to right, rgba(52, 211, 153, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 211, 153, 0.038) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
 }
 
-/* Flag ribbon top accent */
+/* Luminous Nigerian Flag Accent Crown */
 .naija-flag-ribbon {
-  background: linear-gradient(90deg, #008751 0%, #008751 33.33%, #ffffff 33.33%, #ffffff 66.66%, #008751 66.66%, #008751 100%);
+  background: linear-gradient(
+    90deg,
+    #008751 0%,
+    #00a862 32%,
+    #f8fffb 33.5%,
+    #ffffff 66.5%,
+    #00a862 68%,
+    #008751 100%
+  );
 }
 
-/* Crisp civic cards (Daylight Green-White & Dark Emerald-Obsidian) */
-.civic-card {
+.dark .naija-flag-ribbon {
+  background: linear-gradient(
+    90deg,
+    #008751 0%,
+    #10b981 31%,
+    #e6fff3 34%,
+    #ffffff 66%,
+    #10b981 69%,
+    #008751 100%
+  );
+  box-shadow: 0 1px 14px rgba(16, 185, 129, 0.45);
+}
+
+/* Refined Civic Cards */
+.civic-card,
+.glass-panel {
   background: #ffffff;
-  border: 1px solid #d7e6dd;
+  border: 1px solid #d5e6dc;
   box-shadow: 0 8px 24px -14px rgba(0, 66, 37, 0.12), 0 1px 2px rgba(0, 66, 37, 0.04);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  transition: border-color 0.2s ease, box-shadow 0.22s ease, transform 0.15s ease;
 }
 
-.dark .civic-card {
-  background: linear-gradient(165deg, rgba(8, 28, 20, 0.94) 0%, rgba(5, 19, 13, 0.98) 100%);
+.dark .civic-card,
+.dark .glass-panel {
+  background: linear-gradient(165deg, rgba(10, 31, 23, 0.88) 0%, rgba(5, 18, 13, 0.95) 100%);
   border: 1px solid rgba(52, 211, 153, 0.16);
-  box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow:
+    0 20px 42px -22px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 0 rgba(167, 243, 208, 0.08);
+  backdrop-filter: blur(12px);
 }
 
-.civic-card-interactive:hover {
+.civic-card-interactive:hover,
+.glass-panel-hover:hover {
   border-color: #008751;
-  box-shadow: 0 12px 28px -12px rgba(0, 135, 81, 0.22);
+  box-shadow: 0 14px 30px -14px rgba(0, 135, 81, 0.24);
+}
+
+.dark .civic-card-interactive:hover,
+.dark .glass-panel-hover:hover {
+  border-color: rgba(52, 211, 153, 0.48);
+  box-shadow:
+    0 0 0 1px rgba(16, 185, 129, 0.22),
+    0 20px 44px -18px rgba(0, 135, 81, 0.35),
+    inset 0 1px 0 0 rgba(167, 243, 208, 0.14);
 }
 
 .civic-card-interactive:active {
   transform: scale(0.988);
 }
 
-.dark .civic-card-interactive:hover {
-  border-color: rgba(16, 185, 129, 0.5);
-}
-
-/* Backwards-compatible alias used in inner components */
-.glass-panel {
-  background: #ffffff;
-  border: 1px solid #d7e6dd;
-  box-shadow: 0 8px 24px -14px rgba(0, 66, 37, 0.12), 0 1px 2px rgba(0, 66, 37, 0.04);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
-}
-
-.dark .glass-panel {
-  background: linear-gradient(165deg, rgba(8, 28, 20, 0.94) 0%, rgba(5, 19, 13, 0.98) 100%);
-  border: 1px solid rgba(52, 211, 153, 0.16);
-  box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-.glass-panel-hover:hover {
-  border-color: #008751;
-}
-
-.dark .glass-panel-hover:hover {
-  border-color: rgba(16, 185, 129, 0.5);
-}
-
 .touch-press {
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, border-color 0.15s ease;
 }
 .touch-press:active {
   transform: scale(0.96);
 }
 
 @keyframes pulseRing {
-  0% { transform: scale(0.92); opacity: 0.75; }
+  0% { transform: scale(0.92); opacity: 0.78; }
   70% { transform: scale(1.75); opacity: 0; }
   100% { transform: scale(1.75); opacity: 0; }
 }
@@ -142,7 +153,6 @@
   animation: fadeSlideUp 0.24s ease-out forwards;
 }
 
-/* Native hide-scrollbar helper for mobile horizontal chip rails */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -155,16 +165,16 @@
 .maplibregl-popup-content {
   border-radius: 14px !important;
   padding: 12px 14px !important;
-  box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.35) !important;
+  box-shadow: 0 16px 38px -8px rgba(0, 0, 0, 0.45) !important;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
 }
 .dark .maplibregl-popup-content {
-  background: #071b13 !important;
+  background: #061c14 !important;
   color: #ecfdf5 !important;
-  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  border: 1px solid rgba(52, 211, 153, 0.35) !important;
 }
 .dark .maplibregl-popup-tip {
-  border-top-color: #071b13 !important;
+  border-top-color: #061c14 !important;
 }
 
 ::-webkit-scrollbar {
@@ -175,9 +185,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 135, 81, 0.28);
+  background: rgba(16, 185, 129, 0.28);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 135, 81, 0.5);
+  background: rgba(16, 185, 129, 0.55);
 }

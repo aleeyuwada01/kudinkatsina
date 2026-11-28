@@ -15,6 +15,7 @@ import {
 import { LEDGER_DATA } from '../data/ledgerData';
 import { EChartBox } from '../components/EChartBox';
 import { SourcePills } from '../components/SourcePills';
+import { TreemapInspectorPanel, type TreemapSelection } from '../components/TreemapInspectorPanel';
 import { useTheme } from '../components/ThemeContext';
 import { getChartTokens } from '../utils/chartTheme';
 import { type CurrencyMode, formatMoneyBn } from '../utils/format';
@@ -36,6 +37,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   const { isDark } = useTheme();
   const t = getChartTokens(isDark);
   const [sankeyPeriod, setSankeyPeriod] = useState<SankeyPeriod>('cumulative');
+  const [treemapSelection, setTreemapSelection] = useState<TreemapSelection>({
+    type: 'project',
+    project: LEDGER_DATA.projects[0],
+  });
   const k = LEDGER_DATA.summary_kpis;
 
   const conv = (bn: number) =>
@@ -174,11 +179,16 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   }, [sankeyPeriod, currencyMode, fxRate, isDark]);
 
   const treemapOption = useMemo<EChartsOption>(() => {
-    const sectorGroups: Record<string, { name: string; value: number }[]> = {};
+    const sectorGroups: Record<string, { name: string; value: number; projectId: string; nodeType: 'project' }[]> = {};
     LEDGER_DATA.projects.forEach((p) => {
       if (!p.disclosed_cost_bn) return;
       if (!sectorGroups[p.sector]) sectorGroups[p.sector] = [];
-      sectorGroups[p.sector].push({ name: p.name, value: conv(p.disclosed_cost_bn) });
+      sectorGroups[p.sector].push({
+        name: p.name,
+        value: conv(p.disclosed_cost_bn),
+        projectId: p.id,
+        nodeType: 'project',
+      });
     });
 
     const palette: Record<string, string> = {
@@ -195,11 +205,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     const treeData = [
       ...Object.entries(sectorGroups).map(([sector, children]) => ({
         name: sector,
+        sectorName: sector,
+        nodeType: 'sector' as const,
         itemStyle: { color: palette[sector] ?? '#334155', borderColor: isDark ? '#04100b' : '#ffffff', borderWidth: 2 },
         children,
       })),
       {
         name: 'Unitemized State Capital Gap (?)',
+        nodeType: 'gap' as const,
         itemStyle: { color: '#b45309', borderColor: isDark ? '#04100b' : '#ffffff', borderWidth: 2 },
         value: conv(Math.max(0, k.state_capital_actual_2023_2026q3_bn - k.disclosed_projects_sum_bn)),
       },
@@ -212,8 +225,16 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         borderColor: t.tooltipBorder,
         textStyle: { color: t.tooltipText, fontSize: 12 },
         formatter: (params: unknown) => {
-          const p = params as { name: string; value: number };
-          return `<div style="font-weight:700">${p.name}</div><div class="font-mono mt-1" style="color:#008751">${(p.value ?? 0).toLocaleString()} ${unit}</div>`;
+          const p = params as { name: string; value: number; data?: { nodeType?: string } };
+          const hint =
+            p.data?.nodeType === 'project'
+              ? 'Click to open full project breakdown & charts ↓'
+              : p.data?.nodeType === 'gap'
+                ? 'Click to inspect the Unitemized Capital Gap ↓'
+                : 'Click to zoom into sector projects';
+          return `<div style="font-weight:700">${p.name}</div>
+            <div class="font-mono mt-1" style="color:#10b981">${(p.value ?? 0).toLocaleString()} ${unit}</div>
+            <div style="font-size:10.5px;opacity:0.8;margin-top:3px">${hint}</div>`;
         },
       },
       series: [
@@ -236,6 +257,25 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       ],
     };
   }, [currencyMode, fxRate, isDark, k.state_capital_actual_2023_2026q3_bn, k.disclosed_projects_sum_bn]);
+
+  const handleTreemapClick = (params: unknown) => {
+    const p = params as { data?: { nodeType?: string; projectId?: string; sectorName?: string } };
+    const node = p?.data;
+    if (!node) return;
+    if (node.nodeType === 'project' && node.projectId) {
+      const found = LEDGER_DATA.projects.find((item) => item.id === node.projectId);
+      if (found) {
+        haptics.select();
+        setTreemapSelection({ type: 'project', project: found });
+      }
+    } else if (node.nodeType === 'gap') {
+      haptics.select();
+      setTreemapSelection({ type: 'gap' });
+    } else if (node.nodeType === 'sector' && node.sectorName) {
+      haptics.tap();
+      setTreemapSelection({ type: 'sector', sector: node.sectorName });
+    }
+  };
 
   return (
     <div className="animate-tab-in space-y-5">
@@ -419,20 +459,61 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         <EChartBox option={sankeyOption} height={390} />
       </div>
 
-      {/* Interactive Zoomable Capital Treemap */}
+      {/* Interactive Zoomable Capital Treemap + Detailed Clicked-Project Inspector */}
       <div className="civic-card rounded-2xl p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 className="font-editorial text-xl font-bold text-slate-900 dark:text-white">
-              Zoomable Capital Map: Tap Any Sector Block to Inspect Individual Contracts
+              Zoomable Capital Map: Click Any Project, Sector, or Gap Block for Full Visual Breakdown
             </h2>
             <p className="mt-0.5 text-xs text-slate-600 dark:text-emerald-200/75">
-              Compares named costed contracts directly against verified ₦948.38B state capital actuals (2023–9M 2026).
+              Proportional area view comparing all named costed projects against Katsina&apos;s verified ₦948.38B state capital actuals (2023–9M 2026). Click any block below to inspect its unit-cost benchmarks, sector share, open questions, and sources.
             </p>
           </div>
           <SourcePills ids={['SRC-03', 'SRC-12', 'SRC-13', 'SRC-14', 'SRC-09']} compact />
         </div>
-        <EChartBox option={treemapOption} height={360} />
+
+        {/* Quick Clickable Highlight Chips for Mobile/Desktop Instant Inspection */}
+        <div className="no-scrollbar mb-3 flex items-center gap-1.5 overflow-x-auto pb-1">
+          <button
+            type="button"
+            onClick={() => { haptics.select(); setTreemapSelection({ type: 'gap' }); }}
+            className={`touch-press shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition ${
+              treemapSelection?.type === 'gap'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'border border-amber-500/35 bg-amber-500/12 text-amber-800 dark:text-amber-300'
+            }`}
+          >
+            ? Inspect Unitemized Gap
+          </button>
+          {LEDGER_DATA.projects.filter((p) => p.disclosed_cost_bn !== null).slice(0, 8).map((p) => {
+            const isSel = treemapSelection?.type === 'project' && treemapSelection.project.id === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => { haptics.select(); setTreemapSelection({ type: 'project', project: p }); }}
+                className={`touch-press shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                  isSel
+                    ? 'bg-[#008751] text-white shadow-xs'
+                    : 'border border-emerald-200 bg-emerald-50/70 text-slate-700 hover:border-[#008751] dark:border-emerald-500/20 dark:bg-emerald-950/50 dark:text-emerald-200'
+                }`}
+              >
+                {p.name.split('(')[0].trim().slice(0, 24)}
+              </button>
+            );
+          })}
+        </div>
+
+        <EChartBox option={treemapOption} height={365} onChartClick={handleTreemapClick} />
+
+        <TreemapInspectorPanel
+          selection={treemapSelection}
+          currencyMode={currencyMode}
+          fxRate={fxRate}
+          onSelect={setTreemapSelection}
+          onNavigateTab={onNavigateTab}
+        />
       </div>
 
       {/* Balanced Side-by-Side Evidence Cards */}

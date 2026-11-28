@@ -1,0 +1,36 @@
+name: Bot — Scheduled 6-Hour Katsina OSINT Feed Scraper
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-and-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Live Public OSINT RSS & Portal Scraper
+        run: python scripts/scrape_live_feeds.py
+
+      - name: Commit updated live_feed.json if changed
+        run: |
+          git config user.name "KudinKatsina Bot"
+          git config user.email "bot@kudinkatsina.local"
+          git add public/data/live_feed.json
+          if git diff --staged --quiet; then
+            echo "No new public dispatches found."
+          else
+            git commit -m "Bot: Refresh live Katsina OSINT public finance feed"
+            git push
+          fi

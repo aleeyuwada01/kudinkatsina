@@ -11,7 +11,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "verify-data": "python scripts/build_and_verify_data.py"
+    "verify-data": "python scripts/build_and_verify_data.py",
+    "scrape-live": "python scripts/scrape_live_feeds.py"
   },
   "dependencies": {
     "echarts": "^5.6.0",

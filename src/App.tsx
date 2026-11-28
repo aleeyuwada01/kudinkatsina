@@ -10,6 +10,7 @@ import {
   Menu,
   Moon,
   Plane,
+  Radio,
   ShieldAlert,
   Sparkles,
   Sun,
@@ -21,6 +22,7 @@ import { ThemeProvider, useTheme } from './components/ThemeContext';
 import { SourceProvider } from './components/SourceContext';
 import { haptics } from './utils/haptics';
 import { SimpleGuideTab } from './views/SimpleGuideTab';
+import { LiveTrackerTab } from './views/LiveTrackerTab';
 import { OverviewTab } from './views/OverviewTab';
 import { FiscalDebtTab } from './views/FiscalDebtTab';
 import { ExecutiveTravelTab } from './views/ExecutiveTravelTab';
@@ -32,6 +34,7 @@ import { TransparencySourcesTab } from './views/TransparencySourcesTab';
 
 type TabId =
   | 'simple'
+  | 'live'
   | 'overview'
   | 'lgas'
   | 'fiscal'
@@ -48,8 +51,10 @@ const ALL_TABS: {
   desc: string;
   icon: React.ComponentType<{ className?: string }>;
   badge?: string;
+  isLive?: boolean;
 }[] = [
   { id: 'simple', label: 'Simple Guide', shortLabel: 'Simple', desc: 'Zero-jargon ₦100 breakdown & LGA lookup', icon: Sparkles, badge: 'Start' },
+  { id: 'live', label: 'Live Radar', shortLabel: 'Live', desc: 'Real-time burn-rate odometer & auto OSINT feed scraper', icon: Radio, badge: 'LIVE', isLive: true },
   { id: 'overview', label: 'Money Flow', shortLabel: 'Money', desc: 'Interactive Sankey flows & capital treemap', icon: Activity },
   { id: 'lgas', label: '34-LGA Map', shortLabel: 'Map', desc: 'Katsina-locked Mapbox map & 31-month heatmap', icon: Map, badge: '34' },
   { id: 'fiscal', label: 'Budgets & FAAC', shortLabel: 'Budgets', desc: '2023–2026 budgets & monthly Abuja FAAC', icon: Landmark },
@@ -60,10 +65,10 @@ const ALL_TABS: {
   { id: 'transparency', label: 'TSA & Sources', shortLabel: 'Sources', desc: 'TSA audit, BudgIT SFTL & CSV/JSON exports', icon: Database },
 ];
 
-const DESKTOP_PRIMARY_TABS: TabId[] = ['simple', 'overview', 'lgas', 'fiscal', 'travels'];
-const DESKTOP_DROPDOWN_TABS: TabId[] = ['security', 'projects', 'benchmarks', 'transparency'];
-const MOBILE_PRIMARY_TABS: TabId[] = ['simple', 'overview', 'lgas', 'fiscal'];
-const MOBILE_MORE_TABS: TabId[] = ['travels', 'security', 'projects', 'benchmarks', 'transparency'];
+const DESKTOP_PRIMARY_TABS: TabId[] = ['simple', 'live', 'overview', 'lgas', 'fiscal'];
+const DESKTOP_DROPDOWN_TABS: TabId[] = ['travels', 'security', 'projects', 'benchmarks', 'transparency'];
+const MOBILE_PRIMARY_TABS: TabId[] = ['simple', 'live', 'overview', 'lgas'];
+const MOBILE_MORE_TABS: TabId[] = ['fiscal', 'travels', 'security', 'projects', 'benchmarks', 'transparency'];
 
 const Shell: React.FC = () => {
   const { isDark, setThemeMode } = useTheme();
@@ -161,14 +166,23 @@ const Shell: React.FC = () => {
                         : 'text-slate-600 hover:bg-white/80 hover:text-[#005c37] dark:text-emerald-100/75 dark:hover:bg-emerald-900/45 dark:hover:text-white'
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    {tab.isLive ? (
+                      <span className="relative flex h-2 w-2">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-80" />
+                        <span className={`relative inline-flex h-2 w-2 rounded-full ${isActive ? 'bg-white' : 'bg-emerald-500'}`} />
+                      </span>
+                    ) : (
+                      <Icon className="h-3.5 w-3.5" />
+                    )}
                     <span>{tab.label}</span>
                     {tab.badge && (
                       <span
                         className={`font-mono-num rounded-md px-1.5 py-0.5 text-[9px] font-bold ${
                           isActive
                             ? 'bg-white/20 text-white'
-                            : 'bg-emerald-500/15 text-[#006b3f] dark:text-emerald-300'
+                            : tab.isLive
+                              ? 'bg-emerald-500/20 text-[#006b3f] dark:text-emerald-300'
+                              : 'bg-emerald-500/15 text-[#006b3f] dark:text-emerald-300'
                         }`}
                       >
                         {tab.badge}
@@ -338,6 +352,7 @@ const Shell: React.FC = () => {
         {activeTab === 'simple' && (
           <SimpleGuideTab currencyMode={currencyMode} fxRate={fxRate} onNavigateTab={(t) => selectTab(t as TabId)} />
         )}
+        {activeTab === 'live' && <LiveTrackerTab currencyMode={currencyMode} fxRate={fxRate} />}
         {activeTab === 'overview' && (
           <OverviewTab currencyMode={currencyMode} fxRate={fxRate} onNavigateTab={(t) => selectTab(t as TabId)} />
         )}
@@ -384,13 +399,19 @@ const Shell: React.FC = () => {
                 className="touch-press flex min-h-[48px] flex-col items-center justify-center rounded-xl py-1"
               >
                 <div
-                  className={`flex h-7 w-12 items-center justify-center rounded-full transition ${
+                  className={`relative flex h-7 w-12 items-center justify-center rounded-full transition ${
                     isActive
                       ? 'bg-[#008751] text-white shadow-sm shadow-emerald-950/40'
                       : 'text-slate-500 dark:text-emerald-300/65'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
+                  {tab.isLive && (
+                    <span className="absolute top-1 right-2.5 flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-80" />
+                      <span className={`relative inline-flex h-2 w-2 rounded-full ${isActive ? 'bg-white' : 'bg-emerald-500'}`} />
+                    </span>
+                  )}
                 </div>
                 <span
                   className={`mt-0.5 text-[10px] font-bold ${

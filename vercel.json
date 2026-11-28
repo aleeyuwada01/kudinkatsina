@@ -6,7 +6,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|data/|manifest\\.json).*)",
+      "source": "/((?!api/|assets/|data/|manifest\\.json).*)",
       "destination": "/index.html"
     }
   ],

@@ -802,6 +802,60 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       wheels.push(w);
     });
     truck.add(chassis, goldStripe, cab, cargoCoin);
+
+    // Authentic Nigerian-Style Katsina Plate ("K-001" — K only without T) on Front & Rear Bumpers
+    const plateCanvas = document.createElement('canvas');
+    plateCanvas.width = 256;
+    plateCanvas.height = 128;
+    const pctx = plateCanvas.getContext('2d');
+    if (pctx) {
+      pctx.fillStyle = '#ffffff';
+      pctx.fillRect(0, 0, 256, 128);
+      pctx.strokeStyle = '#cbd5e1';
+      pctx.lineWidth = 4;
+      pctx.strokeRect(2, 2, 252, 124);
+      // Top-left Nigerian Flag
+      pctx.fillStyle = '#008751';
+      pctx.fillRect(12, 10, 12, 22);
+      pctx.fillStyle = '#ffffff';
+      pctx.fillRect(24, 10, 12, 22);
+      pctx.fillStyle = '#008751';
+      pctx.fillRect(36, 10, 12, 22);
+      // Soft green Nigeria map watermark circle
+      pctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+      pctx.beginPath();
+      pctx.ellipse(132, 72, 46, 36, 0, 0, Math.PI * 2);
+      pctx.fill();
+      // KATSINA · HOME OF HOSPITALITY header
+      pctx.fillStyle = '#0f172a';
+      pctx.textAlign = 'center';
+      pctx.font = '900 18px system-ui, sans-serif';
+      pctx.fillText('KATSINA', 136, 22);
+      pctx.font = '700 9.5px system-ui, sans-serif';
+      pctx.fillText('HOME OF HOSPITALITY', 136, 34);
+      // Big bold Nigerian plate blue number: K-001 (K only)
+      pctx.fillStyle = '#1d4ed8';
+      pctx.font = '900 58px "Arial Narrow", system-ui, sans-serif';
+      pctx.fillText('K-001', 128, 92);
+      // Bottom green Federal Republic bar
+      pctx.fillStyle = '#008751';
+      pctx.fillRect(6, 108, 244, 14);
+      pctx.fillStyle = '#ffffff';
+      pctx.font = '700 8.5px system-ui, sans-serif';
+      pctx.fillText('FEDERAL REPUBLIC OF NIGERIA', 128, 118);
+    }
+    const plateTex = new THREE.CanvasTexture(plateCanvas);
+    plateTex.colorSpace = THREE.SRGBColorSpace;
+    const plateGeo = new THREE.PlaneGeometry(0.56, 0.26);
+    const plateMat = new THREE.MeshBasicMaterial({ map: plateTex });
+
+    const frontPlate = new THREE.Mesh(plateGeo, plateMat);
+    frontPlate.position.set(0, 0.34, 0.805);
+    const rearPlate = new THREE.Mesh(plateGeo, plateMat);
+    rearPlate.position.set(0, 0.34, -0.805);
+    rearPlate.rotation.y = Math.PI;
+    truck.add(frontPlate, rearPlate);
+
     scene.add(truck);
 
     // =========================================================================
@@ -1076,6 +1130,7 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
           else obj.material?.dispose();
         }
       });
+      plateTex.dispose();
       renderer.dispose();
     };
   }, [stations, perfMode]);
@@ -1183,6 +1238,20 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       {/* Bottom-Left subtle gesture hint */}
       <div className="pointer-events-none absolute bottom-2 left-2.5 rounded-full bg-black/45 px-2.5 py-0.5 text-[9.5px] font-medium text-white/80 backdrop-blur-xs">
         Drag to Orbit · Tap Any Landmark{isFullscreen ? ' · Esc to Exit' : ''}
+      </div>
+
+      {/* Bottom-Right Mini Katsina Plate Badge (K-001) */}
+      <div
+        title="Katsina Explorer Truck Plate: K-001"
+        className="pointer-events-none absolute right-2.5 bottom-2 flex items-center gap-1.5 rounded-md border border-slate-300/90 bg-white/95 px-2 py-0.5 shadow-sm"
+      >
+        <span className="inline-flex h-2.5 w-3.5 overflow-hidden rounded-[1px]">
+          <span className="w-1/3 bg-[#008751]" />
+          <span className="w-1/3 bg-white" />
+          <span className="w-1/3 bg-[#008751]" />
+        </span>
+        <span className="text-[8px] font-black tracking-tight text-slate-900">KATSINA</span>
+        <span className="font-mono-num text-[10px] font-black tracking-wider text-blue-700">K-001</span>
       </div>
     </div>
   );

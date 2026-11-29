@@ -10,11 +10,91 @@ interface MoneyJourney3DProps {
   isDark: boolean;
 }
 
+type PerfTier = 'eco' | 'balanced' | 'high';
+
+interface DeviceProfile {
+  tier: PerfTier;
+  maxDpr: number;
+  minDpr: number;
+  targetFps: number;
+  antialias: boolean;
+  shadows: boolean;
+  roadSegments: number;
+  radialSegments: number;
+}
+
 /**
- * Interactive Three.js 3D Low-Poly "Money Road" Game World
- * A cute 3D Emerald Naira Explorer Truck drives along a winding golden-edged Katsina road
- * visiting 8 procedural 3D civic landmarks (Abuja Vault -> 4 Pipes -> Family Home -> 34 Councils ->
- * Builders' Yard -> Mystery Fog -> Planes & Patrols -> Citizen Power Hall).
+ * Hardware Tier Classifier for budget Android phones (small CPU/GPU, 2–4GB RAM) vs desktop.
+ */
+function detectDeviceProfile(overrideMode: 'auto' | 'eco'): DeviceProfile {
+  if (overrideMode === 'eco') {
+    return {
+      tier: 'eco',
+      maxDpr: 1.0,
+      minDpr: 0.72,
+      targetFps: 36,
+      antialias: false,
+      shadows: false,
+      roadSegments: 64,
+      radialSegments: 18,
+    };
+  }
+
+  const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
+  const mem =
+    typeof navigator !== 'undefined' && 'deviceMemory' in navigator
+      ? Number((navigator as unknown as { deviceMemory?: number }).deviceMemory || 4)
+      : 4;
+  const isSmallScreen = typeof window !== 'undefined' ? window.innerWidth <= 540 : false;
+  const reducedMotion =
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  if (reducedMotion || cores <= 4 || mem <= 4 || isSmallScreen) {
+    return {
+      tier: 'eco',
+      maxDpr: isSmallScreen ? 1.15 : 1.25,
+      minDpr: 0.75,
+      targetFps: 40,
+      antialias: false,
+      shadows: false,
+      roadSegments: 72,
+      radialSegments: 20,
+    };
+  }
+
+  if (cores <= 6 || (typeof window !== 'undefined' && window.innerWidth <= 1024)) {
+    return {
+      tier: 'balanced',
+      maxDpr: 1.5,
+      minDpr: 0.9,
+      targetFps: 60,
+      antialias: true,
+      shadows: false,
+      roadSegments: 108,
+      radialSegments: 28,
+    };
+  }
+
+  return {
+    tier: 'high',
+    maxDpr: 1.75,
+    minDpr: 1.0,
+    targetFps: 60,
+    antialias: true,
+    shadows: true,
+    roadSegments: 136,
+    radialSegments: 36,
+  };
+}
+
+/**
+ * High-Performance Interactive Three.js 3D "Money Road" Game World
+ * Optimized with:
+ * - Adaptive Mobile GPU Governor (closed-loop dynamic DPR scaling on FPS drops)
+ * - InstancedMesh draw-call batching (56 road dashes -> 1 draw call; 26 tree parts -> 2 draw calls)
+ * - Zero-allocation render loop (pre-allocated scratch Vector3/Color objects -> zero GC stutter)
+ * - Fast Lambert shading & baked contact shadows on low-end Android devices
+ * - Delta-time frame-rate-independent physics & IntersectionObserver off-screen sleep
  */
 export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   stations,
@@ -25,8 +105,10 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglError, setWebglError] = useState(false);
+  const [perfMode, setPerfMode] = useState<'auto' | 'eco'>('auto');
+  const [activeTierLabel, setActiveTierLabel] = useState<string>('Auto 3D');
 
-  // Refs synced into the animation loop without rebuilding the WebGL scene
+  // Refs synced into animation loop without rebuilding the WebGL scene
   const targetIndexRef = useRef(activeIndex);
   const completedRef = useRef<Set<string>>(new Set(completedIds));
   const onSelectRef = useRef(onSelectStation);
@@ -52,67 +134,99 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     const container = mountRef.current;
     if (!container) return;
 
+    const profile = detectDeviceProfile(perfMode);
+    setActiveTierLabel(profile.tier === 'eco' ? 'Eco Smooth' : profile.tier === 'balanced' ? 'Smooth 3D' : 'HD 3D');
+
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({
+        antialias: profile.antialias,
+        alpha: false,
+        powerPreference: profile.tier === 'eco' ? 'low-power' : 'high-performance',
+      });
     } catch {
       setWebglError(true);
       return;
     }
 
     const scene = new THREE.Scene();
-    const skyColor = isDarkRef.current ? 0x0b1613 : 0xdff5ec;
-    scene.background = new THREE.Color(skyColor);
-    scene.fog = new THREE.Fog(skyColor, 26, 68);
+    const initialSkyHex = isDarkRef.current ? 0x0b1613 : 0xdff5ec;
+    scene.background = new THREE.Color(initialSkyHex);
+    scene.fog = new THREE.Fog(initialSkyHex, 26, 66);
 
-    const width = container.clientWidth || 320;
-    const height = container.clientHeight || 300;
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    let viewW = container.clientWidth || 320;
+    let viewH = container.clientHeight || 250;
+    let currentDpr = Math.min(window.devicePixelRatio || 1, profile.maxDpr);
+    renderer.setPixelRatio(currentDpr);
+    renderer.setSize(viewW, viewH, false);
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.display = 'block';
+    renderer.shadowMap.enabled = profile.shadows;
+    if (profile.shadows) {
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    }
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 120);
+    const camera = new THREE.PerspectiveCamera(42, viewW / viewH, 0.2, 110);
 
-    // Lighting — warm sunlit savannah diorama
-    const hemiLight = new THREE.HemisphereLight(0xfef9c3, 0x064e3b, 1.05);
+    // Helper: fast Lambert material on low-end Android, Standard PBR on desktop
+    const makeMat = (color: number, opts?: { emissive?: number; emissiveIntensity?: number; roughness?: number; metalness?: number; side?: THREE.Side }) => {
+      if (profile.tier === 'eco') {
+        return new THREE.MeshLambertMaterial({
+          color,
+          emissive: opts?.emissive ?? 0x000000,
+          emissiveIntensity: opts?.emissiveIntensity ?? 1,
+          side: opts?.side ?? THREE.FrontSide,
+        });
+      }
+      return new THREE.MeshStandardMaterial({
+        color,
+        emissive: opts?.emissive ?? 0x000000,
+        emissiveIntensity: opts?.emissiveIntensity ?? 1,
+        roughness: opts?.roughness ?? 0.65,
+        metalness: opts?.metalness ?? 0.08,
+        side: opts?.side ?? THREE.FrontSide,
+      });
+    };
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xfef9c3, 0x064e3b, 1.1);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.25);
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.2);
     dirLight.position.set(14, 24, 16);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(1024, 1024);
-    dirLight.shadow.camera.near = 2;
-    dirLight.shadow.camera.far = 70;
-    const d = 28;
-    dirLight.shadow.camera.left = -d;
-    dirLight.shadow.camera.right = d;
-    dirLight.shadow.camera.top = d;
-    dirLight.shadow.camera.bottom = -d;
+    if (profile.shadows) {
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.set(1024, 1024);
+      dirLight.shadow.camera.near = 2;
+      dirLight.shadow.camera.far = 70;
+      const d = 28;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+    }
     scene.add(dirLight);
 
-    // Stylized Floating Savannah Island Base
-    const groundGeo = new THREE.CylinderGeometry(28, 25, 2.2, 48);
-    const groundMat = new THREE.MeshStandardMaterial({
-      color: isDarkRef.current ? 0x0f2e24 : 0x6ee7b7,
-      roughness: 0.92,
-      metalness: 0.05,
-    });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
+    // Floating Savannah Island Base
+    const ground = new THREE.Mesh(
+      new THREE.CylinderGeometry(28, 25, 2.2, profile.radialSegments),
+      makeMat(isDarkRef.current ? 0x0f2e24 : 0x6ee7b7, { roughness: 0.92 })
+    );
     ground.position.set(0, -1.12, 0);
-    ground.receiveShadow = true;
+    ground.receiveShadow = profile.shadows;
     scene.add(ground);
 
-    // Terracotta earthen rim under the island
-    const rimGeo = new THREE.CylinderGeometry(25, 21, 1.4, 48);
-    const rimMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.95 });
-    const rim = new THREE.Mesh(rimGeo, rimMat);
+    const rim = new THREE.Mesh(
+      new THREE.CylinderGeometry(25, 21, 1.4, profile.radialSegments),
+      makeMat(0x92400e, { roughness: 0.95 })
+    );
     rim.position.set(0, -2.9, 0);
     scene.add(rim);
 
-    // Winding 3D Money Road Curve (S-shaped journey from A -> Z)
+    // Winding 3D Money Road Curve
     const curvePoints = [
       new THREE.Vector3(-18, 0.08, 10),
       new THREE.Vector3(-13, 0.08, 2),
@@ -125,19 +239,20 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     ];
     const roadCurve = new THREE.CatmullRomCurve3(curvePoints);
 
-    // Build smooth asphalt ribbon + golden curb rails along curve
-    const roadSegments = 160;
+    // Asphalt Ribbon Geometry
+    const roadSegs = profile.roadSegments;
     const roadHalfWidth = 1.05;
     const roadVerts: number[] = [];
     const roadIndices: number[] = [];
-    for (let i = 0; i <= roadSegments; i++) {
-      const t = i / roadSegments;
+    for (let i = 0; i <= roadSegs; i++) {
+      const t = i / roadSegs;
       const pt = roadCurve.getPointAt(t);
       const tan = roadCurve.getTangentAt(t).normalize();
-      const perp = new THREE.Vector3(-tan.z, 0, tan.x).multiplyScalar(roadHalfWidth);
-      roadVerts.push(pt.x - perp.x, 0.06, pt.z - perp.z);
-      roadVerts.push(pt.x + perp.x, 0.06, pt.z + perp.z);
-      if (i < roadSegments) {
+      const px = -tan.z * roadHalfWidth;
+      const pz = tan.x * roadHalfWidth;
+      roadVerts.push(pt.x - px, 0.06, pt.z - pz);
+      roadVerts.push(pt.x + px, 0.06, pt.z + pz);
+      if (i < roadSegs) {
         const a = i * 2;
         const b = a + 1;
         const c = a + 2;
@@ -149,100 +264,122 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     roadGeo.setAttribute('position', new THREE.Float32BufferAttribute(roadVerts, 3));
     roadGeo.setIndex(roadIndices);
     roadGeo.computeVertexNormals();
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, side: THREE.DoubleSide });
-    const roadMesh = new THREE.Mesh(roadGeo, roadMat);
-    roadMesh.receiveShadow = true;
+    const roadMesh = new THREE.Mesh(roadGeo, makeMat(0x1e293b, { roughness: 0.85, side: THREE.DoubleSide }));
+    roadMesh.receiveShadow = profile.shadows;
     scene.add(roadMesh);
 
-    // Dashed golden center markings along road
-    const dashGeo = new THREE.BoxGeometry(0.14, 0.03, 0.55);
-    const dashMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x78350f, emissiveIntensity: 0.35 });
-    for (let i = 2; i < 62; i++) {
-      const t = i / 64;
+    // BATCHED InstancedMesh for ALL 56 Golden Road Dashes (1 single draw call!)
+    const dashCount = 56;
+    const dashInst = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(0.14, 0.03, 0.52),
+      makeMat(0xfbbf24, { emissive: 0x78350f, emissiveIntensity: 0.35 }),
+      dashCount
+    );
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < dashCount; i++) {
+      const t = (i + 2) / (dashCount + 4);
       const pt = roadCurve.getPointAt(t);
       const tan = roadCurve.getTangentAt(t);
-      const dash = new THREE.Mesh(dashGeo, dashMat);
-      dash.position.set(pt.x, 0.09, pt.z);
-      dash.rotation.y = Math.atan2(tan.x, tan.z);
-      scene.add(dash);
+      dummy.position.set(pt.x, 0.09, pt.z);
+      dummy.rotation.set(0, Math.atan2(tan.x, tan.z), 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      dashInst.setMatrixAt(i, dummy.matrix);
     }
+    dashInst.instanceMatrix.needsUpdate = true;
+    scene.add(dashInst);
 
-    // Charming Stylized Katsina Acacia Trees scattered neatly away from road
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
-    const canopyMat = new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.85 });
+    // BATCHED InstancedMesh for ALL 13 Katsina Acacia Trees (2 draw calls total!)
     const treeCoords: [number, number][] = [
       [-20, -4], [-17, -11], [-10, -10], [-3, -12], [5, -13], [14, -14],
       [-14, 15], [-4, 14], [4, 13], [12, 11], [20, 6], [-22, 4], [22, -2],
     ];
+    const trunkInst = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.14, 0.22, 1.3, 5),
+      makeMat(0x78350f, { roughness: 0.9 }),
+      treeCoords.length
+    );
+    const canopyInst = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(1.18, 0.55, 0.55, 7),
+      makeMat(0x059669, { roughness: 0.85 }),
+      treeCoords.length
+    );
     treeCoords.forEach(([tx, tz], idx) => {
-      const tree = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 1.3, 6), trunkMat);
-      trunk.position.y = 0.65;
-      trunk.castShadow = true;
-      const canopy = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.15 + (idx % 3) * 0.2, 0.55, 0.55, 8),
-        canopyMat
-      );
-      canopy.position.y = 1.45;
-      canopy.castShadow = true;
-      tree.add(trunk, canopy);
-      tree.position.set(tx, 0, tz);
-      scene.add(tree);
+      dummy.position.set(tx, 0.65, tz);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      trunkInst.setMatrixAt(idx, dummy.matrix);
+
+      const s = 0.9 + (idx % 3) * 0.14;
+      dummy.position.set(tx, 1.45, tz);
+      dummy.scale.set(s, 1, s);
+      dummy.updateMatrix();
+      canopyInst.setMatrixAt(idx, dummy.matrix);
+    });
+    trunkInst.instanceMatrix.needsUpdate = true;
+    canopyInst.instanceMatrix.needsUpdate = true;
+    scene.add(trunkInst, canopyInst);
+
+    // Shared baked contact-shadow disc material (zero-cost grounding on mobile!)
+    const contactShadowGeo = new THREE.CircleGeometry(1.85, 16);
+    const contactShadowMat = new THREE.MeshBasicMaterial({
+      color: 0x020617,
+      transparent: true,
+      opacity: 0.26,
+      depthWrite: false,
     });
 
-    // Build 8 Interactive 3D Station Landmarks + Clickable Hit Meshes
+    // 8 Interactive Station Landmarks
     const stationBeacons: THREE.Mesh[] = [];
     const floatingProps: { mesh: THREE.Object3D; baseY: number; speed: number; phase: number }[] = [];
     const clickableMeshes: THREE.Object3D[] = [];
+    const padSegs = profile.tier === 'eco' ? 14 : 22;
 
     stations.forEach((st, idx) => {
       const pt = roadCurve.getPointAt(st.roadT);
       const tan = roadCurve.getTangentAt(st.roadT).normalize();
       const side = idx % 2 === 0 ? 1 : -1;
-      const offset = new THREE.Vector3(-tan.z, 0, tan.x).multiplyScalar(2.65 * side);
       const group = new THREE.Group();
-      group.position.set(pt.x + offset.x, 0, pt.z + offset.z);
+      group.position.set(pt.x - tan.z * 2.65 * side, 0, pt.z + tan.x * 2.65 * side);
 
-      // Station Pad
+      if (!profile.shadows) {
+        const sh = new THREE.Mesh(contactShadowGeo, contactShadowMat);
+        sh.rotation.x = -Math.PI / 2;
+        sh.position.y = 0.02;
+        group.add(sh);
+      }
+
       const pad = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.55, 1.7, 0.22, 24),
-        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })
+        new THREE.CylinderGeometry(1.55, 1.7, 0.22, padSegs),
+        makeMat(0xf8fafc, { roughness: 0.6 })
       );
       pad.position.y = 0.11;
-      pad.receiveShadow = true;
+      pad.receiveShadow = profile.shadows;
       pad.userData = { stationIndex: idx };
       group.add(pad);
       clickableMeshes.push(pad);
 
-      // Colored Accent Ring
+      const accentColor = new THREE.Color(st.accentHex).getHex();
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(1.48, 0.08, 10, 32),
-        new THREE.MeshStandardMaterial({
-          color: new THREE.Color(st.accentHex),
-          emissive: new THREE.Color(st.accentHex),
-          emissiveIntensity: 0.45,
-        })
+        new THREE.TorusGeometry(1.48, 0.08, 6, padSegs),
+        makeMat(accentColor, { emissive: accentColor, emissiveIntensity: 0.4 })
       );
       ring.rotation.x = Math.PI / 2;
       ring.position.y = 0.24;
       group.add(ring);
 
-      // Unique Low-Poly Landmark per Station!
       if (st.landmark === 'vault') {
-        const vault = new THREE.Mesh(
-          new THREE.BoxGeometry(1.5, 1.3, 1.3),
-          new THREE.MeshStandardMaterial({ color: 0x065f46, metalness: 0.35, roughness: 0.4 })
-        );
+        const vault = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.3, 1.3), makeMat(0x065f46, { metalness: 0.3 }));
         vault.position.y = 0.86;
-        vault.castShadow = true;
+        vault.castShadow = profile.shadows;
         vault.userData = { stationIndex: idx };
         const coin = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.65, 0.65, 0.16, 24),
-          new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.65, roughness: 0.25 })
+          new THREE.CylinderGeometry(0.65, 0.65, 0.16, 16),
+          makeMat(0xfbbf24, { metalness: 0.6 })
         );
         coin.rotation.x = Math.PI / 2;
         coin.position.y = 2.3;
-        coin.castShadow = true;
         group.add(vault, coin);
         clickableMeshes.push(vault);
         floatingProps.push({ mesh: coin, baseY: 2.3, speed: 2.0, phase: idx });
@@ -250,31 +387,19 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
         const heights = [2.1, 1.5, 1.35, 0.65];
         const colors = [0x008751, 0x10b981, 0x0ea5e9, 0xf59e0b];
         heights.forEach((h, pIdx) => {
-          const pipe = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.24, 0.24, h, 14),
-            new THREE.MeshStandardMaterial({ color: colors[pIdx], roughness: 0.4 })
-          );
+          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, h, 10), makeMat(colors[pIdx]));
           pipe.position.set(-0.75 + pIdx * 0.5, 0.22 + h / 2, 0);
-          pipe.castShadow = true;
           pipe.userData = { stationIndex: idx };
           group.add(pipe);
           clickableMeshes.push(pipe);
         });
       } else if (st.landmark === 'home') {
-        const walls = new THREE.Mesh(
-          new THREE.BoxGeometry(1.4, 1.0, 1.2),
-          new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 })
-        );
+        const walls = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.0, 1.2), makeMat(0xfef3c7));
         walls.position.y = 0.72;
-        walls.castShadow = true;
         walls.userData = { stationIndex: idx };
-        const roof = new THREE.Mesh(
-          new THREE.ConeGeometry(1.18, 0.8, 4),
-          new THREE.MeshStandardMaterial({ color: 0x008751, roughness: 0.6 })
-        );
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(1.18, 0.8, 4), makeMat(0x008751));
         roof.position.y = 1.62;
         roof.rotation.y = Math.PI / 4;
-        roof.castShadow = true;
         group.add(walls, roof);
         clickableMeshes.push(walls);
       } else if (st.landmark === 'councils') {
@@ -282,50 +407,32 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
           const ang = (r / 6) * Math.PI * 2;
           const hut = new THREE.Mesh(
             new THREE.BoxGeometry(0.42, 0.45 + (r % 2) * 0.2, 0.42),
-            new THREE.MeshStandardMaterial({ color: r % 2 === 0 ? 0x8b5cf6 : 0xa78bfa, roughness: 0.5 })
+            makeMat(r % 2 === 0 ? 0x8b5cf6 : 0xa78bfa)
           );
           hut.position.set(Math.cos(ang) * 0.75, 0.45, Math.sin(ang) * 0.75);
-          hut.castShadow = true;
           hut.userData = { stationIndex: idx };
           group.add(hut);
           clickableMeshes.push(hut);
         }
       } else if (st.landmark === 'builders') {
-        // Blue Zobe Water Tank + Green Tractor
-        const leg = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.18, 0.24, 1.2, 10),
-          new THREE.MeshStandardMaterial({ color: 0x64748b })
-        );
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.2, 8), makeMat(0x64748b));
         leg.position.set(-0.4, 0.8, 0);
-        const tank = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.65, 0.65, 0.75, 16),
-          new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 })
-        );
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.75, 12), makeMat(0x0284c7));
         tank.position.set(-0.4, 1.65, 0);
-        tank.castShadow = true;
         tank.userData = { stationIndex: idx };
-        const tractor = new THREE.Mesh(
-          new THREE.BoxGeometry(0.75, 0.5, 0.55),
-          new THREE.MeshStandardMaterial({ color: 0x16a34a })
-        );
+        const tractor = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.5, 0.55), makeMat(0x16a34a));
         tractor.position.set(0.6, 0.48, 0.3);
-        tractor.castShadow = true;
         group.add(leg, tank, tractor);
         clickableMeshes.push(tank);
       } else if (st.landmark === 'fog') {
         const cloudGroup = new THREE.Group();
-        const cloudMat = new THREE.MeshStandardMaterial({
-          color: 0xf59e0b,
-          emissive: 0x92400e,
-          emissiveIntensity: 0.35,
-          roughness: 0.5,
-        });
+        const cloudMat = makeMat(0xf59e0b, { emissive: 0x92400e, emissiveIntensity: 0.3 });
         [
           [0, 1.5, 0, 0.62],
           [-0.5, 1.35, 0.2, 0.45],
           [0.52, 1.38, -0.15, 0.48],
         ].forEach(([cx, cy, cz, cr]) => {
-          const puff = new THREE.Mesh(new THREE.SphereGeometry(cr, 14, 12), cloudMat);
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(cr, 10, 8), cloudMat);
           puff.position.set(cx, cy, cz);
           puff.userData = { stationIndex: idx };
           cloudGroup.add(puff);
@@ -334,56 +441,34 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
         group.add(cloudGroup);
         floatingProps.push({ mesh: cloudGroup, baseY: 0.15, speed: 1.7, phase: idx });
       } else if (st.landmark === 'detour') {
-        // Stylized Mini Plane + Green Patrol Vehicle
         const plane = new THREE.Group();
-        const body = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.14, 0.14, 1.3, 10),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
-        );
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.3, 8), makeMat(0xffffff));
         body.rotation.z = Math.PI / 2;
-        const wing = new THREE.Mesh(
-          new THREE.BoxGeometry(0.35, 0.06, 1.45),
-          new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.4 })
-        );
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.06, 1.45), makeMat(0xf43f5e));
         plane.add(body, wing);
         plane.position.y = 1.9;
-        plane.userData = { stationIndex: idx };
-        const suv = new THREE.Mesh(
-          new THREE.BoxGeometry(0.95, 0.5, 0.55),
-          new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.5 })
-        );
+        const suv = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.5, 0.55), makeMat(0x15803d));
         suv.position.y = 0.5;
-        suv.castShadow = true;
         suv.userData = { stationIndex: idx };
         group.add(plane, suv);
         clickableMeshes.push(suv);
         floatingProps.push({ mesh: plane, baseY: 1.9, speed: 2.2, phase: idx });
       } else {
-        // Citizen Power Hall + Golden Ballot Box
-        const hall = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.85, 0.95, 1.0, 8),
-          new THREE.MeshStandardMaterial({ color: 0x008751, roughness: 0.45 })
-        );
+        const hall = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, 1.0, 8), makeMat(0x008751));
         hall.position.y = 0.72;
-        hall.castShadow = true;
         hall.userData = { stationIndex: idx };
         const dome = new THREE.Mesh(
-          new THREE.SphereGeometry(0.82, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-          new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.45, roughness: 0.3 })
+          new THREE.SphereGeometry(0.82, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+          makeMat(0xfbbf24, { metalness: 0.4 })
         );
         dome.position.y = 1.22;
         group.add(hall, dome);
         clickableMeshes.push(hall);
       }
 
-      // Completion Flag Beacon above each station
       const beacon = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.28, 0),
-        new THREE.MeshStandardMaterial({
-          color: 0xfbbf24,
-          emissive: 0xd97706,
-          emissiveIntensity: 0.5,
-        })
+        makeMat(0xfbbf24, { emissive: 0xd97706, emissiveIntensity: 0.45 })
       );
       beacon.position.y = 2.95;
       group.add(beacon);
@@ -392,31 +477,28 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       scene.add(group);
     });
 
-    // Cute 3D Emerald Naira Explorer Truck (drives along road!)
+    // Cute 3D Emerald Naira Explorer Truck
     const truck = new THREE.Group();
-    const chassis = new THREE.Mesh(
-      new THREE.BoxGeometry(0.92, 0.46, 1.55),
-      new THREE.MeshStandardMaterial({ color: 0x008751, roughness: 0.35 })
-    );
+    if (!profile.shadows) {
+      const truckShadow = new THREE.Mesh(new THREE.CircleGeometry(0.95, 12), contactShadowMat);
+      truckShadow.rotation.x = -Math.PI / 2;
+      truckShadow.position.y = 0.04;
+      truck.add(truckShadow);
+    }
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.46, 1.55), makeMat(0x008751));
     chassis.position.y = 0.44;
-    chassis.castShadow = true;
-
-    const cab = new THREE.Mesh(
-      new THREE.BoxGeometry(0.82, 0.42, 0.68),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
-    );
+    chassis.castShadow = profile.shadows;
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.42, 0.68), makeMat(0xffffff));
     cab.position.set(0, 0.84, 0.28);
-    cab.castShadow = true;
-
     const cargoCoin = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.36, 0.36, 0.14, 20),
-      new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.7, roughness: 0.2 })
+      new THREE.CylinderGeometry(0.36, 0.36, 0.14, 14),
+      makeMat(0xfbbf24, { metalness: 0.65 })
     );
     cargoCoin.rotation.z = Math.PI / 2;
     cargoCoin.position.set(0, 0.94, -0.35);
 
-    const wheelGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.16, 14);
-    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
+    const wheelGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.16, 10);
+    const wheelMat = makeMat(0x0f172a);
     const wheels: THREE.Mesh[] = [];
     [
       [-0.5, 0.22, 0.46],
@@ -433,7 +515,7 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     truck.add(chassis, cab, cargoCoin);
     scene.add(truck);
 
-    // Interactive Drag Orbit + Click Raycasting
+    // Interactive Drag Orbit + Tap Raycasting
     let orbitYaw = 0.42;
     let orbitPitch = 0.56;
     let isDragging = false;
@@ -453,8 +535,8 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       if (!isDragging) return;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
-      if (Math.abs(dx) + Math.abs(dy) > 4) dragMoved = true;
-      orbitYaw -= dx * 0.007;
+      if (Math.abs(dx) + Math.abs(dy) > 5) dragMoved = true;
+      orbitYaw -= dx * 0.0075;
       orbitPitch = Math.max(0.28, Math.min(1.08, orbitPitch + dy * 0.005));
       lastX = e.clientX;
       lastY = e.clientY;
@@ -476,88 +558,138 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     };
 
     renderer.domElement.style.touchAction = 'none';
-    renderer.domElement.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
+    renderer.domElement.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
 
-    // Resize Observer
+    // ResizeObserver + Off-screen IntersectionObserver Sleep (0% GPU when scrolled away!)
+    let isVisible = true;
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(container);
+
     const ro = new ResizeObserver(() => {
       if (!container) return;
-      const w = container.clientWidth || 320;
-      const h = container.clientHeight || 300;
-      camera.aspect = w / h;
+      viewW = container.clientWidth || 320;
+      viewH = container.clientHeight || 250;
+      camera.aspect = viewW / viewH;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(viewW, viewH, false);
     });
     ro.observe(container);
 
-    // Smooth 60fps Animation Loop
+    // Pre-allocated scratch objects (ZERO per-frame heap allocations -> zero GC jank!)
+    const _truckPos = new THREE.Vector3();
+    const _aheadPos = new THREE.Vector3();
+    const _camGoal = new THREE.Vector3();
+    const _lookTarget = new THREE.Vector3();
+    const _skyTarget = new THREE.Color();
+
     let currentT = stations[targetIndexRef.current]?.roadT ?? 0.04;
-    const lookTarget = new THREE.Vector3();
     let rafId = 0;
-    const clock = new THREE.Clock();
+    let lastFrameTs = performance.now();
+    let elapsed = 0;
+    const minFrameIntervalMs = 1000 / profile.targetFps;
 
-    const animate = () => {
+    // Closed-Loop Adaptive DPR Governor state
+    let emaFrameMs = 16.6;
+    let frameSampleCount = 0;
+
+    const animate = (nowTs: number) => {
       rafId = requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
 
-      // Update theme sky smoothly
-      const desiredSky = isDarkRef.current ? 0x0b1613 : 0xdff5ec;
-      (scene.background as THREE.Color).lerp(new THREE.Color(desiredSky), 0.08);
+      // Pause rendering when scrolled off-screen or browser tab is backgrounded
+      if (!isVisible || document.hidden) {
+        lastFrameTs = nowTs;
+        return;
+      }
+
+      const rawDeltaMs = nowTs - lastFrameTs;
+      // Frame pacing on low-end Android prevents GPU thermal throttling & micro-stutter
+      if (rawDeltaMs < minFrameIntervalMs - 1.5) return;
+      lastFrameTs = nowTs;
+
+      const dt = Math.min(0.05, Math.max(0.004, rawDeltaMs / 1000));
+      elapsed += dt;
+
+      // Adaptive Dynamic Resolution Governor (measures frame time every 24 frames)
+      emaFrameMs = emaFrameMs * 0.88 + rawDeltaMs * 0.12;
+      frameSampleCount += 1;
+      if (frameSampleCount >= 24) {
+        frameSampleCount = 0;
+        if (emaFrameMs > 34 && currentDpr > profile.minDpr) {
+          currentDpr = Math.max(profile.minDpr, Number((currentDpr - 0.12).toFixed(2)));
+          renderer.setPixelRatio(currentDpr);
+          renderer.setSize(viewW, viewH, false);
+        } else if (emaFrameMs < 18 && currentDpr < profile.maxDpr) {
+          currentDpr = Math.min(profile.maxDpr, Number((currentDpr + 0.08).toFixed(2)));
+          renderer.setPixelRatio(currentDpr);
+          renderer.setSize(viewW, viewH, false);
+        }
+      }
+
+      // Smooth sky color transition (zero allocation)
+      _skyTarget.setHex(isDarkRef.current ? 0x0b1613 : 0xdff5ec);
+      (scene.background as THREE.Color).lerp(_skyTarget, Math.min(1, dt * 5));
       if (scene.fog instanceof THREE.Fog) scene.fog.color.copy(scene.background as THREE.Color);
 
-      // Drive Naira Explorer Truck smoothly toward active station along the 3D road
+      // Frame-rate-independent exponential smoothing for the driving truck
       const targetT = stations[targetIndexRef.current]?.roadT ?? 0.04;
       const diff = targetT - currentT;
-      currentT += diff * 0.065;
+      currentT += diff * (1 - Math.exp(-4.2 * dt));
       const clampedT = Math.max(0.01, Math.min(0.985, currentT));
 
-      const truckPos = roadCurve.getPointAt(clampedT);
-      const aheadPos = roadCurve.getPointAt(Math.min(0.995, clampedT + 0.018));
-      truck.position.set(truckPos.x, 0.06, truckPos.z);
-      truck.lookAt(aheadPos.x, 0.06, aheadPos.z);
+      roadCurve.getPointAt(clampedT, _truckPos);
+      roadCurve.getPointAt(Math.min(0.995, clampedT + 0.018), _aheadPos);
+      truck.position.set(_truckPos.x, 0.06, _truckPos.z);
+      truck.lookAt(_aheadPos.x, 0.06, _aheadPos.z);
 
-      // Spin wheels & cargo coin
-      const wheelSpin = Math.abs(diff) * 24 + 0.015;
-      wheels.forEach((w) => {
-        w.rotation.x += wheelSpin;
-      });
-      cargoCoin.rotation.y = elapsed * 2.2;
+      const wheelSpin = Math.abs(diff) * 28 + dt * 1.1;
+      for (let i = 0; i < wheels.length; i++) wheels[i].rotation.x += wheelSpin;
+      cargoCoin.rotation.y = elapsed * 2.1;
 
-      // Animate floating landmarks & station completion beacons
-      floatingProps.forEach((fp) => {
-        fp.mesh.position.y = fp.baseY + Math.sin(elapsed * fp.speed + fp.phase) * 0.18;
-        fp.mesh.rotation.y = elapsed * 0.8 + fp.phase;
-      });
+      for (let i = 0; i < floatingProps.length; i++) {
+        const fp = floatingProps[i];
+        fp.mesh.position.y = fp.baseY + Math.sin(elapsed * fp.speed + fp.phase) * 0.16;
+        fp.mesh.rotation.y = elapsed * 0.75 + fp.phase;
+      }
 
-      stationBeacons.forEach((b, i) => {
+      for (let i = 0; i < stationBeacons.length; i++) {
+        const b = stationBeacons[i];
         const done = completedRef.current.has(stations[i].id);
         const isCurrent = i === targetIndexRef.current;
-        b.rotation.y = elapsed * (isCurrent ? 3.2 : 1.4);
-        b.position.y = 2.95 + Math.sin(elapsed * 2.6 + i) * 0.14;
-        const mat = b.material as THREE.MeshStandardMaterial;
+        b.rotation.y = elapsed * (isCurrent ? 3.0 : 1.3);
+        b.position.y = 2.95 + Math.sin(elapsed * 2.4 + i) * 0.13;
+        const mat = b.material as THREE.MeshLambertMaterial | THREE.MeshStandardMaterial;
         mat.color.setHex(done ? 0x10b981 : isCurrent ? 0xfbbf24 : 0x94a3b8);
         mat.emissive.setHex(done ? 0x059669 : isCurrent ? 0xd97706 : 0x334155);
-        b.scale.setScalar(isCurrent ? 1.25 : 0.9);
-      });
+        b.scale.setScalar(isCurrent ? 1.22 : 0.9);
+      }
 
-      // Smooth Isometric Camera Orbit following the Naira Truck
-      const camDist = width < 480 ? 14.5 : 13.0;
-      const desiredCamX = truckPos.x + Math.sin(orbitYaw) * Math.cos(orbitPitch) * camDist;
-      const desiredCamY = Math.max(3.4, Math.sin(orbitPitch) * camDist + 1.4);
-      const desiredCamZ = truckPos.z + Math.cos(orbitYaw) * Math.cos(orbitPitch) * camDist;
-
-      camera.position.lerp(new THREE.Vector3(desiredCamX, desiredCamY, desiredCamZ), 0.07);
-      lookTarget.lerp(new THREE.Vector3(truckPos.x, 1.05, truckPos.z), 0.09);
-      camera.lookAt(lookTarget);
+      // Smooth Isometric Camera Orbit
+      const camDist = viewW < 480 ? 14.2 : 12.8;
+      _camGoal.set(
+        _truckPos.x + Math.sin(orbitYaw) * Math.cos(orbitPitch) * camDist,
+        Math.max(3.4, Math.sin(orbitPitch) * camDist + 1.4),
+        _truckPos.z + Math.cos(orbitYaw) * Math.cos(orbitPitch) * camDist
+      );
+      const camAlpha = 1 - Math.exp(-5.0 * dt);
+      camera.position.lerp(_camGoal, camAlpha);
+      _lookTarget.lerp(_truckPos.set(_truckPos.x, 1.05, _truckPos.z), camAlpha);
+      camera.lookAt(_lookTarget);
 
       renderer.render(scene, camera);
     };
 
-    animate();
+    rafId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(rafId);
+      io.disconnect();
       ro.disconnect();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
@@ -571,11 +703,11 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       });
       renderer.dispose();
     };
-  }, [stations]);
+  }, [stations, perfMode]);
 
   if (webglError) {
     return (
-      <div className="flex h-[260px] items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-950/60 p-4 text-center text-xs text-emerald-100">
+      <div className="flex h-[240px] items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-950/60 p-4 text-center text-xs text-emerald-100">
         3D WebGL is unavailable on this browser — use the interactive station buttons below to play the A–Z Money Journey!
       </div>
     );
@@ -583,11 +715,19 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-emerald-500/25 bg-[#0b1613] shadow-sm">
-      <div ref={mountRef} className="h-[250px] w-full cursor-grab active:cursor-grabbing sm:h-[340px]" />
+      <div ref={mountRef} className="h-[240px] w-full cursor-grab active:cursor-grabbing sm:h-[340px]" />
       <div className="pointer-events-none absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-emerald-200 backdrop-blur-md">
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-        <span>3D Money Road · Drag to Orbit · Tap Any Station</span>
+        <span>Drag to Orbit · Tap Any Station</span>
       </div>
+      <button
+        type="button"
+        onClick={() => setPerfMode((m) => (m === 'auto' ? 'eco' : 'auto'))}
+        title="Toggle Eco Smooth mode for small Android phones"
+        className="touch-press absolute top-2.5 right-2.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-1 font-mono-num text-[9.5px] font-bold text-emerald-200 backdrop-blur-md hover:bg-black/80"
+      >
+        ⚡ {activeTierLabel}
+      </button>
     </div>
   );
 };

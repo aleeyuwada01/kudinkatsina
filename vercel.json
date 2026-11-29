@@ -12,7 +12,7 @@
   },
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|data/|manifest\\.json).*)",
+      "source": "/((?!api/|assets/|data/|images/|media/|favicon\\.svg|og-preview\\.jpg|manifest\\.json).*)",
       "destination": "/index.html"
     }
   ],

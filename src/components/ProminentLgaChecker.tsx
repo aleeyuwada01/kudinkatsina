@@ -37,6 +37,7 @@ import { downloadLgaPosterPng, type LgaPosterTheme } from '../utils/lgaPosterCan
 import { SourcePills } from './SourcePills';
 import { type CurrencyMode, formatMoneyBn } from '../utils/format';
 import { haptics } from '../utils/haptics';
+import { trackEvent } from '../utils/tracker';
 
 interface ProminentLgaCheckerProps {
   currencyMode: CurrencyMode;
@@ -498,7 +499,10 @@ export const ProminentLgaChecker: React.FC<ProminentLgaCheckerProps> = ({
               {/* Native WhatsApp / Social Share */}
               <button
                 type="button"
-                onClick={handleNativeShare}
+                onClick={() => {
+                  trackEvent('card_share', 'lgas', `LGA Card: ${lga.name}`);
+                  handleNativeShare();
+                }}
                 className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-[#008751] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#006b3f]"
               >
                 <Share2 className="h-3.5 w-3.5" />
@@ -509,7 +513,10 @@ export const ProminentLgaChecker: React.FC<ProminentLgaCheckerProps> = ({
               <button
                 type="button"
                 disabled={posterDownloading}
-                onClick={handleDownloadPoster}
+                onClick={() => {
+                  trackEvent('card_download', 'lgas', `LGA Poster: ${lga.name}`);
+                  handleDownloadPoster();
+                }}
                 className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-[#008751]/50 bg-emerald-50 px-3 py-2 text-xs font-bold text-[#006b3f] hover:bg-emerald-100 dark:border-white/10 dark:bg-white/[0.05] dark:text-emerald-300"
               >
                 <Download className="h-3.5 w-3.5" />
@@ -521,6 +528,9 @@ export const ProminentLgaChecker: React.FC<ProminentLgaCheckerProps> = ({
                 type="button"
                 onClick={() => {
                   haptics.tap();
+                  if (!showFoiDraft) {
+                    trackEvent('foi_draft', 'lgas', `FOI Draft: ${lga.name}`);
+                  }
                   setShowFoiDraft((v) => !v);
                 }}
                 className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-[#008751] dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300"

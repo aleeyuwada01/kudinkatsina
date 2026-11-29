@@ -15,6 +15,17 @@ interface ApiResponse {
   end: () => void;
 }
 
+interface GeoResult {
+  country: string;
+  region: string;
+  city: string;
+  lat: number | null;
+  lng: number | null;
+}
+
+// Warm-instance in-memory IP geo cache (zero latency on repeat events from same visitor)
+const geoCache = new Map<string, GeoResult>();
+
 function getHeader(req: ApiRequest, name: string): string {
   const val = req.headers[name] ?? req.headers[name.toLowerCase()];
   if (Array.isArray(val)) return val[0] || '';
@@ -39,10 +50,78 @@ function detectBrowser(ua: string): string {
 
 function safeDecode(val: string): string {
   try {
-    return decodeURIComponent(val);
+    return decodeURIComponent(val).trim();
   } catch {
-    return val;
+    return val.trim();
   }
+}
+
+function isPrivateIp(ip: string): boolean {
+  if (!ip || ip === 'unknown' || ip === '::1' || ip === '127.0.0.1') return true;
+  if (ip.startsWith('10.') || ip.startsWith('192.168.') || ip.startsWith('::ffff:127.')) return true;
+  if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(ip)) return true;
+  return false;
+}
+
+async function resolveGeo(req: ApiRequest, ip: string, tzHint: string): Promise<GeoResult> {
+  // 1. Primary: Vercel Edge & Cloudflare native geolocation headers (0ms)
+  const hdrCountry = (getHeader(req, 'x-vercel-ip-country') || getHeader(req, 'cf-ipcountry') || '').trim();
+  const hdrRegion = safeDecode(getHeader(req, 'x-vercel-ip-country-region') || getHeader(req, 'cf-region') || '');
+  const hdrCity = safeDecode(getHeader(req, 'x-vercel-ip-city') || getHeader(req, 'cf-ipcity') || '');
+  const hdrLat = parseFloat(getHeader(req, 'x-vercel-ip-latitude') || getHeader(req, 'cf-iplatitude'));
+  const hdrLng = parseFloat(getHeader(req, 'x-vercel-ip-longitude') || getHeader(req, 'cf-iplongitude'));
+
+  if (hdrCountry && hdrCity) {
+    return {
+      country: hdrCountry,
+      region: hdrRegion,
+      city: hdrCity,
+      lat: Number.isFinite(hdrLat) ? hdrLat : null,
+      lng: Number.isFinite(hdrLng) ? hdrLng : null,
+    };
+  }
+
+  // 2. Fallback: Fast cached GeoJS lookup for public IPs missing city/coords
+  if (!isPrivateIp(ip)) {
+    const cached = geoCache.get(ip);
+    if (cached) return cached;
+
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 1400);
+      const r = await fetch(`https://get.geojs.io/v1/ip/geo/${encodeURIComponent(ip)}.json`, {
+        signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      if (r.ok) {
+        const g = (await r.json()) as Record<string, string>;
+        const lat = parseFloat(g.latitude || '');
+        const lng = parseFloat(g.longitude || '');
+        const resolved: GeoResult = {
+          country: (g.country_code || hdrCountry || 'Unknown').trim(),
+          region: (g.region || hdrRegion || '').trim(),
+          city: (g.city || hdrCity || 'Unknown').trim(),
+          lat: Number.isFinite(lat) ? lat : Number.isFinite(hdrLat) ? hdrLat : null,
+          lng: Number.isFinite(lng) ? lng : Number.isFinite(hdrLng) ? hdrLng : null,
+        };
+        if (geoCache.size > 500) geoCache.clear();
+        geoCache.set(ip, resolved);
+        return resolved;
+      }
+    } catch {
+      // Ignore geo fallback timeout
+    }
+  }
+
+  // 3. Graceful fallback using any available header or timezone clue
+  const fallbackCity = hdrCity || (tzHint.includes('/') ? tzHint.split('/').pop()?.replace(/_/g, ' ') || 'Unknown' : 'Unknown');
+  return {
+    country: hdrCountry || (tzHint === 'Africa/Lagos' ? 'NG' : 'Unknown'),
+    region: hdrRegion || '',
+    city: fallbackCity,
+    lat: Number.isFinite(hdrLat) ? hdrLat : null,
+    lng: Number.isFinite(hdrLng) ? hdrLng : null,
+  };
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
@@ -65,7 +144,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   let body: Record<string, unknown> = {};
   try {
-    body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : ((req.body as Record<string, unknown>) || {});
+    if (typeof req.body === 'string') {
+      body = JSON.parse(req.body || '{}');
+    } else if (req.body && typeof (req.body as { toString?: unknown }).toString === 'function' && !('session_id' in (req.body as object)) && !('event_type' in (req.body as object))) {
+      const asStr = String(req.body);
+      body = asStr.startsWith('{') ? JSON.parse(asStr) : ((req.body as Record<string, unknown>) || {});
+    } else {
+      body = (req.body as Record<string, unknown>) || {};
+    }
   } catch {
     res.status(400).json({ error: 'Invalid JSON payload' });
     return;
@@ -79,11 +165,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     .digest('hex')
     .slice(0, 16);
 
-  const country = getHeader(req, 'x-vercel-ip-country') || 'NG';
-  const region = safeDecode(getHeader(req, 'x-vercel-ip-country-region') || '');
-  const city = safeDecode(getHeader(req, 'x-vercel-ip-city') || 'Unknown');
-  const latRaw = parseFloat(getHeader(req, 'x-vercel-ip-latitude'));
-  const lngRaw = parseFloat(getHeader(req, 'x-vercel-ip-longitude'));
+  const geo = await resolveGeo(req, forwarded, String(body.timezone || ''));
 
   const row = {
     session_id: String(body.session_id || 'anon').slice(0, 64),
@@ -91,11 +173,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     page_path: String(body.page_path || '/').slice(0, 160),
     tab_id: String(body.tab_id || 'simple').slice(0, 40),
     action_detail: String(body.action_detail || '').slice(0, 160),
-    country: country.slice(0, 32),
-    region: region.slice(0, 64),
-    city: city.slice(0, 64),
-    latitude: Number.isFinite(latRaw) ? latRaw : null,
-    longitude: Number.isFinite(lngRaw) ? lngRaw : null,
+    country: geo.country.slice(0, 32),
+    region: geo.region.slice(0, 64),
+    city: geo.city.slice(0, 64),
+    latitude: geo.lat,
+    longitude: geo.lng,
     device_type: detectDevice(ua),
     browser: detectBrowser(ua),
     referrer: String(body.referrer || '').slice(0, 200),
@@ -120,7 +202,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       return;
     }
 
-    res.status(200).json({ ok: true, stored: true });
+    res.status(200).json({ ok: true, stored: true, geo: { city: row.city, region: row.region, country: row.country } });
   } catch {
     res.status(200).json({ ok: false, stored: false });
   }

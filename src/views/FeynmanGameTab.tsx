@@ -136,6 +136,8 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     const clamped = Math.max(0, Math.min(FEYNMAN_STATIONS.length - 1, idx));
     haptics.tap();
     setActiveIndex(clamped);
+    const target = FEYNMAN_STATIONS[clamped];
+    trackEvent('feynman_play', 'learn', `Stop ${clamped + 1}: ${target.heritageTagEn}`);
   };
 
   const handleAnswer = (optIdx: number) => {
@@ -144,11 +146,15 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     if (optIdx === station.quiz.correctIndex) {
       haptics.success();
       if (!alreadySolved) {
-        setCompletedIds((prev) => [...prev, station.id]);
+        const nextCompleted = [...completedIds, station.id];
+        setCompletedIds(nextCompleted);
         setStreak((s) => s + 1);
         setCelebrateTick((t) => t + 1);
+        if (nextCompleted.length === FEYNMAN_STATIONS.length) {
+          trackEvent('feynman_complete', 'learn', 'Completed 8/8 Katsina Landmarks (800/800)');
+        }
       }
-      trackEvent('feynman_quiz', 'learn', `Solved ${station.id} (${station.letters})`);
+      trackEvent('feynman_quiz', 'learn', `Solved ${station.heritageTagEn} (${station.letters})`);
     } else {
       haptics.tap();
       if (!alreadySolved) setStreak(0);

@@ -32,6 +32,7 @@ import { SITE_DISPLAY_URL, type ShareCardSector } from '../data/shareCardsData';
 import { SITE_VISUALS } from '../data/projectVisuals';
 import { SourcePills } from '../components/SourcePills';
 import { haptics } from '../utils/haptics';
+import { trackEvent } from '../utils/tracker';
 
 const THEMES: { id: DecidePosterTheme; label: string; dot: string }[] = [
   { id: 'carbon', label: 'Carbon Dark', dot: 'bg-[#12151c] border-emerald-400' },
@@ -191,6 +192,7 @@ export const DailyDecideTab: React.FC = () => {
     try {
       await downloadDecidePosterPng(card, { theme, lang });
       haptics.success();
+      trackEvent('daily_poster_download', 'decide', `Day #${card.cardNumber} (${card.electionTrack}): ${card.baseCard.statHighlight}`);
     } finally {
       setBusyId(null);
     }
@@ -211,11 +213,13 @@ export const DailyDecideTab: React.FC = () => {
       if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ title: live.decideBannerEn, text: caption, files: [file] });
         haptics.success();
+        trackEvent('daily_poster_share', 'decide', `Day #${card.cardNumber} (${card.electionTrack}): ${card.baseCard.statHighlight}`);
         return;
       }
       await downloadDecidePosterPng(card, { theme, lang });
       window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, '_blank', 'noopener,noreferrer');
       haptics.success();
+      trackEvent('daily_poster_share', 'decide', `WhatsApp Day #${card.cardNumber}: ${card.baseCard.statHighlight}`);
     } catch {
       // Cancelled
     } finally {

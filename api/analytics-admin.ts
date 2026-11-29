@@ -50,7 +50,7 @@ function constantTimeEquals(a: string, b: string): boolean {
 
 const TAB_LABELS: Record<string, string> = {
   simple: 'Overview',
-  learn: 'Learn A–Z (3D)',
+  learn: 'Learn A–Z (3D Game)',
   decide: 'Daily Decide',
   cards: 'Share Cards (111)',
   lgas: '34-LGA Map',
@@ -109,7 +109,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const params = new URLSearchParams({
     select: '*',
     order: 'created_at.desc',
-    limit: '2500',
+    limit: '3000',
   });
   if (sinceIso) {
     params.append('created_at', `gte.${sinceIso}`);
@@ -140,10 +140,28 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       string,
       { country: string; region: string; city: string; count: number; lat: number | null; lng: number | null }
     > = {};
+    const countryCounts: Record<string, number> = {};
     const deviceCounts: Record<string, number> = { mobile: 0, tablet: 0, desktop: 0 };
     const browserCounts: Record<string, number> = {};
-    const timelineBuckets: Record<string, number> = {};
+    const timelineBuckets: Record<string, { sortKey: string; label: string; count: number }> = {};
     const topLgaCounts: Record<string, number> = {};
+    const topCardCounts: Record<string, number> = {};
+    const topGameCounts: Record<string, number> = {};
+    const topAiCounts: Record<string, number> = {};
+
+    const engagement = {
+      cardDownloads: 0,
+      cardShares: 0,
+      dailyPosters: 0,
+      gamePlays: 0,
+      quizzesSolved: 0,
+      gameCompletions: 0,
+      aiQuestions: 0,
+      lgaChecks: 0,
+      foiDrafts: 0,
+      dataDownloads: 0,
+      projectInspects: 0,
+    };
 
     for (const r of rows) {
       const ts = new Date(r.created_at).getTime();
@@ -155,15 +173,21 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
       const tabKey = r.tab_id || 'simple';
       tabCounts[tabKey] = (tabCounts[tabKey] || 0) + 1;
-
       eventTypeCounts[r.event_type] = (eventTypeCounts[r.event_type] || 0) + 1;
 
+      // Location & Country breakdown
       const country = r.country || 'Unknown';
       const city = r.city || 'Unknown';
       const region = r.region || '';
+      countryCounts[country] = (countryCounts[country] || 0) + 1;
+
       const locKey = `${country}|${city}`;
       if (!locationMap[locKey]) {
         locationMap[locKey] = { country, region, city, count: 0, lat: r.latitude, lng: r.longitude };
+      } else {
+        if (locationMap[locKey].lat === null && r.latitude !== null) locationMap[locKey].lat = r.latitude;
+        if (locationMap[locKey].lng === null && r.longitude !== null) locationMap[locKey].lng = r.longitude;
+        if (!locationMap[locKey].region && region) locationMap[locKey].region = region;
       }
       locationMap[locKey].count += 1;
 
@@ -173,16 +197,63 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       const br = r.browser || 'Other';
       browserCounts[br] = (browserCounts[br] || 0) + 1;
 
-      // Timeline bucket (hourly for 24h, daily for 7d/30d/all)
+      // Chronologically accurate timeline bucket (fixes 24h midnight wraparound sorting bug!)
       const d = new Date(r.created_at);
-      const bucket =
-        range === '24h'
-          ? `${String(d.getUTCHours()).padStart(2, '0')}:00`
-          : `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-      timelineBuckets[bucket] = (timelineBuckets[bucket] || 0) + 1;
+      const ymd = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+      const hh = String(d.getUTCHours()).padStart(2, '0');
+      const sortKey = range === '24h' ? `${ymd} ${hh}:00` : ymd;
+      const label = range === '24h' ? `${hh}:00` : ymd;
+      if (!timelineBuckets[sortKey]) {
+        timelineBuckets[sortKey] = { sortKey, label, count: 0 };
+      }
+      timelineBuckets[sortKey].count += 1;
 
-      if (r.event_type === 'lga_check' && r.action_detail) {
-        topLgaCounts[r.action_detail] = (topLgaCounts[r.action_detail] || 0) + 1;
+      // Feature Engagement Aggregations ("What People Enjoy Most")
+      const detail = (r.action_detail || '').trim();
+      switch (r.event_type) {
+        case 'card_download':
+          engagement.cardDownloads += 1;
+          if (detail) topCardCounts[detail] = (topCardCounts[detail] || 0) + 1;
+          break;
+        case 'card_share':
+          engagement.cardShares += 1;
+          if (detail) topCardCounts[detail] = (topCardCounts[detail] || 0) + 1;
+          break;
+        case 'daily_poster_download':
+        case 'daily_poster_share':
+          engagement.dailyPosters += 1;
+          if (detail) topCardCounts[detail] = (topCardCounts[detail] || 0) + 1;
+          break;
+        case 'feynman_play':
+          engagement.gamePlays += 1;
+          if (detail) topGameCounts[detail] = (topGameCounts[detail] || 0) + 1;
+          break;
+        case 'feynman_quiz':
+          engagement.quizzesSolved += 1;
+          if (detail) topGameCounts[detail] = (topGameCounts[detail] || 0) + 1;
+          break;
+        case 'feynman_complete':
+          engagement.gameCompletions += 1;
+          break;
+        case 'ai_chat':
+          engagement.aiQuestions += 1;
+          if (detail) topAiCounts[detail] = (topAiCounts[detail] || 0) + 1;
+          break;
+        case 'lga_check':
+          engagement.lgaChecks += 1;
+          if (detail) topLgaCounts[detail] = (topLgaCounts[detail] || 0) + 1;
+          break;
+        case 'foi_draft':
+          engagement.foiDrafts += 1;
+          break;
+        case 'data_download':
+          engagement.dataDownloads += 1;
+          break;
+        case 'project_inspect':
+          engagement.projectInspects += 1;
+          break;
+        default:
+          break;
       }
     }
 
@@ -192,7 +263,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     const topLocations = Object.values(locationMap)
       .sort((a, b) => b.count - a.count)
-      .slice(0, 20);
+      .slice(0, 25);
+
+    const countryBreakdown = Object.entries(countryCounts)
+      .map(([country, count]) => ({ country, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 12);
 
     const topActions = Object.entries(eventTypeCounts)
       .map(([eventType, count]) => ({ eventType, count }))
@@ -203,9 +279,24 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       .sort((a, b) => b.count - a.count)
       .slice(0, 10);
 
-    const timeline = Object.entries(timelineBuckets)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([bucket, count]) => ({ bucket, count }));
+    const topCards = Object.entries(topCardCounts)
+      .map(([item, count]) => ({ item, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8);
+
+    const topGameStations = Object.entries(topGameCounts)
+      .map(([item, count]) => ({ item, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8);
+
+    const topAiQuestions = Object.entries(topAiCounts)
+      .map(([item, count]) => ({ item, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8);
+
+    const timeline = Object.values(timelineBuckets)
+      .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
+      .map(({ label, count }) => ({ bucket: label, count }));
 
     res.status(200).json({
       ok: true,
@@ -219,16 +310,21 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         topPage: topPages[0]?.label || 'Overview',
         topCity: topLocations[0] ? `${topLocations[0].city}, ${topLocations[0].country}` : 'None yet',
       },
+      engagement,
       topPages,
       topLocations,
+      countryBreakdown,
       topActions,
       topLgas,
+      topCards,
+      topGameStations,
+      topAiQuestions,
       deviceBreakdown: Object.entries(deviceCounts).map(([device, count]) => ({ device, count })),
       browserBreakdown: Object.entries(browserCounts)
         .map(([browser, count]) => ({ browser, count }))
         .sort((a, b) => b.count - a.count),
       timeline,
-      recentEvents: rows.slice(0, 60),
+      recentEvents: rows.slice(0, 80),
     });
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Analytics query failed' });

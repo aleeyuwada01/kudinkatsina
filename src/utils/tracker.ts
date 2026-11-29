@@ -27,8 +27,14 @@ export type TrackEventType =
   | 'lga_check'
   | 'ai_chat'
   | 'card_download'
+  | 'card_share'
+  | 'daily_poster_download'
+  | 'daily_poster_share'
   | 'foi_draft'
+  | 'data_download'
+  | 'feynman_play'
   | 'feynman_quiz'
+  | 'feynman_complete'
   | 'project_inspect';
 
 export function trackEvent(
@@ -37,8 +43,20 @@ export function trackEvent(
   actionDetail?: string
 ): void {
   if (typeof window === 'undefined') return;
-  // Never track the hidden admin dashboard itself
-  if (window.location.pathname.startsWith('/eagle-eye')) return;
+  // Never track the hidden Eagle Eye admin dashboard itself
+  if (
+    window.location.pathname.startsWith('/eagle-eye') ||
+    window.location.search.includes('admin=eagle-eye')
+  ) {
+    return;
+  }
+
+  let tz = '';
+  try {
+    tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch {
+    tz = '';
+  }
 
   const payload = {
     session_id: getSessionId(),
@@ -48,14 +66,15 @@ export function trackEvent(
     action_detail: (actionDetail || '').slice(0, 160),
     referrer: (document.referrer || '').slice(0, 200),
     viewport: `${window.innerWidth}x${window.innerHeight}`,
+    timezone: tz.slice(0, 64),
   };
 
   try {
     const body = JSON.stringify(payload);
-    if (navigator.sendBeacon) {
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
       const blob = new Blob([body], { type: 'application/json' });
-      navigator.sendBeacon('/api/track', blob);
-      return;
+      const queued = navigator.sendBeacon('/api/track', blob);
+      if (queued) return;
     }
     fetch('/api/track', {
       method: 'POST',

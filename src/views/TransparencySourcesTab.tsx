@@ -10,6 +10,7 @@ import { useTheme } from '../components/ThemeContext';
 import { getChartTokens } from '../utils/chartTheme';
 import { downloadTextFile } from '../utils/format';
 import { haptics } from '../utils/haptics';
+import { trackEvent } from '../utils/tracker';
 
 export const TransparencySourcesTab: React.FC = () => {
   const { isDark } = useTheme();
@@ -55,11 +56,13 @@ export const TransparencySourcesTab: React.FC = () => {
 
   const exportJson = () => {
     haptics.success();
+    trackEvent('data_download', 'transparency', 'Full OSINT Ledger JSON');
     downloadTextFile('kudinkatsina_osint_ledger_2023_2026.json', JSON.stringify(LEDGER_DATA, null, 2), 'application/json');
   };
 
   const exportProjectsCsv = () => {
     haptics.success();
+    trackEvent('data_download', 'transparency', 'Projects Audit CSV');
     const headers = ['id', 'name', 'sector', 'zone', 'lgas', 'year', 'disclosed_cost_bn', 'implied_unit_cost_bn', 'unit_label', 'contractor', 'status', 'verification', 'open_questions', 'source_ids'];
     const lines = [headers.join(',')];
     LEDGER_DATA.projects.forEach((p) => {
@@ -134,10 +137,10 @@ export const TransparencySourcesTab: React.FC = () => {
             <button onClick={exportProjectsCsv} className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-950 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-300">
               <FileSpreadsheet className="h-3.5 w-3.5" /> Projects CSV
             </button>
-            <a href="/data/lga_monthly_faac_2024_2026.csv" download onClick={() => haptics.success()} className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-300">
+            <a href="/data/lga_monthly_faac_2024_2026.csv" download onClick={() => { haptics.success(); trackEvent('data_download', 'transparency', '34-LGA Monthly FAAC CSV'); }} className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-300">
               <Download className="h-3.5 w-3.5" /> 34-LGA Monthly
             </a>
-            <a href="/data/state_monthly_faac_2024_2026.csv" download onClick={() => haptics.success()} className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-300">
+            <a href="/data/state_monthly_faac_2024_2026.csv" download onClick={() => { haptics.success(); trackEvent('data_download', 'transparency', 'State Monthly FAAC CSV'); }} className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-300">
               <Download className="h-3.5 w-3.5" /> State Monthly
             </a>
           </div>

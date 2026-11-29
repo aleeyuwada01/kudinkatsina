@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { LEDGER_DATA } from '../data/ledgerData';
 import { findLgaBySlug, lgaSlug, type LgaItem } from '../utils/lgaInsights';
+import { trackEvent } from '../utils/tracker';
 
 const STORAGE_KEY = 'kudinkatsina-my-lga-v1';
 const DEFAULT_LGA = 'Katsina';
@@ -57,7 +58,11 @@ function subscribe(cb: () => void) {
 
 export function setMyLgaName(name: string) {
   if (!LEDGER_DATA.lgas.some((l) => l.name === name)) return;
+  const changed = current !== name;
   current = name;
+  if (changed) {
+    trackEvent('lga_check', 'lgas', name);
+  }
   try {
     localStorage.setItem(STORAGE_KEY, name);
   } catch {

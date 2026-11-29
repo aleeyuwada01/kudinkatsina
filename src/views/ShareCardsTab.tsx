@@ -29,6 +29,7 @@ import {
 import { SITE_VISUALS } from '../data/projectVisuals';
 import { SourcePills } from '../components/SourcePills';
 import { haptics } from '../utils/haptics';
+import { trackEvent } from '../utils/tracker';
 
 const SECTORS: ('All' | ShareCardSector)[] = [
   'All',
@@ -157,6 +158,7 @@ export const ShareCardsTab: React.FC = () => {
     try {
       await downloadShareCardPng(card, allCards.length, { theme: posterTheme, lang });
       haptics.success();
+      trackEvent('card_download', 'cards', `${card.id} (${card.sector}): ${card.statHighlight}`);
     } finally {
       setBusyCardId(null);
     }
@@ -177,6 +179,7 @@ export const ShareCardsTab: React.FC = () => {
           files: [file],
         });
         haptics.success();
+        trackEvent('card_share', 'cards', `${card.id} (${card.sector}): ${card.statHighlight}`);
         return;
       }
       if (typeof navigator !== 'undefined' && navigator.share) {
@@ -186,12 +189,14 @@ export const ShareCardsTab: React.FC = () => {
           url: `https://${SITE_DISPLAY_URL}`,
         });
         haptics.success();
+        trackEvent('card_share', 'cards', `${card.id} (${card.sector}): ${card.statHighlight}`);
         return;
       }
       // Desktop fallback: download PNG AND open WhatsApp share text
       await downloadShareCardPng(card, allCards.length, { theme: posterTheme, lang });
       window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, '_blank', 'noopener,noreferrer');
       haptics.success();
+      trackEvent('card_share', 'cards', `WhatsApp ${card.id}: ${card.statHighlight}`);
     } catch {
       // User cancelled share sheet
     } finally {
@@ -204,6 +209,7 @@ export const ShareCardsTab: React.FC = () => {
     navigator.clipboard?.writeText(caption).catch(() => undefined);
     setCopiedId(card.id);
     haptics.success();
+    trackEvent('card_share', 'cards', `Copy ${card.id}: ${card.statHighlight}`);
     window.setTimeout(() => setCopiedId(null), 1800);
   };
 

@@ -168,7 +168,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             </p>
 
             {/* LIVE TICKING TIMER — days drop by one automatically at midnight (WAT) */}
-            <div className="mt-3 flex flex-wrap items-center gap-2" role="timer" aria-label={`${govCountdown.totalDaysLeft} days to the Katsina governorship election`}>
+            <div className="mt-3 grid max-w-sm grid-cols-4 gap-1.5 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:gap-2" role="timer" aria-label={`${govCountdown.totalDaysLeft} days to the Katsina governorship election`}>
               {[
                 { label: 'Days', value: String(govCountdown.totalDaysLeft), strong: true },
                 { label: 'Hrs', value: pad2(govCountdown.rollover.hours), strong: false },
@@ -177,21 +177,21 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               ].map((t) => (
                 <div
                   key={t.label}
-                  className={`flex min-w-[52px] flex-col items-center rounded-xl border px-2.5 py-1.5 ${
+                  className={`flex min-w-0 flex-col items-center rounded-xl border px-1.5 py-1.5 sm:min-w-[54px] sm:px-2.5 ${
                     t.strong
                       ? 'border-[#008751]/45 bg-[#008751]/10'
                       : 'border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/[0.04]'
                   }`}
                 >
-                  <span className="font-mono-num text-lg leading-none font-bold text-slate-950 tabular-nums dark:text-white">
+                  <span className="font-mono-num text-base leading-none font-bold text-slate-950 tabular-nums sm:text-lg dark:text-white">
                     {t.value}
                   </span>
-                  <span className="mt-1 text-[9px] font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                  <span className="mt-1 text-[8.5px] font-semibold tracking-wider text-slate-500 uppercase sm:text-[9px] dark:text-slate-400">
                     {t.label}
                   </span>
                 </div>
               ))}
-              <span className="ml-1 max-w-[210px] text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+              <span className="col-span-4 mt-1 text-[11px] leading-snug text-slate-500 sm:ml-1 sm:mt-0 sm:max-w-[210px] dark:text-slate-400">
                 Next daily card unlocks at midnight (WAT) · polls open 8:30 AM
               </span>
             </div>

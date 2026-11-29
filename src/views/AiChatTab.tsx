@@ -88,7 +88,7 @@ const SafeMarkdown: React.FC<{ text: string }> = ({ text }) => {
 
   const lines = text.split('\n');
   return (
-    <div className="space-y-2 text-[13.5px] leading-relaxed text-slate-800 dark:text-slate-100">
+    <div className="space-y-2 break-words text-[13px] leading-relaxed text-slate-800 sm:text-[13.5px] dark:text-slate-100">
       {lines.map((rawLine, i) => {
         const line = rawLine.trimEnd();
         if (!line.trim()) return <div key={i} className="h-1" />;
@@ -492,37 +492,37 @@ export const AiChatTab: React.FC = () => {
   );
 
   return (
-    <div className="animate-tab-in flex flex-col gap-4 xl:h-[calc(100vh-120px)] xl:flex-row">
+    <div className="animate-tab-in flex h-[calc(100dvh-134px)] flex-col gap-4 sm:h-[calc(100dvh-148px)] xl:h-[calc(100vh-120px)] xl:flex-row">
       {/* DESKTOP LEFT SIDEBAR: 114+ Pre-Built Prompts with Load More */}
       <aside className="civic-card hidden w-[340px] shrink-0 flex-col overflow-hidden rounded-2xl p-4 xl:flex">
         {renderPromptLibrary(false)}
       </aside>
 
       {/* MAIN CHATGPT-STYLE CONVERSATION WORKSPACE */}
-      <section className="civic-card relative flex min-h-[72vh] flex-1 flex-col overflow-hidden rounded-2xl xl:min-h-0">
-        {/* Clean Minimal ChatGPT Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-white/85 px-3.5 py-2.5 backdrop-blur-md sm:px-5 dark:border-white/[0.08] dark:bg-[#111318]/90">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#008751] text-white shadow-xs">
-              <Sparkles className="h-4 w-4" />
+      <section className="civic-card relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
+        {/* Clean Minimal ChatGPT Top Bar (Single Calm Row on 320px+ Phones) */}
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-white/90 px-3 py-2 backdrop-blur-md sm:px-5 sm:py-2.5 dark:border-white/[0.08] dark:bg-[#111318]/90">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#008751] text-white shadow-xs sm:h-8 sm:w-8 sm:rounded-xl">
+              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-editorial text-sm font-bold text-slate-950 dark:text-white">
+                <span className="font-editorial truncate text-[13px] font-bold text-slate-950 sm:text-sm dark:text-white">
                   KudinKatsina AI
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-[#006b3f] dark:text-emerald-300">
+                <span className="hidden items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-[#006b3f] sm:inline-flex dark:text-emerald-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                   {geminiOnline ? 'Gemini Live' : 'Smart Verified AI'}
                 </span>
               </div>
-              <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
+              <div className="hidden text-[10.5px] text-slate-500 sm:block dark:text-slate-400">
                 25 Primary Sources · 34 LGAs · 26 Projects · Hausa &amp; English
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             {/* Mobile / Tablet 114+ Prompts Drawer Trigger */}
             <button
               type="button"
@@ -530,19 +530,20 @@ export const AiChatTab: React.FC = () => {
                 haptics.select();
                 setMobilePromptsOpen(true);
               }}
-              className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-[#006b3f] xl:hidden dark:text-emerald-300"
+              className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-2 py-1 text-[11px] font-bold text-[#006b3f] sm:px-2.5 sm:py-1.5 xl:hidden dark:text-emerald-300"
             >
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>{allPrompts.length} Prompts</span>
+              <BookOpen className="h-3.5 w-3.5 shrink-0" />
+              <span>{allPrompts.length}</span>
+              <span className="hidden sm:inline">Prompts</span>
             </button>
 
-            {/* Language Switcher */}
-            <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-0.5 text-[10.5px] dark:border-white/10 dark:bg-white/[0.05]">
+            {/* Compact Language Switcher */}
+            <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-0.5 text-[10px] sm:text-[10.5px] dark:border-white/10 dark:bg-white/[0.05]">
               {(
                 [
                   ['auto', 'Auto'],
                   ['en', 'EN'],
-                  ['ha', 'Hausa'],
+                  ['ha', 'HA'],
                 ] as const
               ).map(([code, lbl]) => (
                 <button
@@ -552,7 +553,7 @@ export const AiChatTab: React.FC = () => {
                     haptics.tap();
                     setLang(code);
                   }}
-                  className={`rounded-lg px-2 py-1 font-semibold transition ${
+                  className={`rounded-lg px-1.5 py-1 font-semibold transition sm:px-2 ${
                     lang === code
                       ? 'bg-white text-slate-950 shadow-xs dark:bg-white/15 dark:text-white'
                       : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
@@ -571,7 +572,7 @@ export const AiChatTab: React.FC = () => {
                 haptics.tap();
                 setShowKeyPanel((v) => !v);
               }}
-              className={`touch-press flex h-8 w-8 items-center justify-center rounded-xl border transition ${
+              className={`touch-press hidden h-8 w-8 items-center justify-center rounded-xl border transition sm:flex ${
                 showKeyPanel || sessionApiKey
                   ? 'border-[#008751] bg-emerald-500/15 text-[#006b3f] dark:text-emerald-300'
                   : 'border-slate-200 bg-white text-slate-500 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-slate-400'
@@ -589,7 +590,7 @@ export const AiChatTab: React.FC = () => {
                   haptics.tap();
                   setMessages([]);
                 }}
-                className="touch-press inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+                className="touch-press inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 sm:px-2.5 sm:py-1.5 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
               >
                 <MessageSquarePlus className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">New</span>
@@ -811,8 +812,8 @@ export const AiChatTab: React.FC = () => {
                 }}
                 placeholder={
                   isHausaUi
-                    ? 'Tambayi KudinKatsina AI (misali: "Nawa Daura ta karɓa?")...'
-                    : 'Message KudinKatsina AI (e.g. "How much did Daura LGA get?" or "Compare road costs")...'
+                    ? 'Tambayi KudinKatsina AI (misali: Daura LGA)...'
+                    : 'Ask KudinKatsina AI anything...'
                 }
                 className="max-h-32 min-h-[36px] flex-1 resize-none bg-transparent py-1.5 text-[13.5px] text-slate-950 placeholder:text-slate-400 focus:outline-none dark:text-white"
               />

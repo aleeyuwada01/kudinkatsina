@@ -47,32 +47,32 @@ export const SectionVisualBanner: React.FC<SectionVisualBannerProps> = ({
       <div className="absolute inset-0 bg-gradient-to-r from-[#06130e]/95 via-[#091a14]/75 to-[#091a14]/40" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/25" />
 
-      <div className="relative z-10 flex min-h-[164px] flex-col justify-between gap-3 p-4 sm:min-h-[176px] sm:p-5">
+      <div className="relative z-10 flex min-h-[126px] flex-col justify-between gap-2.5 p-3.5 sm:min-h-[168px] sm:gap-3 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-bold tracking-wide uppercase ring-1 backdrop-blur-md ${pillStyle}`}>
+          <span className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide uppercase ring-1 backdrop-blur-md sm:py-1 sm:text-[10.5px] ${pillStyle}`}>
             {icon}
-            <span>{eyebrow}</span>
+            <span className="truncate">{eyebrow}</span>
           </span>
-          <span className="rounded-full bg-black/45 px-2.5 py-0.5 text-[10px] font-medium text-white/75 backdrop-blur-sm">
+          <span className="hidden rounded-full bg-black/45 px-2.5 py-0.5 text-[10px] font-medium text-white/75 backdrop-blur-sm sm:inline-flex">
             Illustrative editorial visual
           </span>
         </div>
 
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <h2 className="font-editorial text-lg font-extrabold leading-tight text-white sm:text-2xl">
+            <h2 className="font-editorial text-base font-extrabold leading-snug text-white sm:text-2xl">
               {title}
             </h2>
-            <p className="mt-1 line-clamp-2 max-w-2xl text-xs text-slate-200/90 sm:text-[13px]">
+            <p className="mt-0.5 line-clamp-2 max-w-2xl text-[11.5px] text-slate-200/90 sm:mt-1 sm:text-[13px]">
               {subtitle}
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             {metricValue && (
-              <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-black/55 px-3 py-1.5 backdrop-blur-md sm:block sm:text-right">
-                {metricLabel && <div className="text-[9.5px] font-semibold uppercase tracking-wide text-slate-300">{metricLabel}</div>}
-                <div className="font-mono-num text-sm font-extrabold text-emerald-300 sm:text-base">{metricValue}</div>
+              <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-black/55 px-2.5 py-1 backdrop-blur-md sm:block sm:px-3 sm:py-1.5 sm:text-right">
+                {metricLabel && <div className="text-[9px] font-semibold uppercase tracking-wide text-slate-300 sm:text-[9.5px]">{metricLabel}</div>}
+                <div className="font-mono-num text-xs font-extrabold text-emerald-300 sm:text-base">{metricValue}</div>
               </div>
             )}
             {sourceIds && sourceIds.length > 0 && (

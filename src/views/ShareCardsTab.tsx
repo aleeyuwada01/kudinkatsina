@@ -212,7 +212,7 @@ export const ShareCardsTab: React.FC = () => {
   return (
     <div className="animate-tab-in space-y-6">
       {/* VIRAL CIVIC SHARE CARDS HERO STUDIO */}
-      <section className="relative overflow-hidden rounded-3xl border border-emerald-500/30 bg-[#041d14] p-5 text-white shadow-lg sm:p-7">
+      <section className="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-[#041d14] p-4 text-white shadow-lg sm:rounded-3xl sm:p-7">
         <img
           src={SITE_VISUALS.shareCardsBg}
           alt="Deep emerald and gold geometric civic poster studio backdrop"
@@ -222,19 +222,19 @@ export const ShareCardsTab: React.FC = () => {
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#03160f]/92 via-[#042318]/80 to-[#063222]/85" />
 
-        <div className="relative z-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-          <div className="space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-200">
-                <Puzzle className="h-3.5 w-3.5" />
-                {allCards.length} VERIFIED “DID YOU KNOW?” PUZZLE CARDS
+        <div className="relative z-10 flex flex-col justify-between gap-4 sm:gap-5 lg:flex-row lg:items-center">
+          <div className="space-y-2 sm:space-y-2.5">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-200 sm:px-3 sm:py-1 sm:text-xs">
+                <Puzzle className="h-3.5 w-3.5 shrink-0" />
+                {allCards.length} VERIFIED “DID YOU KNOW?” CARDS
               </span>
-              <span className="font-mono-num rounded-full border border-amber-400/35 bg-amber-500/20 px-3 py-1 text-[11px] font-bold text-amber-200">
+              <span className="font-mono-num hidden rounded-full border border-amber-400/35 bg-amber-500/20 px-3 py-1 text-[11px] font-bold text-amber-200 sm:inline-flex">
                 1080×1350 HD PNG · {SITE_DISPLAY_URL}
               </span>
             </div>
 
-            <h1 className="font-editorial text-2xl font-bold tracking-tight text-white sm:text-4xl">
+            <h1 className="font-editorial text-xl font-bold tracking-tight text-white sm:text-4xl">
               {isHa
                 ? 'Katunan Wayar Da Kai (111+) — Sauke, Raba & Tambayi Gaskiya'
                 : 'Civic Know-How Puzzle Cards (111+) — Download & Share to Spark Reasoning'}

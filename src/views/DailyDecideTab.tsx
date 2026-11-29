@@ -237,7 +237,7 @@ export const DailyDecideTab: React.FC = () => {
   return (
     <div className="animate-tab-in space-y-6">
       {/* OFFICIAL INEC 2027 COUNTDOWN HEADER */}
-      <section className="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-[#042419] p-5 text-white shadow-lg sm:p-7">
+      <section className="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-[#042419] p-4 text-white shadow-lg sm:p-7">
         <img
           src={SITE_VISUALS.dailyDecideBg}
           alt="Nigerian emerald and golden African unity geometric background"
@@ -246,16 +246,16 @@ export const DailyDecideTab: React.FC = () => {
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#031f15]/90 via-[#042b1d]/75 to-[#063826]/85" />
-        <div className="relative z-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <KatsinaCrestSvg className="h-10 w-10 shrink-0" />
-              <NigerianFlagSvg className="h-7 w-11 shrink-0" />
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+        <div className="relative z-10 flex flex-col justify-between gap-4 sm:gap-5 lg:flex-row lg:items-start">
+          <div className="space-y-2.5 sm:space-y-3">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <KatsinaCrestSvg className="h-8 w-8 shrink-0 sm:h-10 sm:w-10" />
+              <NigerianFlagSvg className="h-6 w-9 shrink-0 sm:h-7 sm:w-11" />
+              <div className="min-w-0">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300 sm:text-[11px]">
                   {schedule.sourceLabel} · {schedule.pollingWindow}
                 </div>
-                <h1 className="font-editorial text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                <h1 className="font-editorial text-xl font-bold tracking-tight text-white sm:text-3xl">
                   {isHa
                     ? `Kwanaki ${countdown.totalDaysLeft} Zuwa Zaɓe — Katunan "Yi Shawara" Na Kullum`
                     : `${countdown.totalDaysLeft} Days To Election — Daily "Decide" Poster Deck`}

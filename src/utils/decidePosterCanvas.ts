@@ -481,7 +481,7 @@ export function drawKenteStrip(ctx: CanvasRenderingContext2D, x: number, y: numb
  */
 export async function renderDecidePosterToBlob(
   card: DailyDecideCard,
-  options: { theme: DecidePosterTheme; lang: 'en' | 'ha' }
+  options: { theme: DecidePosterTheme; lang: 'en' | 'ha'; nowMs?: number }
 ): Promise<Blob> {
   if (typeof document !== 'undefined' && document.fonts?.ready) {
     try {
@@ -491,6 +491,7 @@ export async function renderDecidePosterToBlob(
     }
   }
 
+  const nowMs = options.nowMs ?? Date.now();
   const W = 1080;
   const H = 1350;
   const canvas = document.createElement('canvas');
@@ -500,8 +501,8 @@ export async function renderDecidePosterToBlob(
   const p = PALETTES[options.theme];
   const isHa = options.lang === 'ha';
   const schedule = INEC_2027_ELECTIONS[card.electionTrack];
-  // Re-computed at the exact moment of download/share so the day count & date are NEVER stale
-  const live = resolveLiveDecideStamp(card);
+  // Re-computed from the live election timer at the exact moment of preview/download/share
+  const live = resolveLiveDecideStamp(card, nowMs);
   const fontMain = '"Instrument Sans", "Plus Jakarta Sans", system-ui, sans-serif';
   const fontMono = '"IBM Plex Mono", ui-monospace, monospace';
 
@@ -528,7 +529,8 @@ export async function renderDecidePosterToBlob(
   ctx.fillText('KATSINA STATE · DECIDE 2027', pad + 92, 78);
   ctx.fillStyle = p.muted;
   ctx.font = `600 18px ${fontMono}`;
-  ctx.fillText(`${schedule.sourceLabel.toUpperCase()} · ${live.postDateLabelEn.toUpperCase()}`, pad + 92, 110);
+  const headerSub = `${schedule.sourceLabel.toUpperCase()} · ${live.cardPositionLabel} · ${(isHa ? live.postDateLabelHa : live.postDateLabelEn).toUpperCase()}`;
+  ctx.fillText(headerSub, pad + 92, 110);
 
   // Official Nigerian Flag top-right
   drawNigerianFlag(ctx, W - pad - 102, 62, 102, 62);
@@ -543,40 +545,40 @@ export async function renderDecidePosterToBlob(
   ctx.strokeStyle = p.countdownBorder;
   ctx.stroke();
 
-  // Giant Days Left Numeral on left of banner
+  // Giant Days Left Numeral on left of banner (matches live election timer)
   ctx.fillStyle = p.countdownAccent;
   ctx.font = `700 84px ${fontMono}`;
-  const dayStr = String(live.dayNumber);
+  const dayStr = live.isElectionDay ? '0' : String(live.dayNumber);
   ctx.fillText(dayStr, pad + 38, banY + 82);
   const numW = ctx.measureText(dayStr).width;
 
   const txtX = pad + 62 + numW;
+  const maxTxtW = W - pad - 28 - txtX;
   ctx.font = `700 32px ${fontMain}`;
-  ctx.fillText(
-    isHa
+  const bannerHeadline = live.isElectionDay
+    ? isHa
+      ? 'RANAR ZAƁE YAU — YI SHAWARA'
+      : 'ELECTION DAY TODAY — DECIDE'
+    : isHa
       ? `KWANA ${live.dayNumber} ZUWA ZAƁE — YI SHAWARA`
-      : `${live.dayNumber === 1 ? 'DAY' : 'DAYS'} TO ELECTION — DECIDE`,
-    txtX,
-    banY + 50
-  );
+      : `${live.dayNumber === 1 ? 'DAY' : 'DAYS'} TO ELECTION — DECIDE`;
+  ctx.fillText(bannerHeadline, txtX, banY + 50, maxTxtW);
+
   ctx.font = `600 20px ${fontMain}`;
-  ctx.globalAlpha = 0.9;
+  ctx.globalAlpha = 0.92;
   ctx.fillText(
-    isHa
-      ? `${schedule.labelHa} · ${schedule.displayDateHa}`
-      : `${schedule.labelEn} · ${schedule.displayDateEn}`,
+    isHa ? `${schedule.labelHa} · ${schedule.displayDateHa}` : `${schedule.labelEn} · ${schedule.displayDateEn}`,
     txtX,
-    banY + 94
+    banY + 94,
+    maxTxtW
   );
-  // Live, exact clock stamped at the moment this poster was generated
-  ctx.font = `700 18px ${fontMono}`;
-  ctx.fillText(
-    isHa
-      ? `ZAƁE YA RAGE: ${live.pollsOpenIn}${card.scheduleIndex === 0 ? ` · ${live.generatedAtLabel.toUpperCase()}` : ''}`
-      : `POLLS OPEN IN ${live.pollsOpenIn}${card.scheduleIndex === 0 ? ` · ${live.generatedAtLabel.toUpperCase()}` : ''}`,
-    txtX,
-    banY + 136
-  );
+
+  // Live election timer readout + exact download timestamp on EVERY Daily Decide poster
+  ctx.font = `700 17px ${fontMono}`;
+  const timerLine = isHa
+    ? `AGOGON ZAƁE: ${live.timerReadout} · ${live.generatedAtLabel.toUpperCase()}`
+    : `LIVE TIMER: ${live.timerReadout} · ${live.generatedAtLabel.toUpperCase()}`;
+  ctx.fillText(timerLine, txtX, banY + 136, maxTxtW);
   ctx.globalAlpha = 1;
 
   // Main Content Card
@@ -713,11 +715,13 @@ export async function downloadDecidePosterPng(
   card: DailyDecideCard,
   options: { theme: DecidePosterTheme; lang: 'en' | 'ha' }
 ): Promise<void> {
-  const blob = await renderDecidePosterToBlob(card, options);
+  const nowMs = Date.now();
+  const live = resolveLiveDecideStamp(card, nowMs);
+  const blob = await renderDecidePosterToBlob(card, { ...options, nowMs });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `kudinkatsina_${card.id.toLowerCase()}_${options.lang}.png`;
+  a.download = `kudinkatsina_decide_${card.electionTrack.slice(0, 3)}_d${String(live.dayNumber).padStart(3, '0')}_c${String(card.cardNumber).padStart(2, '0')}_${options.lang}.png`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

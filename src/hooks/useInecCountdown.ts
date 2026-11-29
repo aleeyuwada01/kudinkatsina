@@ -3,17 +3,12 @@ import { getInecCountdown, type ElectionTrack, type LiveCountdown } from '../dat
 
 export interface LiveInecTimer extends LiveCountdown {
   nowMs: number;
-  /** Time left until the next midnight in Nigeria (WAT) — when the day count drops by one. */
-  rollover: { hours: number; minutes: number; seconds: number };
 }
-
-const WAT_OFFSET_MS = 3_600_000;
-const DAY_MS = 86_400_000;
 
 /**
  * Live, self-updating INEC election countdown.
- * - `totalDaysLeft` is the calendar-day count (WAT) used by every Daily Decide card.
- * - `rollover` ticks down to the next WAT midnight, when the count becomes N-1 automatically.
+ * - `totalDaysLeft` is the calendar-day count (WAT) used by Overview, Daily Decide, and downloads.
+ * - `rollover` ticks down to the next WAT midnight, when totalDaysLeft steps down automatically.
  * Re-syncs instantly when the tab becomes visible again (e.g. phone unlocked next morning).
  */
 export function useInecCountdown(track: ElectionTrack, tickMs = 1000): LiveInecTimer {
@@ -31,18 +26,5 @@ export function useInecCountdown(track: ElectionTrack, tickMs = 1000): LiveInecT
     };
   }, [tickMs]);
 
-  return useMemo(() => {
-    const base = getInecCountdown(track, nowMs);
-    const msIntoWatDay = (nowMs + WAT_OFFSET_MS) % DAY_MS;
-    const leftSec = Math.max(0, Math.floor((DAY_MS - msIntoWatDay) / 1000));
-    return {
-      ...base,
-      nowMs,
-      rollover: {
-        hours: Math.floor(leftSec / 3600),
-        minutes: Math.floor((leftSec % 3600) / 60),
-        seconds: leftSec % 60,
-      },
-    };
-  }, [track, nowMs]);
+  return useMemo(() => ({ ...getInecCountdown(track, nowMs), nowMs }), [track, nowMs]);
 }

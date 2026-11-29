@@ -47,31 +47,61 @@ export const INEC_2027_ELECTIONS: Record<ElectionTrack, InecElectionSchedule> = 
   },
 };
 
+export const WAT_OFFSET_MS = 3_600_000;
+export const DAY_MS = 86_400_000;
+
 export interface LiveCountdown {
   totalDaysLeft: number;
   days: number;
   hours: number;
   minutes: number;
   seconds: number;
+  /** Time left until the next midnight in Nigeria (WAT) — when totalDaysLeft drops by 1. */
+  rollover: { hours: number; minutes: number; seconds: number };
+  isElectionDay: boolean;
   isElectionDayOrPast: boolean;
+}
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+export function getWatDayIndex(tsMs = Date.now()): number {
+  return Math.floor((tsMs + WAT_OFFSET_MS) / DAY_MS);
 }
 
 /**
  * Computes exact live countdown to the official INEC election date in Nigeria WAT (UTC+1).
+ * `totalDaysLeft` + `rollover` stay strictly synchronized across the Overview timer, Daily Decide
+ * timer, and every downloaded Daily Decide poster PNG.
  */
 export function getInecCountdown(track: ElectionTrack, nowMs = Date.now()): LiveCountdown {
   const targetMs = new Date(INEC_2027_ELECTIONS[track].isoDateWat).getTime();
   const diffMs = targetMs - nowMs;
 
-  if (diffMs <= 0) {
-    return { totalDaysLeft: 1, days: 0, hours: 0, minutes: 0, seconds: 0, isElectionDayOrPast: true };
-  }
+  const nowWatDay = getWatDayIndex(nowMs);
+  const targetWatDay = getWatDayIndex(targetMs);
+  const calendarDays = Math.max(0, targetWatDay - nowWatDay);
+  const isElectionDay = targetWatDay === nowWatDay;
 
-  // Exact calendar days remaining in Nigeria WAT (UTC+1)
-  const watOffsetMs = 3600 * 1000;
-  const nowWatDay = Math.floor((nowMs + watOffsetMs) / 86_400_000);
-  const targetWatDay = Math.floor((targetMs + watOffsetMs) / 86_400_000);
-  const calendarDays = Math.max(1, targetWatDay - nowWatDay);
+  const msIntoWatDay = (((nowMs + WAT_OFFSET_MS) % DAY_MS) + DAY_MS) % DAY_MS;
+  const rolloverLeftSec = Math.max(0, Math.floor((DAY_MS - msIntoWatDay) / 1000));
+  const rollover = {
+    hours: Math.floor(rolloverLeftSec / 3600),
+    minutes: Math.floor((rolloverLeftSec % 3600) / 60),
+    seconds: rolloverLeftSec % 60,
+  };
+
+  if (diffMs <= 0 || nowWatDay > targetWatDay) {
+    return {
+      totalDaysLeft: calendarDays,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      rollover,
+      isElectionDay,
+      isElectionDayOrPast: true,
+    };
+  }
 
   const totalSec = Math.floor(diffMs / 1000);
   const days = Math.floor(totalSec / 86400);
@@ -85,14 +115,17 @@ export function getInecCountdown(track: ElectionTrack, nowMs = Date.now()): Live
     hours,
     minutes,
     seconds,
+    rollover,
+    isElectionDay,
     isElectionDayOrPast: false,
   };
 }
 
 export interface DailyDecideCard {
   id: string;
-  dayNumber: number; // Counts down: e.g. 69 -> 68 -> ... -> 1
-  scheduleIndex: number; // 0 = Today's post, 1 = Tomorrow's post...
+  cardNumber: number; // 1 .. deckTotal
+  dayNumber: number; // Current live days remaining to election (synced to timer)
+  scheduleIndex: number; // 0-based position in deck
   isToday: boolean;
   postDateIso: string;
   postDateLabelEn: string;
@@ -107,82 +140,21 @@ export interface DailyDecideCard {
 }
 
 /**
- * Dynamically generates EXACTLY `totalDaysLeft` unique Daily Election Decide Cards
- * synced to INEC's official 2027 Election Timetable — one verified card per day from Today to Election Eve!
+ * Dynamically generates EXACTLY `max(1, totalDaysLeft)` unique Daily Election Decide Cards
+ * synced to INEC's official 2027 Election Timetable.
+ * Every card carries today's live election timer countdown so whichever card is downloaded
+ * or shared always shows the current, up-to-date countdown and date.
  * Leaves the original 111 Share Cards section completely untouched.
  */
 export function buildDailyDecideCards(track: ElectionTrack, nowMs = Date.now()): DailyDecideCard[] {
   const schedule = INEC_2027_ELECTIONS[track];
   const countdown = getInecCountdown(track, nowMs);
-  const cardCount = countdown.totalDaysLeft;
+  const cardCount = Math.max(1, countdown.totalDaysLeft);
 
   const basePool = buildCivicShareCards();
   const cards: DailyDecideCard[] = [];
 
-  for (let i = 0; i < cardCount; i++) {
-    const daysLeftOnThatDate = Math.max(1, cardCount - i);
-    const postDate = new Date(nowMs + i * 86_400_000);
-    const base = basePool[i % basePool.length];
-
-    const postDateLabelEn = postDate.toLocaleDateString('en-NG', {
-      timeZone: 'Africa/Lagos',
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-    const postDateLabelHa = postDate.toLocaleDateString('en-NG', {
-      timeZone: 'Africa/Lagos',
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-
-    cards.push({
-      id: `DECIDE-${track.slice(0, 3).toUpperCase()}-D${String(daysLeftOnThatDate).padStart(3, '0')}`,
-      dayNumber: daysLeftOnThatDate,
-      scheduleIndex: i,
-      isToday: i === 0,
-      postDateIso: postDate.toISOString().slice(0, 10),
-      postDateLabelEn,
-      postDateLabelHa,
-      electionTrack: track,
-      electionDateEn: schedule.displayDateEn,
-      electionDateHa: schedule.displayDateHa,
-      decideBannerEn: `${daysLeftOnThatDate} ${daysLeftOnThatDate === 1 ? 'DAY' : 'DAYS'} TO ELECTION · DECIDE`,
-      decideBannerHa: `KWANA ${daysLeftOnThatDate} ZUWA ZAƁE · YI SHAWARA`,
-      baseCard: base,
-      siteUrl: SITE_DISPLAY_URL,
-    });
-  }
-
-  return cards;
-}
-
-export interface LiveDecideStamp {
-  /** Live calendar days left (WAT) for THIS card, recomputed at the instant of render/download. */
-  dayNumber: number;
-  postDateLabelEn: string;
-  postDateLabelHa: string;
-  /** e.g. "29 Nov 2026, 00:56 WAT" — the exact moment the poster was generated. */
-  generatedAtLabel: string;
-  /** Exact clock time from this card's post moment until polls open, e.g. "69d 07h 33m". */
-  pollsOpenIn: string;
-}
-
-const pad2 = (n: number) => String(n).padStart(2, '0');
-
-/**
- * Re-computes every date-sensitive field at the moment a poster is rendered/downloaded/shared,
- * so a card downloaded tomorrow (or after leaving the tab open overnight) never shows a stale
- * day count or date. Card N in the deck = live days left - its schedule offset.
- */
-export function resolveLiveDecideStamp(card: DailyDecideCard, nowMs = Date.now()): LiveDecideStamp {
-  const live = getInecCountdown(card.electionTrack, nowMs);
-  const dayNumber = Math.max(1, live.totalDaysLeft - card.scheduleIndex);
-  const postMs = nowMs + card.scheduleIndex * 86_400_000;
-  const postDate = new Date(postMs);
-
+  const postDate = new Date(nowMs);
   const postDateLabelEn = postDate.toLocaleDateString('en-NG', {
     timeZone: 'Africa/Lagos',
     weekday: 'short',
@@ -197,7 +169,82 @@ export function resolveLiveDecideStamp(card: DailyDecideCard, nowMs = Date.now()
     year: 'numeric',
   });
 
-  const generatedAtLabel = `${new Date(nowMs).toLocaleString('en-NG', {
+  const liveDays = countdown.totalDaysLeft;
+  const bannerEn = countdown.isElectionDay
+    ? 'ELECTION DAY · DECIDE TODAY'
+    : `${liveDays} ${liveDays === 1 ? 'DAY' : 'DAYS'} TO ELECTION · DECIDE`;
+  const bannerHa = countdown.isElectionDay
+    ? 'RANAR ZAƁE YAU · YI SHAWARA'
+    : `KWANA ${liveDays} ZUWA ZAƁE · YI SHAWARA`;
+
+  for (let i = 0; i < cardCount; i++) {
+    const base = basePool[i % basePool.length];
+    cards.push({
+      id: `DECIDE-${track.slice(0, 3).toUpperCase()}-C${String(i + 1).padStart(3, '0')}`,
+      cardNumber: i + 1,
+      dayNumber: liveDays,
+      scheduleIndex: i,
+      isToday: i === 0,
+      postDateIso: postDate.toISOString().slice(0, 10),
+      postDateLabelEn,
+      postDateLabelHa,
+      electionTrack: track,
+      electionDateEn: schedule.displayDateEn,
+      electionDateHa: schedule.displayDateHa,
+      decideBannerEn: bannerEn,
+      decideBannerHa: bannerHa,
+      baseCard: base,
+      siteUrl: SITE_DISPLAY_URL,
+    });
+  }
+
+  return cards;
+}
+
+export interface LiveDecideStamp {
+  /** Live calendar days left (WAT) from the current election timer at render/download time. */
+  dayNumber: number;
+  isElectionDay: boolean;
+  isPastElection: boolean;
+  postDateLabelEn: string;
+  postDateLabelHa: string;
+  /** e.g. "29 Nov 2026, 01:48 WAT" — exact moment the poster was generated. */
+  generatedAtLabel: string;
+  /** Exact live timer string matching Overview & Daily Decide timers, e.g. "69d 22h 11m 05s". */
+  timerReadout: string;
+  decideBannerEn: string;
+  decideBannerHa: string;
+  cardPositionLabel: string;
+}
+
+/**
+ * Re-computes EVERY election countdown and date field from the live election timer (`nowMs`)
+ * at the exact instant a Daily Decide poster is previewed, downloaded, or shared — so any
+ * downloaded image stays 100% synced with the live on-screen timer and never uses static data.
+ */
+export function resolveLiveDecideStamp(card: DailyDecideCard, nowMs = Date.now()): LiveDecideStamp {
+  const live = getInecCountdown(card.electionTrack, nowMs);
+  const targetWatDay = getWatDayIndex(new Date(INEC_2027_ELECTIONS[card.electionTrack].isoDateWat).getTime());
+  const nowWatDay = getWatDayIndex(nowMs);
+  const isPastElection = nowWatDay > targetWatDay;
+  const dayNumber = live.totalDaysLeft;
+
+  const postDate = new Date(nowMs);
+  const postDateLabelEn = postDate.toLocaleDateString('en-NG', {
+    timeZone: 'Africa/Lagos',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+  const postDateLabelHa = postDate.toLocaleDateString('en-NG', {
+    timeZone: 'Africa/Lagos',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+
+  const generatedAtLabel = `${postDate.toLocaleString('en-NG', {
     timeZone: 'Africa/Lagos',
     day: 'numeric',
     month: 'short',
@@ -207,12 +254,32 @@ export function resolveLiveDecideStamp(card: DailyDecideCard, nowMs = Date.now()
     hour12: false,
   })} WAT`;
 
-  const targetMs = new Date(INEC_2027_ELECTIONS[card.electionTrack].isoDateWat).getTime();
-  const remainSec = Math.max(0, Math.floor((targetMs - postMs) / 1000));
-  const pollsOpenIn =
-    remainSec <= 0
-      ? 'TODAY'
-      : `${Math.floor(remainSec / 86400)}d ${pad2(Math.floor((remainSec % 86400) / 3600))}h ${pad2(Math.floor((remainSec % 3600) / 60))}m`;
+  const timerReadout = live.isElectionDay
+    ? 'ELECTION DAY · POLLS 8:30 AM WAT'
+    : isPastElection
+      ? 'POLLS CONCLUDED'
+      : `${dayNumber}d ${pad2(live.rollover.hours)}h ${pad2(live.rollover.minutes)}m ${pad2(live.rollover.seconds)}s (WAT)`;
 
-  return { dayNumber, postDateLabelEn, postDateLabelHa, generatedAtLabel, pollsOpenIn };
+  const decideBannerEn = live.isElectionDay
+    ? 'ELECTION DAY · DECIDE TODAY'
+    : `${dayNumber} ${dayNumber === 1 ? 'DAY' : 'DAYS'} TO ELECTION · DECIDE`;
+  const decideBannerHa = live.isElectionDay
+    ? 'RANAR ZAƁE YAU · YI SHAWARA'
+    : `KWANA ${dayNumber} ZUWA ZAƁE · YI SHAWARA`;
+
+  const cardTotal = Math.max(1, dayNumber);
+  const cardPositionLabel = `#${String(card.cardNumber).padStart(2, '0')}/${String(cardTotal).padStart(2, '0')}`;
+
+  return {
+    dayNumber,
+    isElectionDay: live.isElectionDay,
+    isPastElection,
+    postDateLabelEn,
+    postDateLabelHa,
+    generatedAtLabel,
+    timerReadout,
+    decideBannerEn,
+    decideBannerHa,
+    cardPositionLabel,
+  };
 }

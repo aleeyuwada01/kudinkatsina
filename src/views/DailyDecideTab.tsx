@@ -15,12 +15,13 @@ import {
 } from 'lucide-react';
 import {
   buildDailyDecideCards,
-  getInecCountdown,
+  getWatDayIndex,
   INEC_2027_ELECTIONS,
   resolveLiveDecideStamp,
   type DailyDecideCard,
   type ElectionTrack,
 } from '../data/dailyDecideCards';
+import { useInecCountdown } from '../hooks/useInecCountdown';
 import {
   downloadDecidePosterPng,
   renderDecidePosterToBlob,
@@ -75,16 +76,15 @@ const NigerianFlagSvg: React.FC<{ className?: string }> = ({ className = 'h-6 w-
   </svg>
 );
 
-function buildDecideCaption(card: DailyDecideCard, lang: 'en' | 'ha'): string {
+function buildDecideCaption(card: DailyDecideCard, lang: 'en' | 'ha', nowMs = Date.now()): string {
   const isHa = lang === 'ha';
   const schedule = INEC_2027_ELECTIONS[card.electionTrack];
-  const live = resolveLiveDecideStamp(card);
-  const banner = isHa
-    ? `KWANA ${live.dayNumber} ZUWA ZAƁE · YI SHAWARA`
-    : `${live.dayNumber} ${live.dayNumber === 1 ? 'DAY' : 'DAYS'} TO ELECTION · DECIDE`;
+  const live = resolveLiveDecideStamp(card, nowMs);
+  const banner = isHa ? live.decideBannerHa : live.decideBannerEn;
   return [
     `🇳🇬 ${banner}`,
     `🗓 ${isHa ? schedule.labelHa : schedule.labelEn} (${isHa ? schedule.displayDateHa : schedule.displayDateEn})`,
+    `⏱ ${isHa ? 'Agogon Zaɓe (WAT):' : 'Live Timer (WAT):'} ${live.timerReadout}`,
     '',
     `📊 ${card.baseCard.statHighlight}`,
     `"${isHa ? card.baseCard.quoteHa : card.baseCard.quote}"`,
@@ -105,7 +105,6 @@ export const DailyDecideTab: React.FC = () => {
   const [sector, setSector] = useState<'All' | ShareCardSector>('All');
   const [search, setSearch] = useState('');
   const [visibleCount, setVisibleCount] = useState(12);
-  const [nowMs, setNowMs] = useState(Date.now());
   const [busyId, setBusyId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -113,17 +112,18 @@ export const DailyDecideTab: React.FC = () => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
 
-  // Live 1-second official INEC countdown ticker
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
+  // Live 1-second official INEC countdown synced identically with Overview & card downloads
+  const countdown = useInecCountdown(track, 1000);
   const schedule = INEC_2027_ELECTIONS[track];
-  const countdown = useMemo(() => getInecCountdown(track, nowMs), [track, nowMs]);
+  const watDayKey = getWatDayIndex(countdown.nowMs);
+  const liveMinuteKey = Math.floor(countdown.nowMs / 60_000);
 
-  // Dynamically generates EXACTLY `totalDaysLeft` daily cards synced to INEC's calendar date
-  const allDailyCards = useMemo(() => buildDailyDecideCards(track, Math.floor(nowMs / 3_600_000) * 3_600_000), [track, Math.floor(nowMs / 3_600_000)]);
+  // Dynamically generates EXACTLY `max(1, totalDaysLeft)` unique cards synced to today's INEC calendar date (WAT)
+  const allDailyCards = useMemo(
+    () => buildDailyDecideCards(track, countdown.nowMs),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [track, watDayKey]
+  );
   const todayCard = allDailyCards[0];
 
   const filteredDeck = useMemo(() => {
@@ -131,16 +131,16 @@ export const DailyDecideTab: React.FC = () => {
     return allDailyCards.filter((c) => {
       if (sector !== 'All' && c.baseCard.sector !== sector) return false;
       if (!q) return true;
-      return `${c.dayNumber} day ${c.postDateLabelEn} ${c.baseCard.statHighlight} ${c.baseCard.quote} ${c.baseCard.quoteHa} ${c.baseCard.sector}`
+      return `${c.cardNumber} card ${countdown.totalDaysLeft} day ${c.postDateLabelEn} ${c.baseCard.statHighlight} ${c.baseCard.quote} ${c.baseCard.quoteHa} ${c.baseCard.sector}`
         .toLowerCase()
         .includes(q);
     });
-  }, [allDailyCards, sector, search]);
+  }, [allDailyCards, sector, search, countdown.totalDaysLeft]);
 
   const visibleDeck = useMemo(() => filteredDeck.slice(0, visibleCount), [filteredDeck, visibleCount]);
   const remaining = Math.max(0, filteredDeck.length - visibleDeck.length);
 
-  // Live preview render for HD modal
+  // Live preview render for HD modal (refreshes cleanly with the live minute & date)
   useEffect(() => {
     if (!previewCard) {
       setPreviewUrl((prev) => {
@@ -150,7 +150,7 @@ export const DailyDecideTab: React.FC = () => {
       return;
     }
     let cancelled = false;
-    setPreviewLoading(true);
+    setPreviewLoading((prev) => prev || !previewUrl);
     renderDecidePosterToBlob(previewCard, { theme, lang })
       .then((blob) => {
         if (cancelled) return;
@@ -166,7 +166,8 @@ export const DailyDecideTab: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [previewCard, theme, lang]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewCard, theme, lang, liveMinuteKey]);
 
   const handleDownload = async (card: DailyDecideCard) => {
     setBusyId(card.id);
@@ -180,12 +181,18 @@ export const DailyDecideTab: React.FC = () => {
 
   const handleShareImage = async (card: DailyDecideCard) => {
     setBusyId(card.id);
-    const caption = buildDecideCaption(card, lang);
+    const nowMs = Date.now();
+    const live = resolveLiveDecideStamp(card, nowMs);
+    const caption = buildDecideCaption(card, lang, nowMs);
     try {
-      const blob = await renderDecidePosterToBlob(card, { theme, lang });
-      const file = new File([blob], `kudinkatsina_${card.id.toLowerCase()}_${lang}.png`, { type: 'image/png' });
+      const blob = await renderDecidePosterToBlob(card, { theme, lang, nowMs });
+      const file = new File(
+        [blob],
+        `kudinkatsina_decide_${card.electionTrack.slice(0, 3)}_d${String(live.dayNumber).padStart(3, '0')}_c${String(card.cardNumber).padStart(2, '0')}_${lang}.png`,
+        { type: 'image/png' }
+      );
       if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ title: caption.split('\n')[0].replace('🇳🇬 ', ''), text: caption, files: [file] });
+        await navigator.share({ title: live.decideBannerEn, text: caption, files: [file] });
         haptics.success();
         return;
       }
@@ -207,6 +214,8 @@ export const DailyDecideTab: React.FC = () => {
   };
 
   const isHa = lang === 'ha';
+  const liveSpotlightStamp = todayCard ? resolveLiveDecideStamp(todayCard, countdown.nowMs) : null;
+  const livePreviewStamp = previewCard ? resolveLiveDecideStamp(previewCard, countdown.nowMs) : null;
 
   return (
     <div className="animate-tab-in space-y-6">
@@ -231,8 +240,8 @@ export const DailyDecideTab: React.FC = () => {
 
             <p className="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {isHa
-                ? `Wannan sabon sashe ne na musamman (ba tare da taɓa katuna 111 na baya ba) wanda ke ƙirƙirar kati ɗaya na kowace rana (${allDailyCards.length} katuna daidai da kwanakin da suka rage zuwa ${schedule.displayDateHa}) dauke da tambarin Katsina da tutar Najeriya.`
-                : `A dedicated daily countdown deck — separate from the original 111 Share Cards — automatically synced to INEC’s official 2027 timetable. Exactly ${allDailyCards.length} unique daily posters are generated (one per day until ${schedule.displayDateEn}), each stamped with the Katsina State emblem, Nigerian flag, and verified sources.`}
+                ? `Wannan sabon sashe ne na musamman (ba tare da taɓa katuna 111 na baya ba) wanda ke ƙirƙirar kati ${allDailyCards.length} daidai da kwanakin da suka rage zuwa ${schedule.displayDateHa}. Duk katunan da aka sauke suna nuna ainihin agogon zaɓen yau kai tsaye.`
+                : `A dedicated daily countdown deck — separate from the original 111 Share Cards — automatically synced to INEC’s official 2027 timetable. Exactly ${allDailyCards.length} unique posters are generated (matching the days left until ${schedule.displayDateEn}), and every download stamps the live election timer & current date.`}
             </p>
 
             {/* Election Track Switcher (Governorship vs. Presidential) */}
@@ -272,29 +281,34 @@ export const DailyDecideTab: React.FC = () => {
             </div>
           </div>
 
-          {/* Crisp Live Countdown Clock Block */}
+          {/* Crisp Live Countdown Clock Block (synced identically with Overview & card downloads) */}
           <div className="shrink-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-[#0b0d12]">
             <div className="mb-2 flex items-center justify-between gap-4 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              <span>{isHa ? 'LOKACIN DA YA RAGE (WAT)' : 'LIVE COUNTDOWN (WAT)'}</span>
+              <span>{isHa ? 'AGOGON ZAƁE NA YANZU (WAT)' : 'LIVE ELECTION TIMER (WAT)'}</span>
               <span className="font-mono-num text-[#008751] dark:text-emerald-400">{allDailyCards.length} Cards</span>
             </div>
-            <div className="grid grid-cols-4 gap-2 text-center">
+            <div className="grid grid-cols-4 gap-2 text-center" role="timer" aria-label={`${countdown.totalDaysLeft} days remaining to election`}>
               {[
-                [String(countdown.days).padStart(2, '0'), isHa ? 'Kwana' : 'Days'],
-                [String(countdown.hours).padStart(2, '0'), isHa ? 'Awa' : 'Hrs'],
-                [String(countdown.minutes).padStart(2, '0'), isHa ? 'Minti' : 'Min'],
-                [String(countdown.seconds).padStart(2, '0'), isHa ? 'Daƙiƙa' : 'Sec'],
+                [String(countdown.totalDaysLeft).padStart(2, '0'), isHa ? 'Kwana' : 'Days'],
+                [String(countdown.rollover.hours).padStart(2, '0'), isHa ? 'Awa' : 'Hrs'],
+                [String(countdown.rollover.minutes).padStart(2, '0'), isHa ? 'Minti' : 'Min'],
+                [String(countdown.rollover.seconds).padStart(2, '0'), isHa ? 'Daƙiƙa' : 'Sec'],
               ].map(([val, lbl]) => (
                 <div
                   key={lbl}
                   className="rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-white/10 dark:bg-[#14171f]"
                 >
-                  <div className="font-mono-num text-xl font-bold text-slate-950 sm:text-2xl dark:text-white">{val}</div>
+                  <div className="font-mono-num text-xl font-bold text-slate-950 tabular-nums sm:text-2xl dark:text-white">{val}</div>
                   <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                     {lbl}
                   </div>
                 </div>
               ))}
+            </div>
+            <div className="mt-2 text-center font-mono-num text-[10px] font-medium text-slate-500 dark:text-slate-400">
+              {isHa
+                ? 'Kowace siffa da aka sauke tana ɗaukar wannan agogon zaɓe na yau'
+                : 'Every downloaded card stamps this exact live election timer & date'}
             </div>
           </div>
         </div>
@@ -352,7 +366,7 @@ export const DailyDecideTab: React.FC = () => {
                 setSearch(e.target.value);
                 setVisibleCount(12);
               }}
-              placeholder={isHa ? 'Nemo rana, LGA ko fanni...' : 'Search by day #, date, LGA or sector...'}
+              placeholder={isHa ? 'Nemo kati, LGA ko fanni...' : 'Search by card #, date, LGA or sector...'}
               className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-xs font-medium text-slate-900 placeholder-slate-400 focus:border-[#008751] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/5 dark:text-white"
             />
           </div>
@@ -360,7 +374,7 @@ export const DailyDecideTab: React.FC = () => {
       </section>
 
       {/* TODAY'S DAILY POST SPOTLIGHT */}
-      {todayCard && (
+      {todayCard && liveSpotlightStamp && (
         <section className="civic-card overflow-hidden rounded-2xl border-l-4 border-l-[#008751]">
           <div className="flex flex-col justify-between gap-5 p-5 sm:p-6 lg:flex-row lg:items-center">
             <div className="space-y-2.5">
@@ -370,10 +384,10 @@ export const DailyDecideTab: React.FC = () => {
                 </span>
                 <span className="inline-flex items-center gap-1 font-mono-num text-xs font-semibold text-slate-600 dark:text-slate-300">
                   <Calendar className="h-3.5 w-3.5 text-[#008751] dark:text-emerald-400" />
-                  {todayCard.postDateLabelEn}
+                  {isHa ? liveSpotlightStamp.postDateLabelHa : liveSpotlightStamp.postDateLabelEn}
                 </span>
                 <span className="font-mono-num text-xs font-bold text-slate-900 dark:text-white">
-                  · {isHa ? todayCard.decideBannerHa : todayCard.decideBannerEn}
+                  · {isHa ? liveSpotlightStamp.decideBannerHa : liveSpotlightStamp.decideBannerEn}
                 </span>
               </div>
 
@@ -451,7 +465,14 @@ export const DailyDecideTab: React.FC = () => {
       <section className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {visibleDeck.map((card) => {
           const isBusy = busyId === card.id;
-          const caption = buildDecideCaption(card, lang);
+          const liveDays = liveSpotlightStamp ? liveSpotlightStamp.dayNumber : countdown.totalDaysLeft;
+          const liveDateLabel = liveSpotlightStamp
+            ? isHa
+              ? liveSpotlightStamp.postDateLabelHa
+              : liveSpotlightStamp.postDateLabelEn
+            : card.postDateLabelEn;
+          const liveBannerEn = liveSpotlightStamp ? liveSpotlightStamp.decideBannerEn : card.decideBannerEn;
+          const caption = buildDecideCaption(card, lang, countdown.nowMs);
           return (
             <article key={card.id} className="civic-card flex flex-col justify-between overflow-hidden rounded-2xl">
               {/* Authentic Nigerian Flag Top Bar */}
@@ -459,28 +480,34 @@ export const DailyDecideTab: React.FC = () => {
 
               <div className="flex flex-1 flex-col justify-between p-5">
                 <div className="space-y-3.5">
-                  {/* Card Top Identity: Katsina Crest + Nigerian Flag + Date */}
+                  {/* Card Top Identity: Katsina Crest + Nigerian Flag + Live Date */}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <KatsinaCrestSvg className="h-8 w-8 shrink-0" />
                       <div className="leading-tight">
                         <div className="text-[11px] font-bold text-slate-900 dark:text-white">Katsina State</div>
                         <div className="font-mono-num text-[10px] text-slate-500 dark:text-slate-400">
-                          {card.postDateLabelEn}
+                          {liveDateLabel} · #{String(card.cardNumber).padStart(2, '0')}/{allDailyCards.length}
                         </div>
                       </div>
                     </div>
                     <NigerianFlagSvg className="h-5 w-8 shrink-0" />
                   </div>
 
-                  {/* Bold INEC Countdown & DECIDE Strip */}
+                  {/* Bold Live INEC Countdown & DECIDE Strip */}
                   <div className="flex items-center justify-between gap-2 rounded-xl bg-[#008751] px-3.5 py-2.5 text-white">
                     <div>
                       <div className="font-mono-num text-lg font-bold leading-none">
-                        {card.dayNumber} {isHa ? 'KWANA' : card.dayNumber === 1 ? 'DAY' : 'DAYS'}
+                        {liveDays} {isHa ? 'KWANA' : liveDays === 1 ? 'DAY' : 'DAYS'}
                       </div>
                       <div className="mt-0.5 text-[10px] font-medium text-emerald-100">
-                        {isHa ? 'ZUWA ZAƁEN 2027' : 'TO ELECTION DAY'}
+                        {countdown.isElectionDay
+                          ? isHa
+                            ? 'RANAR ZAƁE YAU'
+                            : 'ELECTION DAY TODAY'
+                          : isHa
+                            ? 'ZUWA ZAƁEN 2027'
+                            : 'TO ELECTION DAY'}
                       </div>
                     </div>
                     <span className="rounded-lg bg-white px-2.5 py-1 font-mono-num text-xs font-extrabold tracking-wider text-[#005c37]">
@@ -564,7 +591,7 @@ export const DailyDecideTab: React.FC = () => {
                       </a>
                       <a
                         href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
-                          `${card.decideBannerEn} — ${card.baseCard.statHighlight}. Verify on https://${SITE_DISPLAY_URL} #KatsinaDecides2027`
+                          `${liveBannerEn} — ${card.baseCard.statHighlight}. Verify on https://${SITE_DISPLAY_URL} #KatsinaDecides2027`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -608,20 +635,20 @@ export const DailyDecideTab: React.FC = () => {
             }}
             className="touch-press rounded-xl bg-slate-900 px-5 py-3 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
           >
-            Load {Math.min(12, remaining)} More Days ({remaining} Left To Election Day)
+            Load {Math.min(12, remaining)} More Cards ({remaining} Left)
           </button>
           <button
             type="button"
             onClick={() => setVisibleCount(filteredDeck.length)}
             className="touch-press rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-700 dark:border-white/12 dark:bg-white/5 dark:text-slate-200"
           >
-            Show All {filteredDeck.length} Days
+            Show All {filteredDeck.length} Cards
           </button>
         </div>
       )}
 
       {/* HD 1080×1350 DECIDE POSTER PREVIEW MODAL */}
-      {previewCard && (
+      {previewCard && livePreviewStamp && (
         <div
           role="dialog"
           aria-modal="true"
@@ -635,10 +662,10 @@ export const DailyDecideTab: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-white/10">
               <div>
                 <div className="text-sm font-bold text-slate-950 dark:text-white">
-                  {previewCard.decideBannerEn} ({previewCard.postDateLabelEn})
+                  {isHa ? livePreviewStamp.decideBannerHa : livePreviewStamp.decideBannerEn} · {livePreviewStamp.cardPositionLabel}
                 </div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  1080×1350 HD PNG · Katsina Emblem + Nigerian Flag
+                  1080×1350 HD PNG · Live Timer: {livePreviewStamp.timerReadout} · {livePreviewStamp.postDateLabelEn}
                 </div>
               </div>
               <button
@@ -692,7 +719,7 @@ export const DailyDecideTab: React.FC = () => {
                   Rendering HD Poster...
                 </div>
               ) : (
-                <img src={previewUrl} alt={previewCard.decideBannerEn} className="max-h-full w-auto rounded-xl shadow-2xl object-contain" />
+                <img src={previewUrl} alt={livePreviewStamp.decideBannerEn} className="max-h-full w-auto rounded-xl shadow-2xl object-contain" />
               )}
             </div>
 

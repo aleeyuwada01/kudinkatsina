@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { ensureMapLibreWorker } from '../utils/maplibreSetup';
 import {
   Compass,
   Globe2,
@@ -416,6 +417,7 @@ export const KatsinaGlobe3D: React.FC<KatsinaGlobe3DProps> = ({
 
     let cancelled = false;
     setReady(false);
+    ensureMapLibreWorker();
 
     const initial = CAMERA_PRESETS.katsina;
     const map = new maplibregl.Map({

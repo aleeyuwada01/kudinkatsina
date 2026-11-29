@@ -125,12 +125,14 @@ export function buildDailyDecideCards(track: ElectionTrack, nowMs = Date.now()):
     const base = basePool[i % basePool.length];
 
     const postDateLabelEn = postDate.toLocaleDateString('en-NG', {
+      timeZone: 'Africa/Lagos',
       weekday: 'short',
       day: 'numeric',
       month: 'short',
       year: 'numeric',
     });
     const postDateLabelHa = postDate.toLocaleDateString('en-NG', {
+      timeZone: 'Africa/Lagos',
       day: 'numeric',
       month: 'short',
       year: 'numeric',
@@ -155,4 +157,62 @@ export function buildDailyDecideCards(track: ElectionTrack, nowMs = Date.now()):
   }
 
   return cards;
+}
+
+export interface LiveDecideStamp {
+  /** Live calendar days left (WAT) for THIS card, recomputed at the instant of render/download. */
+  dayNumber: number;
+  postDateLabelEn: string;
+  postDateLabelHa: string;
+  /** e.g. "29 Nov 2026, 00:56 WAT" — the exact moment the poster was generated. */
+  generatedAtLabel: string;
+  /** Exact clock time from this card's post moment until polls open, e.g. "69d 07h 33m". */
+  pollsOpenIn: string;
+}
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * Re-computes every date-sensitive field at the moment a poster is rendered/downloaded/shared,
+ * so a card downloaded tomorrow (or after leaving the tab open overnight) never shows a stale
+ * day count or date. Card N in the deck = live days left - its schedule offset.
+ */
+export function resolveLiveDecideStamp(card: DailyDecideCard, nowMs = Date.now()): LiveDecideStamp {
+  const live = getInecCountdown(card.electionTrack, nowMs);
+  const dayNumber = Math.max(1, live.totalDaysLeft - card.scheduleIndex);
+  const postMs = nowMs + card.scheduleIndex * 86_400_000;
+  const postDate = new Date(postMs);
+
+  const postDateLabelEn = postDate.toLocaleDateString('en-NG', {
+    timeZone: 'Africa/Lagos',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+  const postDateLabelHa = postDate.toLocaleDateString('en-NG', {
+    timeZone: 'Africa/Lagos',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+
+  const generatedAtLabel = `${new Date(nowMs).toLocaleString('en-NG', {
+    timeZone: 'Africa/Lagos',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })} WAT`;
+
+  const targetMs = new Date(INEC_2027_ELECTIONS[card.electionTrack].isoDateWat).getTime();
+  const remainSec = Math.max(0, Math.floor((targetMs - postMs) / 1000));
+  const pollsOpenIn =
+    remainSec <= 0
+      ? 'TODAY'
+      : `${Math.floor(remainSec / 86400)}d ${pad2(Math.floor((remainSec % 86400) / 3600))}h ${pad2(Math.floor((remainSec % 3600) / 60))}m`;
+
+  return { dayNumber, postDateLabelEn, postDateLabelHa, generatedAtLabel, pollsOpenIn };
 }

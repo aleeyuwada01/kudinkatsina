@@ -20,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { LEDGER_DATA } from './data/ledgerData';
-import { getInecCountdown } from './data/dailyDecideCards';
+import { useInecCountdown } from './hooks/useInecCountdown';
 import { type CurrencyMode, formatMoneyBn } from './utils/format';
 import { ThemeProvider, useTheme } from './components/ThemeContext';
 import { SourceProvider } from './components/SourceContext';
@@ -94,7 +94,7 @@ const Shell: React.FC = () => {
     }
   });
 
-  const daysToGov = useMemo(() => getInecCountdown('governorship').totalDaysLeft, []);
+  const daysToGov = useInecCountdown('governorship', 60_000).totalDaysLeft;
 
   const allTabs: TabMeta[] = useMemo(
     () => [

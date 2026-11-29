@@ -19,7 +19,8 @@ import {
   Users,
 } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
-import { getInecCountdown, INEC_2027_ELECTIONS } from '../data/dailyDecideCards';
+import { INEC_2027_ELECTIONS } from '../data/dailyDecideCards';
+import { useInecCountdown } from '../hooks/useInecCountdown';
 import { KatsinaGlobe3D } from '../components/KatsinaGlobe3D';
 import { KatsinaMapboxMap } from '../components/KatsinaMapboxMap';
 import {
@@ -101,7 +102,9 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
   const [heroVisual, setHeroVisual] = useState<'globe' | 'map'>('globe');
   const [heroMapMode, setHeroMapMode] = useState<'faac' | 'security' | 'zone' | 'projects'>('faac');
   const [openJargon, setOpenJargon] = useState<number | null>(0);
-  const govCountdown = useMemo(() => getInecCountdown('governorship'), []);
+  // Live 1-second INEC countdown: day count drops automatically at midnight WAT
+  const govCountdown = useInecCountdown('governorship', 1000);
+  const pad2 = (n: number) => String(n).padStart(2, '0');
 
   const k = LEDGER_DATA.summary_kpis;
   const totalProjPop = useMemo(
@@ -163,8 +166,37 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               </span>
             </div>
             <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-              {govCountdown.totalDaysLeft} daily &ldquo;Decide&rdquo; poster cards synced to INEC&apos;s official timetable — with Katsina emblem &amp; Nigerian flag.
+              {govCountdown.totalDaysLeft} daily &ldquo;Decide&rdquo; poster cards synced to INEC&apos;s official timetable — every download is stamped with today&apos;s live date &amp; countdown.
             </p>
+
+            {/* LIVE TICKING TIMER — days drop by one automatically at midnight (WAT) */}
+            <div className="mt-3 flex flex-wrap items-center gap-2" role="timer" aria-label={`${govCountdown.totalDaysLeft} days to the Katsina governorship election`}>
+              {[
+                { label: 'Days', value: String(govCountdown.totalDaysLeft), strong: true },
+                { label: 'Hrs', value: pad2(govCountdown.rollover.hours), strong: false },
+                { label: 'Min', value: pad2(govCountdown.rollover.minutes), strong: false },
+                { label: 'Sec', value: pad2(govCountdown.rollover.seconds), strong: false },
+              ].map((t) => (
+                <div
+                  key={t.label}
+                  className={`flex min-w-[52px] flex-col items-center rounded-xl border px-2.5 py-1.5 ${
+                    t.strong
+                      ? 'border-[#008751]/45 bg-[#008751]/10'
+                      : 'border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/[0.04]'
+                  }`}
+                >
+                  <span className="font-mono-num text-lg leading-none font-bold text-slate-950 tabular-nums dark:text-white">
+                    {t.value}
+                  </span>
+                  <span className="mt-1 text-[9px] font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                    {t.label}
+                  </span>
+                </div>
+              ))}
+              <span className="ml-1 max-w-[210px] text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                Next daily card unlocks at midnight (WAT) · polls open 8:30 AM
+              </span>
+            </div>
           </div>
         </div>
         <button
@@ -306,7 +338,11 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             </div>
 
             {heroVisual === 'globe' ? (
-              <KatsinaGlobe3D onOpenFullMap={() => setHeroVisual('map')} />
+              <KatsinaGlobe3D
+                selectedLga={myLga}
+                onSelectLga={(lga) => setMyLgaName(lga.name)}
+                onOpenFullMap={() => setHeroVisual('map')}
+              />
             ) : (
               <>
                 <div className="mb-3 flex flex-wrap items-center gap-1.5">

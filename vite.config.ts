@@ -323,6 +323,9 @@ export default defineConfig(({ mode }) => {
       liveOsintDevApi(),
       geminiChatDevApi(env.GEMINI_API_KEY || '', env.GEMINI_MODEL || ''),
     ],
+    optimizeDeps: {
+      exclude: ['maplibre-gl'],
+    },
     build: {
       outDir: 'dist',
       sourcemap: false,

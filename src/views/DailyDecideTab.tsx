@@ -17,6 +17,7 @@ import {
   buildDailyDecideCards,
   getInecCountdown,
   INEC_2027_ELECTIONS,
+  resolveLiveDecideStamp,
   type DailyDecideCard,
   type ElectionTrack,
 } from '../data/dailyDecideCards';
@@ -77,8 +78,12 @@ const NigerianFlagSvg: React.FC<{ className?: string }> = ({ className = 'h-6 w-
 function buildDecideCaption(card: DailyDecideCard, lang: 'en' | 'ha'): string {
   const isHa = lang === 'ha';
   const schedule = INEC_2027_ELECTIONS[card.electionTrack];
+  const live = resolveLiveDecideStamp(card);
+  const banner = isHa
+    ? `KWANA ${live.dayNumber} ZUWA ZAƁE · YI SHAWARA`
+    : `${live.dayNumber} ${live.dayNumber === 1 ? 'DAY' : 'DAYS'} TO ELECTION · DECIDE`;
   return [
-    `🇳🇬 ${isHa ? card.decideBannerHa : card.decideBannerEn}`,
+    `🇳🇬 ${banner}`,
     `🗓 ${isHa ? schedule.labelHa : schedule.labelEn} (${isHa ? schedule.displayDateHa : schedule.displayDateEn})`,
     '',
     `📊 ${card.baseCard.statHighlight}`,
@@ -180,7 +185,7 @@ export const DailyDecideTab: React.FC = () => {
       const blob = await renderDecidePosterToBlob(card, { theme, lang });
       const file = new File([blob], `kudinkatsina_${card.id.toLowerCase()}_${lang}.png`, { type: 'image/png' });
       if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ title: card.decideBannerEn, text: caption, files: [file] });
+        await navigator.share({ title: caption.split('\n')[0].replace('🇳🇬 ', ''), text: caption, files: [file] });
         haptics.success();
         return;
       }

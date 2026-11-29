@@ -109,6 +109,7 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglError, setWebglError] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
   const [perfMode, setPerfMode] = useState<'auto' | 'eco'>('auto');
   const [camMode, setCamMode] = useState<'truck' | 'gobarau'>('truck');
   const [activeTierLabel, setActiveTierLabel] = useState<string>('Auto 3D');
@@ -149,6 +150,8 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
+    setSceneReady(false);
+    let renderedFirstFrame = false;
 
     const profile = detectDeviceProfile(perfMode);
     setActiveTierLabel(profile.tier === 'eco' ? 'Eco Smooth' : profile.tier === 'balanced' ? 'Smooth 3D' : 'HD 3D');
@@ -941,6 +944,10 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       camera.lookAt(_lookTarget);
 
       renderer.render(scene, camera);
+      if (!renderedFirstFrame) {
+        renderedFirstFrame = true;
+        setSceneReady(true);
+      }
     };
 
     rafId = requestAnimationFrame(animate);
@@ -974,6 +981,19 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   return (
     <div className="relative overflow-hidden rounded-2xl border border-amber-600/30 bg-[#0d1714] shadow-md">
       <div ref={mountRef} className="h-[250px] w-full cursor-grab active:cursor-grabbing sm:h-[360px]" />
+
+      {/* Smooth 3D WebGL Boot Shimmer Overlay (fades out on first rendered frame) */}
+      <div
+        aria-hidden={sceneReady}
+        className={`pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-[#0d1714]/95 transition-opacity duration-300 ${
+          sceneReady ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
+        <div className="h-7 w-7 animate-spin rounded-full border-2 border-amber-400/30 border-t-amber-400" />
+        <span className="text-[11px] font-bold tracking-wide text-amber-100">
+          Loading Gobarau 3D World…
+        </span>
+      </div>
 
       {/* Top-Left: Landmark Culture Tag */}
       <div className="pointer-events-none absolute top-2.5 left-2.5 flex max-w-[62%] items-center gap-1.5 rounded-full border border-amber-400/30 bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-amber-100 backdrop-blur-md">

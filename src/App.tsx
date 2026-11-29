@@ -26,6 +26,7 @@ import { lgaFromUrl, setMyLgaName } from './hooks/useMyLga';
 import { type CurrencyMode, formatMoneyBn } from './utils/format';
 import { ThemeProvider, useTheme } from './components/ThemeContext';
 import { SourceProvider } from './components/SourceContext';
+import { TabContentSkeleton, TopProgressBar } from './components/LoadingSkeleton';
 import { PurposeModal, PURPOSE_SEEN_KEY } from './components/PurposeModal';
 import { haptics } from './utils/haptics';
 import { trackEvent } from './utils/tracker';
@@ -94,6 +95,9 @@ const Shell: React.FC = () => {
   const [fxRate, setFxRate] = useState<number>(LEDGER_DATA.metadata.default_fx_ngn_per_usd);
   const [projectSearchSeed, setProjectSearchSeed] = useState('');
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
+  const [navPulseKey, setNavPulseKey] = useState(1);
+  const [navLoading, setNavLoading] = useState(true);
+  const [tabSkeleton, setTabSkeleton] = useState<'default' | 'map' | null>(null);
   const [isEagleEyeRoute, setIsEagleEyeRoute] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return (
@@ -120,6 +124,12 @@ const Shell: React.FC = () => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [moreSheetOpen]);
+
+  // Initial natural top-bar shimmer on app mount
+  useEffect(() => {
+    const t = window.setTimeout(() => setNavLoading(false), 440);
+    return () => window.clearTimeout(t);
+  }, []);
 
   // Track initial landing page view (skip hidden admin route)
   useEffect(() => {
@@ -164,6 +174,18 @@ const Shell: React.FC = () => {
 
   const selectTab = (tab: TabId) => {
     haptics.tap();
+    if (tab !== activeTab) {
+      setNavPulseKey((k) => k + 1);
+      setNavLoading(true);
+      const heavyDataTabs: TabId[] = ['lgas', 'overview', 'fiscal', 'projects', 'benchmarks', 'security', 'travels', 'live', 'transparency'];
+      if (heavyDataTabs.includes(tab)) {
+        setTabSkeleton(tab === 'lgas' ? 'map' : 'default');
+        window.setTimeout(() => setTabSkeleton(null), 170);
+      } else {
+        setTabSkeleton(null);
+      }
+      window.setTimeout(() => setNavLoading(false), 430);
+    }
     setActiveTab(tab);
     setMoreSheetOpen(false);
     trackEvent('tab_switch', tab, tab);
@@ -188,13 +210,7 @@ const Shell: React.FC = () => {
   // Hidden Eagle Eye Real-Time Visitor Analytics Route (/eagle-eye)
   if (isEagleEyeRoute) {
     return (
-      <Suspense
-        fallback={
-          <div className="bg-naija-canvas flex min-h-screen items-center justify-center text-xs font-semibold text-slate-500">
-            Loading Eagle Eye Telemetry...
-          </div>
-        }
-      >
+      <Suspense fallback={<TabContentSkeleton variant="admin" label="Loading Eagle Eye Telemetry…" />}>
         <AdminAnalyticsView
           onExit={() => {
             window.history.pushState({}, '', '/');
@@ -207,8 +223,9 @@ const Shell: React.FC = () => {
 
   return (
     <div className="bg-naija-canvas min-h-screen text-slate-900 dark:text-slate-100">
-      {/* Slim Authentic Nigerian Flag Hairline (2px) */}
+      {/* Slim Authentic Nigerian Flag Hairline (2px) + Non-blocking Top Progress Sweep */}
       <div className="naija-flag-ribbon sticky top-0 z-50 h-[2px] w-full" />
+      <TopProgressBar pulseKey={navPulseKey} active={navLoading} />
 
       <div className="flex min-h-[calc(100vh-2px)]">
         {/* DESKTOP EDITORIAL SIDEBAR (Clean, Calm, Zero Clutter) */}
@@ -507,38 +524,38 @@ const Shell: React.FC = () => {
               </div>
             )}
 
-            {activeTab === 'simple' && (
-              <SimpleGuideTab currencyMode={currencyMode} fxRate={fxRate} onNavigateTab={(t) => selectTab(t as TabId)} />
+            {tabSkeleton ? (
+              <TabContentSkeleton variant={tabSkeleton} />
+            ) : (
+              <>
+                {activeTab === 'simple' && (
+                  <SimpleGuideTab currencyMode={currencyMode} fxRate={fxRate} onNavigateTab={(t) => selectTab(t as TabId)} />
+                )}
+                {activeTab === 'learn' && (
+                  <Suspense fallback={<TabContentSkeleton variant="game3d" label="Building Gobarau Minaret 3D World…" />}>
+                    <FeynmanGameTab onNavigateTab={(t) => selectTab(t as TabId)} />
+                  </Suspense>
+                )}
+                {activeTab === 'decide' && <DailyDecideTab />}
+                {activeTab === 'cards' && <ShareCardsTab />}
+                {activeTab === 'chat' && <AiChatTab />}
+                {activeTab === 'live' && <LiveTrackerTab currencyMode={currencyMode} fxRate={fxRate} />}
+                {activeTab === 'overview' && (
+                  <OverviewTab currencyMode={currencyMode} fxRate={fxRate} onNavigateTab={(t) => selectTab(t as TabId)} />
+                )}
+                {activeTab === 'lgas' && (
+                  <LgaExplorerTab currencyMode={currencyMode} fxRate={fxRate} onFilterProjectsByLga={handleFilterProjectsByLga} />
+                )}
+                {activeTab === 'fiscal' && <FiscalDebtTab currencyMode={currencyMode} fxRate={fxRate} />}
+                {activeTab === 'travels' && <ExecutiveTravelTab currencyMode={currencyMode} fxRate={fxRate} />}
+                {activeTab === 'security' && <SecurityTab currencyMode={currencyMode} fxRate={fxRate} />}
+                {activeTab === 'projects' && (
+                  <ProjectsTab key={projectSearchSeed} currencyMode={currencyMode} fxRate={fxRate} initialSearch={projectSearchSeed} />
+                )}
+                {activeTab === 'benchmarks' && <BenchmarkTab currencyMode={currencyMode} fxRate={fxRate} />}
+                {activeTab === 'transparency' && <TransparencySourcesTab />}
+              </>
             )}
-            {activeTab === 'learn' && (
-              <Suspense
-                fallback={
-                  <div className="civic-card flex h-72 items-center justify-center rounded-2xl text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    Loading 3D Katsina Money Road Game...
-                  </div>
-                }
-              >
-                <FeynmanGameTab onNavigateTab={(t) => selectTab(t as TabId)} />
-              </Suspense>
-            )}
-            {activeTab === 'decide' && <DailyDecideTab />}
-            {activeTab === 'cards' && <ShareCardsTab />}
-            {activeTab === 'chat' && <AiChatTab />}
-            {activeTab === 'live' && <LiveTrackerTab currencyMode={currencyMode} fxRate={fxRate} />}
-            {activeTab === 'overview' && (
-              <OverviewTab currencyMode={currencyMode} fxRate={fxRate} onNavigateTab={(t) => selectTab(t as TabId)} />
-            )}
-            {activeTab === 'lgas' && (
-              <LgaExplorerTab currencyMode={currencyMode} fxRate={fxRate} onFilterProjectsByLga={handleFilterProjectsByLga} />
-            )}
-            {activeTab === 'fiscal' && <FiscalDebtTab currencyMode={currencyMode} fxRate={fxRate} />}
-            {activeTab === 'travels' && <ExecutiveTravelTab currencyMode={currencyMode} fxRate={fxRate} />}
-            {activeTab === 'security' && <SecurityTab currencyMode={currencyMode} fxRate={fxRate} />}
-            {activeTab === 'projects' && (
-              <ProjectsTab key={projectSearchSeed} currencyMode={currencyMode} fxRate={fxRate} initialSearch={projectSearchSeed} />
-            )}
-            {activeTab === 'benchmarks' && <BenchmarkTab currencyMode={currencyMode} fxRate={fxRate} />}
-            {activeTab === 'transparency' && <TransparencySourcesTab />}
           </main>
 
           {/* Clean Editorial Footer */}

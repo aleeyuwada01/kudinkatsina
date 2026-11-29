@@ -1,27 +1,28 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Clock,
   Download,
-  KeyRound,
   Languages,
   Palette,
   Share2,
+  Shuffle,
   Sparkles,
   Wand2,
 } from 'lucide-react';
-import type { CartoonTopic } from '../data/cartoonScenarios';
+import { CARTOON_SCENARIOS, type CartoonTopic } from '../data/cartoonScenarios';
 import {
   getCartoonDeviceId,
   readLocalCartoonUsage,
   stampCartoonWithBranding,
   writeLocalCartoonUsage,
 } from '../utils/cartoonWatermark';
+import { renderEditorialCartoonDataUrl } from '../utils/editorialCartoonCanvas';
 import { SourcePills } from '../components/SourcePills';
 import { haptics } from '../utils/haptics';
 import { trackEvent } from '../utils/tracker';
 
-interface GeneratedCartoon {
+interface DisplayCartoon {
   id: string;
   brandedDataUrl: string;
   titleEn: string;
@@ -29,11 +30,11 @@ interface GeneratedCartoon {
   statBadge: string;
   sourceIds: string[];
   lang: 'en' | 'ha';
-  createdAt: string;
+  isLiveAi?: boolean;
 }
 
 const TOPICS: { id: CartoonTopic; labelEn: string; labelHa: string }[] = [
-  { id: 'random', labelEn: 'Surprise Me', labelHa: 'Bazuwa' },
+  { id: 'random', labelEn: 'All (10)', labelHa: 'Duka (10)' },
   { id: 'lgas', labelEn: '34 LGAs (0/34)', labelHa: 'LGAs 34 (0/34)' },
   { id: 'water', labelEn: 'Water vs Catering', labelHa: 'Ruwa vs Abinci' },
   { id: 'receipts', labelEn: '₦595B Receipts (?)', labelHa: 'Rasit ₦595B (?)' },
@@ -45,9 +46,9 @@ const TOPICS: { id: CartoonTopic; labelEn: string; labelHa: string }[] = [
 export const CivicCartoonsTab: React.FC = () => {
   const [lang, setLang] = useState<'en' | 'ha'>('en');
   const [topic, setTopic] = useState<CartoonTopic>('random');
+  const [selectedIdx, setSelectedIdx] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [statusLoading, setStatusLoading] = useState(true);
-  const [geminiConfigured, setGeminiConfigured] = useState(true);
+  const [geminiConfigured, setGeminiConfigured] = useState(false);
   const [quotaExhausted, setQuotaExhausted] = useState(false);
   const [remainingToday, setRemainingToday] = useState<number>(() => {
     const u = readLocalCartoonUsage();
@@ -55,12 +56,9 @@ export const CivicCartoonsTab: React.FC = () => {
   });
   const [resetsAt, setResetsAt] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
-  const [customKey, setCustomKey] = useState('');
-  const [showKeyInput, setShowKeyInput] = useState(false);
-  const [gallery, setGallery] = useState<GeneratedCartoon[]>([]);
+  const [aiGallery, setAiGallery] = useState<DisplayCartoon[]>([]);
 
   const isHa = lang === 'ha';
-  const activeCartoon = gallery[0] ?? null;
 
   useEffect(() => {
     const deviceId = getCartoonDeviceId();
@@ -76,30 +74,44 @@ export const CivicCartoonsTab: React.FC = () => {
           if (j.resetsAt) setResetsAt(j.resetsAt);
         }
       })
-      .catch(() => undefined)
-      .finally(() => setStatusLoading(false));
+      .catch(() => undefined);
   }, []);
 
-  const canGenerate =
-    !loading &&
-    !quotaExhausted &&
-    remainingToday > 0 &&
-    (geminiConfigured || customKey.trim().length > 10);
+  const filteredScenarios = useMemo(
+    () => (topic === 'random' ? CARTOON_SCENARIOS : CARTOON_SCENARIOS.filter((s) => s.topic === topic)),
+    [topic]
+  );
 
-  const handleGenerate = async () => {
-    if (!canGenerate) return;
+  // Pre-populated hand-inked Katsina editorial cartoons (always ready offline & online!)
+  const prePopulatedCartoons = useMemo<DisplayCartoon[]>(() => {
+    if (typeof document === 'undefined') return [];
+    return filteredScenarios.map((sc) => ({
+      id: `${sc.id}-${lang}`,
+      brandedDataUrl: renderEditorialCartoonDataUrl(sc, lang),
+      titleEn: sc.titleEn,
+      titleHa: sc.titleHa,
+      statBadge: sc.statBadge,
+      sourceIds: sc.sourceIds,
+      lang,
+    }));
+  }, [filteredScenarios, lang]);
+
+  const allCartoons = useMemo(() => [...aiGallery, ...prePopulatedCartoons], [aiGallery, prePopulatedCartoons]);
+  const activeCartoon = allCartoons[Math.min(selectedIdx, Math.max(0, allCartoons.length - 1))] ?? null;
+
+  const canGenerateLiveAi = geminiConfigured && !loading && !quotaExhausted && remainingToday > 0;
+
+  const handleGenerateLiveAi = async () => {
+    if (!canGenerateLiveAi) return;
     haptics.tap();
     setLoading(true);
     setError(null);
     const deviceId = getCartoonDeviceId();
 
     try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (customKey.trim()) headers['x-gemini-api-key'] = customKey.trim();
-
       const resp = await fetch('/api/generate-cartoon', {
         method: 'POST',
-        headers,
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           device_id: deviceId,
           topic,
@@ -107,34 +119,23 @@ export const CivicCartoonsTab: React.FC = () => {
           exclude_id: activeCartoon?.id,
         }),
       });
-
       const json = await resp.json().catch(() => null);
       if (json?.resetsAt) setResetsAt(json.resetsAt);
 
       if (json?.quotaExhausted) {
         setQuotaExhausted(true);
         setRemainingToday(0);
-        setError(
-          isHa
-            ? 'Iyakar kyautar Gemini ta yau ta cika. Za ta buɗe gobe da safe!'
-            : 'Google’s daily free image quota has been reached. Generation is paused until tomorrow’s refill.'
-        );
         return;
       }
 
       if (json?.deviceLimitReached) {
         setRemainingToday(0);
         writeLocalCartoonUsage(2);
-        setError(
-          isHa
-            ? 'Ka riga ka ƙirƙiri katun 2 yau akan wannan wayar. Dawo gobe don ƙarin 2!'
-            : 'You have used your 2 free cartoons for this device today. Come back tomorrow for 2 more!'
-        );
         return;
       }
 
       if (!resp.ok || !json?.ok || !json?.imageDataUrl) {
-        setError(json?.error || 'Could not generate cartoon right now. Please try again.');
+        setError(json?.error || 'Could not generate AI cartoon right now.');
         return;
       }
 
@@ -148,27 +149,36 @@ export const CivicCartoonsTab: React.FC = () => {
       writeLocalCartoonUsage(usedNow);
       setRemainingToday(Math.max(0, 2 - usedNow));
 
-      const created: GeneratedCartoon = {
-        id: `${json.scenario.id}-${Date.now()}`,
+      const created: DisplayCartoon = {
+        id: `ai-${json.scenario.id}-${Date.now()}`,
         brandedDataUrl: stamped,
         titleEn: json.scenario.titleEn,
         titleHa: json.scenario.titleHa,
         statBadge: json.scenario.statBadge,
         sourceIds: json.scenario.sourceIds,
         lang,
-        createdAt: new Date().toISOString(),
+        isLiveAi: true,
       };
-      setGallery((prev) => [created, ...prev]);
+      setAiGallery((prev) => [created, ...prev]);
+      setSelectedIdx(0);
       haptics.success();
-      trackEvent('card_download', 'cartoons', `Generated Cartoon: ${json.scenario.titleEn}`);
+      trackEvent('card_download', 'cartoons', `AI Cartoon: ${json.scenario.titleEn}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Network error generating cartoon.');
+      setError(err instanceof Error ? err.message : 'Network error.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDownload = (item: GeneratedCartoon) => {
+  const handleShuffle = () => {
+    haptics.select();
+    if (allCartoons.length <= 1) return;
+    let next = Math.floor(Math.random() * allCartoons.length);
+    if (next === selectedIdx) next = (selectedIdx + 1) % allCartoons.length;
+    setSelectedIdx(next);
+  };
+
+  const handleDownload = (item: DisplayCartoon) => {
     haptics.success();
     const a = document.createElement('a');
     a.href = item.brandedDataUrl;
@@ -179,7 +189,7 @@ export const CivicCartoonsTab: React.FC = () => {
     trackEvent('card_download', 'cartoons', `Downloaded Cartoon: ${item.titleEn}`);
   };
 
-  const handleShare = async (item: GeneratedCartoon) => {
+  const handleShare = async (item: DisplayCartoon) => {
     haptics.tap();
     const caption = `${isHa ? item.titleHa : item.titleEn} (${item.statBadge}) — Verified on www.kudinkasina.com.ng`;
     try {
@@ -208,31 +218,29 @@ export const CivicCartoonsTab: React.FC = () => {
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10.5px] font-bold text-amber-800 dark:text-amber-300">
               <Palette className="h-3.5 w-3.5" />
-              <span>{isHa ? 'Katun ɗin Wayar da Kai · Gemini AI' : 'Editorial Caricature Studio · Gemini AI'}</span>
+              <span>{isHa ? 'Katun ɗin Wayar da Kai · Katsina' : 'Katsina Editorial Caricature Studio'}</span>
             </div>
             <h1 className="font-editorial mt-1.5 text-xl font-extrabold text-slate-950 sm:text-2xl dark:text-white">
               {isHa
-                ? 'Ƙirƙiri Katun ɗin Gaskiyar Kuɗin Katsina (Kyauta 2/Rana)'
-                : 'Generate Katsina Civic Editorial Cartoons (2 Free / Day)'}
+                ? 'Katun ɗin Gaskiyar Kuɗin Katsina (Kyauta Don Saukewa)'
+                : 'Katsina Civic Editorial Cartoons — Ready to Download & Share'}
             </h1>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-600 dark:text-slate-300">
               {isHa
-                ? 'Danna maɓalli ɗaya don ƙirƙirar katun mai ban dariya da sahihan bayanan Jihar Katsina (₦2.10T, LGAs 34, ruwa, tituna) — tare da tambarin www.kudinkasina.com.ng.'
-                : 'One click creates an original Northern Nigerian hand-inked editorial caricature backed by KudinKatsina’s verified 25 primary sources — stamped with www.kudinkasina.com.ng.'}
+                ? 'Duba, sauke, ko raba katun 10 masu wayar da kai kan kuɗin Jihar Katsina (₦2.10T, LGAs 34, ruwa, tituna) — tare da tambarin www.kudinkasina.com.ng.'
+                : 'Browse, download, and share 10 ready-made Northern Nigerian editorial caricatures grounded in KudinKatsina’s 25 verified sources — stamped with www.kudinkasina.com.ng.'}
             </p>
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <span
-              className={`font-mono-num inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold ${
-                quotaExhausted || remainingToday === 0
-                  ? 'border-rose-400/40 bg-rose-500/12 text-rose-700 dark:text-rose-300'
-                  : 'border-emerald-500/40 bg-emerald-500/12 text-[#006b3f] dark:text-emerald-300'
-              }`}
+            <button
+              type="button"
+              onClick={handleShuffle}
+              className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/12 px-3 py-1.5 text-xs font-bold text-amber-900 dark:text-amber-300"
             >
-              <Sparkles className="h-3.5 w-3.5" />
-              {statusLoading ? '…' : `${remainingToday} / 2 left today`}
-            </span>
+              <Shuffle className="h-3.5 w-3.5" />
+              <span>{isHa ? 'Wani Katun' : 'Random Cartoon'}</span>
+            </button>
 
             <button
               type="button"
@@ -248,7 +256,7 @@ export const CivicCartoonsTab: React.FC = () => {
           </div>
         </div>
 
-        {/* Topic Selector Pills */}
+        {/* Topic Filter Pills */}
         <div className="mt-4 flex flex-wrap items-center gap-1.5">
           {TOPICS.map((t) => (
             <button
@@ -257,6 +265,7 @@ export const CivicCartoonsTab: React.FC = () => {
               onClick={() => {
                 haptics.tap();
                 setTopic(t.id);
+                setSelectedIdx(0);
               }}
               className={`touch-press rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
                 topic === t.id
@@ -269,79 +278,65 @@ export const CivicCartoonsTab: React.FC = () => {
           ))}
         </div>
 
-        {/* Quota Exhausted / API Key Notice */}
-        {quotaExhausted && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/12 p-3 text-xs font-semibold text-amber-900 dark:text-amber-200">
-            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-            <div>
-              {isHa
-                ? 'Iyakar kyautar Gemini ta yau ta cika. Za ta dawo gobe da ƙarfe 01:00 AM WAT.'
-                : 'Today’s free Google Gemini image quota is exhausted. Cartoon generation is paused and will refill automatically tomorrow at 00:00 UTC (01:00 AM WAT).'}
-              {resetsAt ? ` (${new Date(resetsAt).toUTCString()})` : ''}
-            </div>
-          </div>
-        )}
-
-        {!geminiConfigured && !quotaExhausted && (
-          <div className="mt-4 rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-900 dark:text-sky-200">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-semibold">
-                Server Gemini key is pending setup — you can optionally paste a free Google AI Studio key below to test now:
-              </span>
+        {/* Live Gemini Custom AI Generator Bar (Clean Coming Soon until server key is live!) */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-50/70 p-3 dark:bg-emerald-500/10">
+          {geminiConfigured ? (
+            <>
               <button
                 type="button"
-                onClick={() => setShowKeyInput((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1 text-[11px] font-bold text-white"
+                disabled={!canGenerateLiveAi}
+                onClick={handleGenerateLiveAi}
+                className="touch-press inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#008751] via-emerald-600 to-amber-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45"
               >
-                <KeyRound className="h-3 w-3" /> {showKeyInput ? 'Hide Key' : 'Enter Key'}
+                <Wand2 className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                <span>
+                  {loading
+                    ? isHa
+                      ? 'Ana Zana Sabon Katun AI…'
+                      : 'Generating Custom AI Cartoon…'
+                    : quotaExhausted
+                      ? isHa
+                        ? 'An Dakata Har Gobe'
+                        : 'Paused Until Tomorrow’s Refill'
+                      : remainingToday === 0
+                        ? isHa
+                          ? 'Iyakar Yau Ta Cika (2/2)'
+                          : 'Daily Limit Reached (2/2)'
+                        : isHa
+                          ? 'Ƙirƙiri Sabon Katun da Gemini AI'
+                          : 'Generate Custom Gemini AI Cartoon'}
+                </span>
               </button>
+              <span className="font-mono-num text-[11px] font-bold text-[#006b3f] dark:text-emerald-300">
+                {remainingToday}/2 free AI generations left today
+              </span>
+            </>
+          ) : (
+            <div className="flex w-full flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <Sparkles className="h-4 w-4 text-amber-500" />
+                <span>
+                  {isHa
+                    ? 'Ƙirƙirar Sabon Katun da Gemini AI (2 a rana) — Yana Zuwa Nan Ba Da Jimawa Ba!'
+                    : 'Live Custom Gemini AI Cartoon Generator (2 free/day) — Coming Soon!'}
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-500/15 px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                <Clock className="h-3 w-3" /> Coming Soon
+              </span>
             </div>
-            {showKeyInput && (
-              <input
-                type="password"
-                value={customKey}
-                onChange={(e) => setCustomKey(e.target.value)}
-                placeholder="AIza..."
-                className="mt-2 w-full rounded-xl border border-sky-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-white/15 dark:bg-[#111318] dark:text-white"
-              />
-            )}
+          )}
+        </div>
+
+        {quotaExhausted && geminiConfigured && (
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/12 px-3 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200">
+            <Clock className="h-4 w-4 shrink-0 text-amber-600" />
+            <span>
+              Daily free AI quota reached — refills automatically tomorrow
+              {resetsAt ? ` (${new Date(resetsAt).toUTCString()})` : ''}. Enjoy all 10 pre-built cartoons below!
+            </span>
           </div>
         )}
-
-        {/* Primary Generate CTA */}
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            disabled={!canGenerate}
-            onClick={handleGenerate}
-            className="touch-press inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#008751] via-emerald-600 to-amber-600 px-5 py-3 text-xs font-extrabold text-white shadow-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
-          >
-            <Wand2 className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            <span>
-              {loading
-                ? isHa
-                  ? 'Ana Zana Katun ɗin Katsina…'
-                  : 'Drawing Katsina Editorial Cartoon…'
-                : quotaExhausted
-                  ? isHa
-                    ? 'An Dakata Har Gobe'
-                    : 'Paused Until Tomorrow’s Refill'
-                  : remainingToday === 0
-                    ? isHa
-                      ? 'Iyakar Yau Ta Cika (2/2)'
-                      : 'Daily Limit Reached (2/2)'
-                    : isHa
-                      ? 'Ƙirƙiri Sabon Katun (Kyauta)'
-                      : 'Generate Random Katsina Cartoon'}
-            </span>
-          </button>
-
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">
-            {isHa
-              ? 'Iyaka: Katun 2 a rana ga kowace na’ura · Tushen OSINT 25'
-              : 'Limit: 2 creations/device/day · Grounded in 25 verified Katsina sources'}
-          </span>
-        </div>
 
         {error && (
           <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300">
@@ -351,18 +346,8 @@ export const CivicCartoonsTab: React.FC = () => {
         )}
       </section>
 
-      {/* Active Generated Cartoon Stage */}
-      {loading && (
-        <div className="civic-card flex flex-col items-center justify-center gap-3 rounded-2xl p-8 text-center">
-          <div className="h-10 w-10 animate-spin rounded-full border-3 border-emerald-500/25 border-t-[#008751]" />
-          <div className="font-editorial text-sm font-bold text-slate-900 dark:text-white">
-            {isHa ? 'Gemini yana zana katun ɗin al’adar Katsina…' : 'Inking your Katsina editorial caricature with Gemini…'}
-          </div>
-          <div className="shimmer-box h-52 w-full max-w-lg rounded-2xl" />
-        </div>
-      )}
-
-      {!loading && activeCartoon && (
+      {/* Featured Active Cartoon Stage */}
+      {activeCartoon && (
         <section className="civic-card overflow-hidden rounded-2xl p-4 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -397,7 +382,7 @@ export const CivicCartoonsTab: React.FC = () => {
             <img
               src={activeCartoon.brandedDataUrl}
               alt={activeCartoon.titleEn}
-              className="mx-auto max-h-[620px] w-full object-contain"
+              className="mx-auto max-h-[600px] w-full object-contain"
             />
           </div>
 
@@ -409,6 +394,57 @@ export const CivicCartoonsTab: React.FC = () => {
           </div>
         </section>
       )}
+
+      {/* Pre-Populated Katsina Editorial Cartoon Gallery Grid */}
+      <section className="civic-card rounded-2xl p-4 sm:p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="font-editorial text-base font-extrabold text-slate-950 dark:text-white">
+            {isHa ? `Dukkan Katun ɗin Katsina (${allCartoons.length})` : `All Katsina Editorial Cartoons (${allCartoons.length})`}
+          </h3>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            {isHa ? 'Latsa kowane don gani da saukewa' : 'Tap any cartoon to preview & download'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {allCartoons.map((item, idx) => {
+            const isAct = idx === selectedIdx;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  haptics.select();
+                  setSelectedIdx(idx);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`touch-press group overflow-hidden rounded-2xl border text-left transition ${
+                  isAct
+                    ? 'border-[#008751] ring-2 ring-[#008751]/40'
+                    : 'border-slate-200 bg-white hover:border-amber-400 dark:border-white/10 dark:bg-[#111318]'
+                }`}
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden bg-slate-950">
+                  <img
+                    src={item.brandedDataUrl}
+                    alt={item.titleEn}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                  />
+                </div>
+                <div className="p-3">
+                  <div className="font-mono-num text-[10px] font-bold text-[#006b3f] dark:text-emerald-300">
+                    {item.statBadge}
+                  </div>
+                  <div className="font-editorial mt-0.5 truncate text-xs font-extrabold text-slate-900 dark:text-white">
+                    {isHa ? item.titleHa : item.titleEn}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 };

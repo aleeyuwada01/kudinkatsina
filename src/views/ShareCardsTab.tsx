@@ -574,7 +574,7 @@ export const ShareCardsTab: React.FC = () => {
           onClick={() => setPreviewCard(null)}
         >
           <div
-            className="animate-tab-in flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-emerald-500/35 bg-white shadow-2xl dark:bg-[#111318]"
+            className="animate-tab-in flex max-h-[94vh] w-full max-w-xl min-h-0 flex-col overflow-hidden rounded-3xl border border-emerald-500/35 bg-white shadow-2xl dark:bg-[#111318]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-2 border-b border-emerald-200 px-5 py-3.5 dark:border-white/[0.09]">
@@ -639,7 +639,7 @@ export const ShareCardsTab: React.FC = () => {
             </div>
 
             {/* Rendered Canvas PNG Preview */}
-            <div className="flex flex-1 items-center justify-center overflow-y-auto bg-slate-950/90 p-4">
+            <div className="flex flex-1 min-h-0 items-center justify-center bg-slate-950/90 p-4">
               {previewLoading || !previewUrl ? (
                 <div className="flex flex-col items-center gap-2 py-16 text-xs font-bold text-emerald-300">
                   <Loader2 className="h-6 w-6 animate-spin" />
@@ -649,7 +649,7 @@ export const ShareCardsTab: React.FC = () => {
                 <img
                   src={previewUrl}
                   alt={`KudinKatsina Share Poster ${previewCard.id}`}
-                  className="max-h-[58vh] w-auto rounded-2xl border border-emerald-500/30 shadow-2xl"
+                  className="max-h-full w-auto rounded-2xl border border-emerald-500/30 shadow-2xl object-contain"
                 />
               )}
             </div>

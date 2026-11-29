@@ -629,7 +629,7 @@ export const DailyDecideTab: React.FC = () => {
           onClick={() => setPreviewCard(null)}
         >
           <div
-            className="animate-tab-in flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/12 dark:bg-[#111318]"
+            className="animate-tab-in flex max-h-[94vh] w-full max-w-xl min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/12 dark:bg-[#111318]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-white/10">
@@ -685,14 +685,14 @@ export const DailyDecideTab: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex flex-1 items-center justify-center overflow-y-auto bg-black/90 p-4">
+            <div className="flex flex-1 min-h-0 items-center justify-center bg-black/90 p-4">
               {previewLoading || !previewUrl ? (
                 <div className="flex flex-col items-center gap-2 py-16 text-xs font-semibold text-slate-300">
                   <Loader2 className="h-6 w-6 animate-spin text-emerald-400" />
                   Rendering HD Poster...
                 </div>
               ) : (
-                <img src={previewUrl} alt={previewCard.decideBannerEn} className="max-h-[58vh] w-auto rounded-xl shadow-2xl" />
+                <img src={previewUrl} alt={previewCard.decideBannerEn} className="max-h-full w-auto rounded-xl shadow-2xl object-contain" />
               )}
             </div>
 

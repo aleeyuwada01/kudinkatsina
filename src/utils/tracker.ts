@@ -7,6 +7,33 @@ import { getCachedPreciseGeo } from './geoPrecision';
 
 const SESSION_STORAGE_KEY = 'kudinkatsina-visitor-sid';
 
+let cachedDeviceHint = '';
+let deviceHintRequested = false;
+
+function initDeviceHint(): void {
+  if (deviceHintRequested || typeof navigator === 'undefined') return;
+  deviceHintRequested = true;
+  const uaData = (
+    navigator as unknown as {
+      userAgentData?: {
+        platform?: string;
+        getHighEntropyValues?: (hints: string[]) => Promise<{ model?: string; platform?: string }>;
+      };
+    }
+  ).userAgentData;
+
+  if (uaData?.getHighEntropyValues) {
+    uaData
+      .getHighEntropyValues(['model', 'platform'])
+      .then((v) => {
+        const model = (v.model || '').trim();
+        const plat = (v.platform || uaData.platform || '').trim();
+        cachedDeviceHint = model ? `${model}${plat ? ` (${plat})` : ''}` : plat;
+      })
+      .catch(() => undefined);
+  }
+}
+
 function getSessionId(): string {
   try {
     let sid = sessionStorage.getItem(SESSION_STORAGE_KEY);
@@ -60,6 +87,8 @@ export function trackEvent(
     tz = '';
   }
 
+  initDeviceHint();
+
   const preciseGeo = getCachedPreciseGeo();
 
   const payload = {
@@ -71,6 +100,7 @@ export function trackEvent(
     referrer: (document.referrer || '').slice(0, 200),
     viewport: `${window.innerWidth}x${window.innerHeight}`,
     timezone: tz.slice(0, 64),
+    device_hint: cachedDeviceHint.slice(0, 64),
     precise_geo: preciseGeo
       ? {
           city: preciseGeo.city,

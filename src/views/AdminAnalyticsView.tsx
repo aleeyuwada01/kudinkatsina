@@ -60,6 +60,7 @@ interface AnalyticsPayload {
   topCards?: { item: string; count: number }[];
   topGameStations?: { item: string; count: number }[];
   topAiQuestions?: { item: string; count: number }[];
+  deviceKinds?: { kind: string; count: number }[];
   deviceBreakdown: { device: string; count: number }[];
   browserBreakdown: { browser: string; count: number }[];
   timeline: { bucket: string; count: number }[];
@@ -77,9 +78,45 @@ interface AnalyticsPayload {
     latitude?: number | null;
     longitude?: number | null;
     device_type: string | null;
+    device_kind?: string | null;
     browser: string | null;
   }[];
 }
+
+const PaginationBar: React.FC<{
+  page: number;
+  totalItems: number;
+  pageSize: number;
+  onPageChange: (next: number) => void;
+}> = ({ page, totalItems, pageSize, onPageChange }) => {
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  if (totalPages <= 1) return null;
+  return (
+    <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5 text-[11px] dark:border-white/[0.07]">
+      <span className="font-mono-num text-slate-500 dark:text-slate-400">
+        Page {page}/{totalPages} ({totalItems})
+      </span>
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          disabled={page <= 1}
+          onClick={() => onPageChange(Math.max(1, page - 1))}
+          className="touch-press rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 disabled:opacity-40 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200"
+        >
+          Prev
+        </button>
+        <button
+          type="button"
+          disabled={page >= totalPages}
+          onClick={() => onPageChange(Math.min(totalPages, page + 1))}
+          className="touch-press rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 disabled:opacity-40 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  );
+};
 
 const ADMIN_KEY_STORAGE = 'eagle-eye-kt-admin-key';
 
@@ -128,6 +165,25 @@ export const AdminAnalyticsView: React.FC<{ onExit: () => void }> = ({ onExit })
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<AnalyticsPayload | null>(null);
   const [feedFilter, setFeedFilter] = useState<FeedFilter>('all');
+  const [feedPage, setFeedPage] = useState(1);
+  const [feedPageSize, setFeedPageSize] = useState(15);
+  const [locPage, setLocPage] = useState(1);
+  const [cardsPage, setCardsPage] = useState(1);
+  const [lgasPage, setLgasPage] = useState(1);
+  const [gameAiPage, setGameAiPage] = useState(1);
+  const [deviceKindPage, setDeviceKindPage] = useState(1);
+
+  useEffect(() => {
+    setFeedPage(1);
+  }, [feedFilter, feedPageSize, range]);
+
+  useEffect(() => {
+    setLocPage(1);
+    setCardsPage(1);
+    setLgasPage(1);
+    setGameAiPage(1);
+    setDeviceKindPage(1);
+  }, [range]);
 
   const fetchAnalytics = useCallback(async (keyToUse: string, activeRange: string) => {
     if (!keyToUse) return;
@@ -215,6 +271,41 @@ export const AdminAnalyticsView: React.FC<{ onExit: () => void }> = ({ onExit })
     }
     return list.filter((e) => ['page_view', 'tab_switch'].includes(e.event_type));
   }, [data?.recentEvents, feedFilter]);
+
+  const pagedFeedEvents = useMemo(() => {
+    const start = (feedPage - 1) * feedPageSize;
+    return filteredEvents.slice(start, start + feedPageSize);
+  }, [filteredEvents, feedPage, feedPageSize]);
+
+  const combinedGameAi = useMemo(
+    () => [...(data?.topGameStations || []), ...(data?.topAiQuestions || [])],
+    [data?.topGameStations, data?.topAiQuestions]
+  );
+
+  const pagedLocations = useMemo(() => {
+    const start = (locPage - 1) * 6;
+    return (data?.topLocations || []).slice(start, start + 6);
+  }, [data?.topLocations, locPage]);
+
+  const pagedCards = useMemo(() => {
+    const start = (cardsPage - 1) * 5;
+    return (data?.topCards || []).slice(start, start + 5);
+  }, [data?.topCards, cardsPage]);
+
+  const pagedLgas = useMemo(() => {
+    const start = (lgasPage - 1) * 5;
+    return (data?.topLgas || []).slice(start, start + 5);
+  }, [data?.topLgas, lgasPage]);
+
+  const pagedGameAi = useMemo(() => {
+    const start = (gameAiPage - 1) * 5;
+    return combinedGameAi.slice(start, start + 5);
+  }, [combinedGameAi, gameAiPage]);
+
+  const pagedDeviceKinds = useMemo(() => {
+    const start = (deviceKindPage - 1) * 6;
+    return (data?.deviceKinds || []).slice(start, start + 6);
+  }, [data?.deviceKinds, deviceKindPage]);
 
   const timelineOption = useMemo<EChartsOption>(() => {
     const pts = data?.timeline || [];
@@ -629,84 +720,108 @@ export const AdminAnalyticsView: React.FC<{ onExit: () => void }> = ({ onExit })
           </div>
         </div>
 
-        {/* Row 3: Top Cards, Top Checked LGAs & Top Game/AI Activity */}
+        {/* Row 3: Top Cards, Top Checked LGAs & Top Game/AI Activity (All Paginated) */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <div className="civic-card rounded-2xl p-4 sm:p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-editorial text-base font-bold text-slate-950 dark:text-white">
-                Top Downloaded &amp; Shared Cards
-              </h2>
-              <Download className="h-4 w-4 text-[#008751]" />
+          <div className="civic-card flex flex-col justify-between rounded-2xl p-4 sm:p-5">
+            <div>
+              <div className="flex items-center justify-between">
+                <h2 className="font-editorial text-base font-bold text-slate-950 dark:text-white">
+                  Top Downloaded &amp; Shared Cards
+                </h2>
+                <Download className="h-4 w-4 text-[#008751]" />
+              </div>
+              <div className="mt-3 space-y-2">
+                {pagedCards.length === 0 ? (
+                  <div className="py-6 text-center text-xs text-slate-500">No card downloads yet in this range.</div>
+                ) : (
+                  pagedCards.map((c) => (
+                    <div
+                      key={c.item}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-slate-50/70 px-3 py-2 text-xs dark:border-white/[0.07] dark:bg-white/[0.03]"
+                    >
+                      <span className="truncate font-semibold text-slate-800 dark:text-slate-200">{c.item}</span>
+                      <span className="font-mono-num shrink-0 rounded-md bg-emerald-500/15 px-2 py-0.5 font-bold text-[#006b3f] dark:text-emerald-300">
+                        {c.count}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
-            <div className="mt-3 space-y-2">
-              {(data?.topCards || []).length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-500">No card downloads yet in this range.</div>
-              ) : (
-                (data?.topCards || []).map((c) => (
-                  <div
-                    key={c.item}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-slate-50/70 px-3 py-2 text-xs dark:border-white/[0.07] dark:bg-white/[0.03]"
-                  >
-                    <span className="truncate font-semibold text-slate-800 dark:text-slate-200">{c.item}</span>
-                    <span className="font-mono-num shrink-0 rounded-md bg-emerald-500/15 px-2 py-0.5 font-bold text-[#006b3f] dark:text-emerald-300">
-                      {c.count}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
+            <PaginationBar
+              page={cardsPage}
+              totalItems={(data?.topCards || []).length}
+              pageSize={5}
+              onPageChange={setCardsPage}
+            />
           </div>
 
-          <div className="civic-card rounded-2xl p-4 sm:p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-editorial text-base font-bold text-slate-950 dark:text-white">
-                Most Checked Katsina LGAs
-              </h2>
-              <MapPin className="h-4 w-4 text-sky-500" />
+          <div className="civic-card flex flex-col justify-between rounded-2xl p-4 sm:p-5">
+            <div>
+              <div className="flex items-center justify-between">
+                <h2 className="font-editorial text-base font-bold text-slate-950 dark:text-white">
+                  Most Checked Katsina LGAs
+                </h2>
+                <MapPin className="h-4 w-4 text-sky-500" />
+              </div>
+              <div className="mt-3 space-y-2">
+                {pagedLgas.length === 0 ? (
+                  <div className="py-6 text-center text-xs text-slate-500">No LGA lookups yet in this range.</div>
+                ) : (
+                  pagedLgas.map((l) => (
+                    <div
+                      key={l.lga}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-slate-50/70 px-3 py-2 text-xs dark:border-white/[0.07] dark:bg-white/[0.03]"
+                    >
+                      <span className="truncate font-bold text-slate-900 dark:text-white">{l.lga} LGA</span>
+                      <span className="font-mono-num shrink-0 rounded-md bg-sky-500/15 px-2 py-0.5 font-bold text-sky-700 dark:text-sky-300">
+                        {l.count}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
-            <div className="mt-3 space-y-2">
-              {(data?.topLgas || []).length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-500">No LGA lookups yet in this range.</div>
-              ) : (
-                (data?.topLgas || []).map((l) => (
-                  <div
-                    key={l.lga}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-slate-50/70 px-3 py-2 text-xs dark:border-white/[0.07] dark:bg-white/[0.03]"
-                  >
-                    <span className="truncate font-bold text-slate-900 dark:text-white">{l.lga} LGA</span>
-                    <span className="font-mono-num shrink-0 rounded-md bg-sky-500/15 px-2 py-0.5 font-bold text-sky-700 dark:text-sky-300">
-                      {l.count}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
+            <PaginationBar
+              page={lgasPage}
+              totalItems={(data?.topLgas || []).length}
+              pageSize={5}
+              onPageChange={setLgasPage}
+            />
           </div>
 
-          <div className="civic-card rounded-2xl p-4 sm:p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-editorial text-base font-bold text-slate-950 dark:text-white">
-                3D Game &amp; AI Highlights
-              </h2>
-              <Gamepad2 className="h-4 w-4 text-violet-500" />
+          <div className="civic-card flex flex-col justify-between rounded-2xl p-4 sm:p-5">
+            <div>
+              <div className="flex items-center justify-between">
+                <h2 className="font-editorial text-base font-bold text-slate-950 dark:text-white">
+                  3D Game &amp; AI Highlights
+                </h2>
+                <Gamepad2 className="h-4 w-4 text-violet-500" />
+              </div>
+              <div className="mt-3 space-y-2">
+                {pagedGameAi.length === 0 ? (
+                  <div className="py-6 text-center text-xs text-slate-500">No 3D game or AI activity yet.</div>
+                ) : (
+                  pagedGameAi.map((g, idx) => (
+                    <div
+                      key={`${g.item}-${idx}`}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-slate-50/70 px-3 py-2 text-xs dark:border-white/[0.07] dark:bg-white/[0.03]"
+                    >
+                      <span className="truncate font-medium text-slate-700 dark:text-slate-200">{g.item}</span>
+                      <span className="font-mono-num shrink-0 rounded-md bg-violet-500/15 px-2 py-0.5 font-bold text-violet-700 dark:text-violet-300">
+                        {g.count}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
-            <div className="mt-3 space-y-2">
-              {[...(data?.topGameStations || []).slice(0, 4), ...(data?.topAiQuestions || []).slice(0, 4)].length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-500">No 3D game or AI activity yet.</div>
-              ) : (
-                [...(data?.topGameStations || []).slice(0, 4), ...(data?.topAiQuestions || []).slice(0, 4)].map((g) => (
-                  <div
-                    key={g.item}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-slate-50/70 px-3 py-2 text-xs dark:border-white/[0.07] dark:bg-white/[0.03]"
-                  >
-                    <span className="truncate font-medium text-slate-700 dark:text-slate-200">{g.item}</span>
-                    <span className="font-mono-num shrink-0 rounded-md bg-violet-500/15 px-2 py-0.5 font-bold text-violet-700 dark:text-violet-300">
-                      {g.count}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
+            <PaginationBar
+              page={gameAiPage}
+              totalItems={combinedGameAi.length}
+              pageSize={5}
+              onPageChange={setGameAiPage}
+            />
           </div>
         </div>
 
@@ -733,77 +848,104 @@ export const AdminAnalyticsView: React.FC<{ onExit: () => void }> = ({ onExit })
             </div>
           </div>
 
-          <div className="civic-card rounded-2xl p-4 sm:p-5 lg:col-span-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-editorial text-base font-bold text-slate-950 dark:text-white">
-                Location Coordinates
-              </h2>
-              <MapPin className="h-4 w-4 text-[#008751]" />
-            </div>
-            <div className="mt-3 max-h-[225px] space-y-2 overflow-y-auto pr-1">
-              {(data?.topLocations || []).length === 0 ? (
-                <div className="py-8 text-center text-xs text-slate-500">No cities yet.</div>
-              ) : (
-                (data?.topLocations || []).slice(0, 10).map((loc) => {
-                  const isGps = (loc.region || '').includes('(GPS)');
-                  const isGateway = (loc.region || '').includes('ISP Gateway');
-                  return (
-                  <div
-                    key={`${loc.country}-${loc.city}`}
-                    className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50/70 px-3 py-2 text-xs dark:border-white/[0.07] dark:bg-white/[0.03]"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-900 dark:text-white">
-                        <span className="truncate">{loc.city}, {loc.country}</span>
-                        {isGps && (
-                          <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9.5px] font-extrabold text-emerald-700 dark:text-emerald-300">
-                            GPS Exact
-                          </span>
-                        )}
-                        {isGateway && (
-                          <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-800 dark:text-amber-300">
-                            ISP Gateway
-                          </span>
-                        )}
+          <div className="civic-card flex flex-col justify-between rounded-2xl p-4 sm:p-5 lg:col-span-4">
+            <div>
+              <div className="flex items-center justify-between">
+                <h2 className="font-editorial text-base font-bold text-slate-950 dark:text-white">
+                  Location Coordinates
+                </h2>
+                <MapPin className="h-4 w-4 text-[#008751]" />
+              </div>
+              <div className="mt-3 space-y-2">
+                {pagedLocations.length === 0 ? (
+                  <div className="py-8 text-center text-xs text-slate-500">No cities yet.</div>
+                ) : (
+                  pagedLocations.map((loc) => {
+                    const isGps = (loc.region || '').includes('(GPS)');
+                    const isGateway = (loc.region || '').includes('ISP Gateway');
+                    return (
+                      <div
+                        key={`${loc.country}-${loc.city}`}
+                        className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50/70 px-3 py-2 text-xs dark:border-white/[0.07] dark:bg-white/[0.03]"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-900 dark:text-white">
+                            <span className="truncate">{loc.city}, {loc.country}</span>
+                            {isGps && (
+                              <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9.5px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                                GPS Exact
+                              </span>
+                            )}
+                            {isGateway && (
+                              <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-800 dark:text-amber-300">
+                                ISP Gateway
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[10.5px] text-slate-500">
+                            {loc.region || 'Region N/A'}
+                            {loc.lat !== null && loc.lng !== null ? (
+                              <>
+                                {' '}
+                                ·{' '}
+                                <a
+                                  href={`https://www.google.com/maps?q=${loc.lat},${loc.lng}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[#008751] underline hover:opacity-80 dark:text-emerald-400"
+                                >
+                                  {loc.lat.toFixed(2)}, {loc.lng.toFixed(2)}
+                                </a>
+                              </>
+                            ) : null}
+                          </div>
+                        </div>
+                        <span className="font-mono-num rounded-lg bg-emerald-500/15 px-2 py-0.5 font-bold text-[#006b3f] dark:text-emerald-300">
+                          {loc.count}
+                        </span>
                       </div>
-                      <div className="text-[10.5px] text-slate-500">
-                        {loc.region || 'Region N/A'}
-                        {loc.lat !== null && loc.lng !== null ? (
-                          <>
-                            {' '}
-                            ·{' '}
-                            <a
-                              href={`https://www.google.com/maps?q=${loc.lat},${loc.lng}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[#008751] underline hover:opacity-80 dark:text-emerald-400"
-                            >
-                              {loc.lat.toFixed(2)}, {loc.lng.toFixed(2)}
-                            </a>
-                          </>
-                        ) : null}
-                      </div>
-                    </div>
-                    <span className="font-mono-num rounded-lg bg-emerald-500/15 px-2 py-0.5 font-bold text-[#006b3f] dark:text-emerald-300">
-                      {loc.count}
-                    </span>
-                  </div>
-                  );
-                })
-              )}
+                    );
+                  })
+                )}
+              </div>
             </div>
+            <PaginationBar
+              page={locPage}
+              totalItems={(data?.topLocations || []).length}
+              pageSize={6}
+              onPageChange={setLocPage}
+            />
           </div>
 
-          <div className="civic-card rounded-2xl p-4 sm:p-5 lg:col-span-3">
-            <h2 className="font-editorial text-base font-bold text-slate-950 dark:text-white">
-              Device Split
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Mobile vs Desktop vs Tablet
-            </p>
-            <div className="mt-2">
-              <EChartBox option={deviceOption} height={220} />
+          <div className="civic-card flex flex-col justify-between rounded-2xl p-4 sm:p-5 lg:col-span-3">
+            <div>
+              <h2 className="font-editorial text-base font-bold text-slate-950 dark:text-white">
+                Device Kinds &amp; Brands
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Tecno, Infinix, Samsung, iPhone, PC…
+              </p>
+              <div className="mt-2">
+                <EChartBox option={deviceOption} height={150} />
+              </div>
+              <div className="mt-2 space-y-1.5">
+                {pagedDeviceKinds.map((dk) => (
+                  <div
+                    key={dk.kind}
+                    className="flex items-center justify-between rounded-lg border border-slate-200/70 bg-slate-50/70 px-2.5 py-1.5 text-[11.5px] dark:border-white/[0.07] dark:bg-white/[0.03]"
+                  >
+                    <span className="truncate font-semibold text-slate-800 dark:text-slate-200">{dk.kind}</span>
+                    <span className="font-mono-num font-bold text-[#008751] dark:text-emerald-400">{dk.count}</span>
+                  </div>
+                ))}
+              </div>
             </div>
+            <PaginationBar
+              page={deviceKindPage}
+              totalItems={(data?.deviceKinds || []).length}
+              pageSize={6}
+              onPageChange={setDeviceKindPage}
+            />
           </div>
         </div>
 
@@ -853,14 +995,14 @@ export const AdminAnalyticsView: React.FC<{ onExit: () => void }> = ({ onExit })
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200/60 dark:divide-white/[0.06]">
-                {filteredEvents.length === 0 ? (
+                {pagedFeedEvents.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-xs text-slate-500">
                       No matching events recorded yet for this filter.
                     </td>
                   </tr>
                 ) : (
-                  filteredEvents.map((ev) => {
+                  pagedFeedEvents.map((ev) => {
                     const meta = EVENT_LABELS[ev.event_type] || {
                       label: ev.event_type,
                       color: 'bg-slate-500/15 text-slate-700 dark:text-slate-300',
@@ -887,11 +1029,14 @@ export const AdminAnalyticsView: React.FC<{ onExit: () => void }> = ({ onExit })
                         <td className="whitespace-nowrap px-4 py-2.5 text-slate-500">
                           <span className="inline-flex items-center gap-1">
                             {ev.device_type === 'mobile' ? (
-                              <Smartphone className="h-3.5 w-3.5" />
+                              <Smartphone className="h-3.5 w-3.5 text-emerald-500" />
                             ) : (
-                              <Monitor className="h-3.5 w-3.5" />
+                              <Monitor className="h-3.5 w-3.5 text-sky-500" />
                             )}
-                            {ev.device_type} · {ev.browser}
+                            <strong className="font-semibold text-slate-700 dark:text-slate-200">
+                              {ev.device_kind || ev.device_type}
+                            </strong>{' '}
+                            · {ev.browser}
                           </span>
                         </td>
                       </tr>
@@ -900,6 +1045,33 @@ export const AdminAnalyticsView: React.FC<{ onExit: () => void }> = ({ onExit })
                 )}
               </tbody>
             </table>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 px-4 py-3 text-xs sm:px-5 dark:border-white/[0.08]">
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">Rows per page:</span>
+              {([15, 30, 50] as const).map((sz) => (
+                <button
+                  key={sz}
+                  type="button"
+                  onClick={() => setFeedPageSize(sz)}
+                  className={`rounded-lg px-2 py-0.5 font-mono-num text-[11px] font-bold transition ${
+                    feedPageSize === sz
+                      ? 'bg-[#008751] text-white'
+                      : 'bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300'
+                  }`}
+                >
+                  {sz}
+                </button>
+              ))}
+            </div>
+            <div className="min-w-[180px]">
+              <PaginationBar
+                page={feedPage}
+                totalItems={filteredEvents.length}
+                pageSize={feedPageSize}
+                onPageChange={setFeedPage}
+              />
+            </div>
           </div>
         </div>
       </div>

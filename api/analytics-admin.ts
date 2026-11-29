@@ -142,6 +142,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     > = {};
     const countryCounts: Record<string, number> = {};
     const deviceCounts: Record<string, number> = { mobile: 0, tablet: 0, desktop: 0 };
+    const deviceKindCounts: Record<string, number> = {};
     const browserCounts: Record<string, number> = {};
     const timelineBuckets: Record<string, { sortKey: string; label: string; count: number }> = {};
     const topLgaCounts: Record<string, number> = {};
@@ -194,8 +195,16 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       const dev = (r.device_type || 'desktop').toLowerCase();
       deviceCounts[dev] = (deviceCounts[dev] || 0) + 1;
 
-      const br = r.browser || 'Other';
-      browserCounts[br] = (browserCounts[br] || 0) + 1;
+      const rawBr = (r.browser || 'Other').trim();
+      let kindLabel = dev === 'mobile' ? 'Mobile Phone' : dev === 'tablet' ? 'Tablet' : 'Desktop PC';
+      let brLabel = rawBr;
+      if (rawBr.includes('|')) {
+        const [kPart, bPart] = rawBr.split('|').map((s) => s.trim());
+        if (kPart) kindLabel = kPart;
+        if (bPart) brLabel = bPart;
+      }
+      deviceKindCounts[kindLabel] = (deviceKindCounts[kindLabel] || 0) + 1;
+      browserCounts[brLabel] = (browserCounts[brLabel] || 0) + 1;
 
       // Chronologically accurate timeline bucket (fixes 24h midnight wraparound sorting bug!)
       const d = new Date(r.created_at);
@@ -263,12 +272,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     const topLocations = Object.values(locationMap)
       .sort((a, b) => b.count - a.count)
-      .slice(0, 25);
+      .slice(0, 100);
 
     const countryBreakdown = Object.entries(countryCounts)
       .map(([country, count]) => ({ country, count }))
       .sort((a, b) => b.count - a.count)
-      .slice(0, 12);
+      .slice(0, 20);
 
     const topActions = Object.entries(eventTypeCounts)
       .map(([eventType, count]) => ({ eventType, count }))
@@ -277,26 +286,44 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const topLgas = Object.entries(topLgaCounts)
       .map(([lga, count]) => ({ lga, count }))
       .sort((a, b) => b.count - a.count)
-      .slice(0, 10);
+      .slice(0, 34);
 
     const topCards = Object.entries(topCardCounts)
       .map(([item, count]) => ({ item, count }))
       .sort((a, b) => b.count - a.count)
-      .slice(0, 8);
+      .slice(0, 50);
 
     const topGameStations = Object.entries(topGameCounts)
       .map(([item, count]) => ({ item, count }))
       .sort((a, b) => b.count - a.count)
-      .slice(0, 8);
+      .slice(0, 40);
 
     const topAiQuestions = Object.entries(topAiCounts)
       .map(([item, count]) => ({ item, count }))
       .sort((a, b) => b.count - a.count)
-      .slice(0, 8);
+      .slice(0, 40);
+
+    const deviceKinds = Object.entries(deviceKindCounts)
+      .map(([kind, count]) => ({ kind, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 30);
 
     const timeline = Object.values(timelineBuckets)
       .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
       .map(({ label, count }) => ({ bucket: label, count }));
+
+    const recentEvents = rows.slice(0, 400).map((r) => {
+      const rawBr = (r.browser || 'Other').trim();
+      const dev = (r.device_type || 'desktop').toLowerCase();
+      let device_kind = dev === 'mobile' ? 'Mobile Phone' : dev === 'tablet' ? 'Tablet' : 'Desktop PC';
+      let browser = rawBr;
+      if (rawBr.includes('|')) {
+        const [kPart, bPart] = rawBr.split('|').map((s) => s.trim());
+        if (kPart) device_kind = kPart;
+        if (bPart) browser = bPart;
+      }
+      return { ...r, device_kind, browser };
+    });
 
     res.status(200).json({
       ok: true,
@@ -319,12 +346,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       topCards,
       topGameStations,
       topAiQuestions,
+      deviceKinds,
       deviceBreakdown: Object.entries(deviceCounts).map(([device, count]) => ({ device, count })),
       browserBreakdown: Object.entries(browserCounts)
         .map(([browser, count]) => ({ browser, count }))
         .sort((a, b) => b.count - a.count),
       timeline,
-      recentEvents: rows.slice(0, 80),
+      recentEvents,
     });
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Analytics query failed' });

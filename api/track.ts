@@ -62,6 +62,29 @@ function detectBrowser(ua: string): string {
   return 'Other';
 }
 
+function detectDeviceKind(ua: string, hint: string): string {
+  const combined = `${hint} ${ua}`;
+  if (/iphone/i.test(combined)) return 'iPhone';
+  if (/ipad/i.test(combined)) return 'iPad';
+  if (/tecno/i.test(combined)) return 'Tecno Android';
+  if (/infinix/i.test(combined)) return 'Infinix Android';
+  if (/\bitel\b/i.test(combined)) return 'itel Android';
+  if (/samsung|sm-[a-z0-9]+/i.test(combined)) return 'Samsung Galaxy';
+  if (/redmi|xiaomi|poco|mi\s?\d/i.test(combined)) return 'Xiaomi / Redmi';
+  if (/oppo|cph\d{4}/i.test(combined)) return 'OPPO Android';
+  if (/vivo/i.test(combined)) return 'Vivo Android';
+  if (/pixel\s?\d/i.test(combined)) return 'Google Pixel';
+  if (/huawei|honor/i.test(combined)) return 'Huawei / Honor';
+  if (/nokia/i.test(combined)) return 'Nokia Android';
+  if (/motorola|moto\s/i.test(combined)) return 'Motorola';
+  if (/android/i.test(combined)) return 'Android Phone';
+  if (/macintosh|mac os x|macos/i.test(combined)) return 'Mac / macOS';
+  if (/windows/i.test(combined)) return 'Windows PC';
+  if (/cros/i.test(combined)) return 'Chromebook';
+  if (/linux/i.test(combined)) return 'Linux PC';
+  return 'Unknown Device';
+}
+
 function safeDecode(val: string): string {
   try {
     return decodeURIComponent(val).trim();
@@ -278,6 +301,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     .slice(0, 16);
 
   const geo = await resolveGeo(req, forwarded, String(body.timezone || ''), body.precise_geo);
+  const browserName = detectBrowser(ua);
+  const deviceKind = detectDeviceKind(ua, String(body.device_hint || ''));
 
   const row = {
     session_id: String(body.session_id || 'anon').slice(0, 64),
@@ -291,7 +316,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     latitude: geo.lat,
     longitude: geo.lng,
     device_type: detectDevice(ua),
-    browser: detectBrowser(ua),
+    browser: `${deviceKind} | ${browserName}`.slice(0, 64),
     referrer: String(body.referrer || '').slice(0, 200),
     viewport: String(body.viewport || '').slice(0, 32),
     ip_hash: ipHash,

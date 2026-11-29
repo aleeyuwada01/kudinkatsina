@@ -7,7 +7,6 @@ import {
   Copy,
   KeyRound,
   Languages,
-  Loader2,
   MessageSquarePlus,
   Search,
   ShieldCheck,
@@ -197,7 +196,7 @@ export const AiChatTab: React.FC = () => {
   const allPrompts = useMemo(() => getAllSmartPrompts(), []);
   const kb: KnowledgeChunk[] = useMemo(() => buildKnowledgeBase(liveItems), [liveItems]);
 
-  // Load live feed for RAG context
+  // Load live feed for RAG context & probe server Gemini availability for live badge
   useEffect(() => {
     let active = true;
     fetch('/data/live_feed.json')
@@ -208,6 +207,14 @@ export const AiChatTab: React.FC = () => {
         }
       })
       .catch(() => {});
+
+    fetch('/api/chat')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (active && d?.geminiConfigured) setGeminiOnline(true);
+      })
+      .catch(() => {});
+
     return () => {
       active = false;
     };
@@ -316,25 +323,25 @@ export const AiChatTab: React.FC = () => {
       const smartOffline = resolveSmartOfflineReply(text, effectiveLang, kb, explicitPromptId);
 
       try {
-        const retrieved = retrieveKnowledgeChunks(text, kb, 6);
-        const contextText = retrieved
-          .map((c) => `[${c.id} | ${c.sourceIds.join(', ')}] ${c.titleEn}: ${c.contentEn}`)
-          .join('\n\n');
-
+        const retrieved = retrieveKnowledgeChunks(text, kb, 8);
         const history = messages.slice(-6).map((m) => ({
           role: m.role,
           content: m.content.slice(0, 900),
         }));
 
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (sessionApiKey.trim()) {
+          headers['x-gemini-api-key'] = sessionApiKey.trim();
+        }
+
         const res = await fetch('/api/chat', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             message: text,
-            lang: effectiveLang,
-            context: contextText,
+            language: effectiveLang,
+            contextChunks: retrieved,
             history,
-            apiKey: sessionApiKey.trim() || undefined,
           }),
         });
 
@@ -342,6 +349,10 @@ export const AiChatTab: React.FC = () => {
 
         if (data && data.mode === 'gemini' && typeof data.reply === 'string' && data.reply.trim()) {
           setGeminiOnline(true);
+          const citedIds =
+            Array.isArray(data.sourceIds) && data.sourceIds.length > 0
+              ? (data.sourceIds as string[])
+              : smartOffline.sourceIds;
           const aiMsg: ChatMessage = {
             id: `a-${Date.now()}`,
             role: 'assistant',
@@ -349,7 +360,7 @@ export const AiChatTab: React.FC = () => {
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             engine: 'gemini',
             modelName: data.model || 'Gemini 2.5 Flash',
-            sourceIds: smartOffline.sourceIds,
+            sourceIds: citedIds,
             resolvedLang: effectiveLang === 'ha' ? 'ha' : effectiveLang === 'en' ? 'en' : detectHausa(text) ? 'ha' : 'en',
             followUps: smartOffline.followUps,
           };

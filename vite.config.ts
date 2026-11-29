@@ -318,7 +318,7 @@ function eagleEyeDevApi(env: Record<string, string>): Plugin {
   return {
     name: 'kudinkatsina-eagle-eye-dev-api',
     configureServer(server) {
-      for (const key of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'ADMIN_DASHBOARD_SECRET']) {
+      for (const key of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'ADMIN_DASHBOARD_SECRET', 'GEMINI_API_KEY']) {
         if (env[key] && !process.env[key]) process.env[key] = env[key];
       }
       const mount = (route: string, modPath: string) => {
@@ -342,11 +342,12 @@ function eagleEyeDevApi(env: Record<string, string>): Plugin {
               res.end();
             },
           };
-          await mod.default({ method: req.method, headers: req.headers, body: raw }, apiRes);
+          await mod.default({ method: req.method, url: req.url, headers: req.headers, body: raw }, apiRes);
         });
       };
       mount('/api/track', './api/track.ts');
       mount('/api/analytics-admin', './api/analytics-admin.ts');
+      mount('/api/generate-cartoon', './api/generate-cartoon.ts');
     },
   };
 }

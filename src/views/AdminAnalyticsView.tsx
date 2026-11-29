@@ -43,6 +43,7 @@ interface AnalyticsPayload {
   engagement?: {
     cardDownloads: number;
     cardShares: number;
+    cartoonGenerations?: number;
     dailyPosters: number;
     gamePlays: number;
     quizzesSolved: number;
@@ -694,9 +695,11 @@ export const AdminAnalyticsView: React.FC<{ onExit: () => void }> = ({ onExit })
                     <Puzzle className="h-3.5 w-3.5" />
                   </div>
                   <div className="font-mono-num mt-1.5 text-xl font-black text-slate-950 dark:text-white">
-                    {(eng?.cardDownloads ?? 0) + (eng?.cardShares ?? 0)}
+                    {(eng?.cardDownloads ?? 0) + (eng?.cardShares ?? 0) + (eng?.cartoonGenerations ?? 0)}
                   </div>
-                  <div className="text-[10px] text-slate-500">{eng?.cardDownloads ?? 0} DL · {eng?.cardShares ?? 0} shares</div>
+                  <div className="text-[10px] text-slate-500">
+                    {eng?.cardDownloads ?? 0} DL · {eng?.cardShares ?? 0} sh · {eng?.cartoonGenerations ?? 0} AI
+                  </div>
                 </div>
                 <div className="civic-card rounded-2xl p-3.5">
                   <div className="flex items-center justify-between text-[11px] font-bold text-amber-800 dark:text-amber-300">

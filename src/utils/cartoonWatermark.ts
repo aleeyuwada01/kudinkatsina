@@ -138,7 +138,7 @@ export async function stampCartoonWithBranding(
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 22px "Plus Jakarta Sans", system-ui, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('www.kudinkatsina.vercel.app', 24, imgH + 34);
+      ctx.fillText('kudinkatsina.vercel.app', 24, imgH + 34);
 
       ctx.fillStyle = '#6ee7b7';
       ctx.font = '700 14px "IBM Plex Mono", monospace';

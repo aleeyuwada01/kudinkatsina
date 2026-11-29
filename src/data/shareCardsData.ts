@@ -31,7 +31,7 @@ export interface CivicShareCard {
   siteUrl: string;
 }
 
-export const SITE_DISPLAY_URL = 'www.kudinkatsina.vercel.app';
+export const SITE_DISPLAY_URL = 'kudinkatsina.vercel.app';
 
 interface RawCardDraft {
   sector: ShareCardSector;

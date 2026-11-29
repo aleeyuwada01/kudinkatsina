@@ -3,7 +3,7 @@ import { LEDGER_DATA } from '../data/ledgerData';
 export type LgaItem = (typeof LEDGER_DATA.lgas)[number];
 export type ProjectItem = (typeof LEDGER_DATA.projects)[number];
 
-export const SITE_HOST = 'www.kudinkatsina.vercel.app';
+export const SITE_HOST = 'kudinkatsina.vercel.app';
 export const SITE_BASE = `https://${SITE_HOST}`;
 
 /** Illustrative unit costs already used across the platform's Daily Decide / Share cards. */

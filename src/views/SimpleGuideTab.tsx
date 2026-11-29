@@ -16,7 +16,6 @@ import {
   Plane,
   Puzzle,
   ShieldAlert,
-  Sparkles,
   Users,
 } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
@@ -316,7 +315,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               variant="violet"
               label="111+ Shareable Fact Cards"
               valueText="Download HD PNG"
-              subtext="www.kudinkatsina.vercel.app · EN & Hausa"
+              subtext="kudinkatsina.vercel.app · EN & Hausa"
               onClick={() => onNavigateTab('cards')}
             />
             <OrionIconStatTile

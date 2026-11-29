@@ -4,32 +4,25 @@ import {
   ArrowRight,
   Award,
   Check,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Copy,
   Download,
   FileText,
-  Landmark,
   Layers,
   MapPin,
-  MessageSquare,
   Scale,
   Share2,
   ShieldAlert,
-  Sparkles,
-  Users,
 } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
 import { useMyLga } from '../hooks/useMyLga';
 import {
   buildFoiLetter,
   buildLgaInsight,
-  buildShareText,
   copyText,
   fmtNgn,
   lgaShareUrl,
-  lgaSlug,
   shareLgaNative,
   type LgaInsight,
 } from '../utils/lgaInsights';
@@ -72,7 +65,7 @@ export const ProminentLgaChecker: React.FC<ProminentLgaCheckerProps> = ({
   const [copiedFoi, setCopiedFoi] = useState(false);
   const [showFoiDraft, setShowFoiDraft] = useState(false);
   const [posterDownloading, setPosterDownloading] = useState(false);
-  const [posterTheme, setPosterTheme] = useState<LgaPosterTheme>('carbon');
+  const posterTheme: LgaPosterTheme = 'carbon';
   const [gpsBusy, setGpsBusy] = useState(false);
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
 

@@ -314,7 +314,7 @@ function drawCenterProp(
 
 /**
  * Renders a complete, publication-grade Northern Nigerian editorial caricature cartoon
- * inspired by Bulama's hand-inked newspaper style, stamped with www.kudinkatsina.vercel.app
+ * inspired by Bulama's hand-inked newspaper style, stamped with kudinkatsina.vercel.app
  * in the bottom-right vertical badge + Prophet Muhammad (ﷺ) Hadith footer strip.
  */
 export function renderEditorialCartoonDataUrl(
@@ -462,7 +462,7 @@ export function renderEditorialCartoonDataUrl(
   ctx.fillStyle = '#ffffff';
   ctx.font = '800 22px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('www.kudinkatsina.vercel.app', 24, panelH + 34);
+  ctx.fillText('kudinkatsina.vercel.app', 24, panelH + 34);
 
   ctx.fillStyle = '#6ee7b7';
   ctx.font = '700 14px "IBM Plex Mono", monospace';

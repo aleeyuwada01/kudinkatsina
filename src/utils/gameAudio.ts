@@ -3,45 +3,48 @@
  * for the 3D Katsina Money Road Game.
  *
  * Background music: Afrobeats-inspired synthesized loop — no files, no network,
- * works offline on low-end Android & iOS. Inspired by Subway Surfers energy:
- * upbeat, looping, rhythmic, immersive. 120 BPM Katsina groove.
+ * works offline on low-end Android & iOS. 120 BPM Katsina groove.
  */
 
 const SOUND_PREF_KEY = 'kudinkatsina-game-sound-v1';
 
 // ─── Musical constants ──────────────────────────────────────────────────────
 const BPM = 120;
-const BEAT = 60 / BPM;           // 0.5 s per beat
-const BAR  = BEAT * 4;           // 2 s per bar
-const LOOP = BAR * 8;            // 16 s full loop
+const BEAT = 60 / BPM; // 0.5 s per beat
+const BAR = BEAT * 4;  // 2 s per bar
+const LOOP = BAR * 8;  // 16 s full loop
 
 // Katsina Afrobeats scale: D major pentatonic in Hz (D3-D5)
-// D3  E3  F#3  A3  B3  D4  E4  F#4  A4  B4  D5
-const SCALE = [146.83, 164.81, 185.00, 220.00, 246.94, 293.66, 329.63, 369.99, 440.00, 493.88, 587.33];
-// Bass notes: D2  A2  B2  F#2
-const BASS  = [73.42, 110.00, 123.47, 92.50];
+const SCALE = [146.83, 164.81, 185.0, 220.0, 246.94, 293.66, 329.63, 369.99, 440.0, 493.88, 587.33];
+// Bass notes: D2 A2 B2 F#2
+const BASS = [73.42, 110.0, 123.47, 92.5];
 
-// Melody patterns (index into SCALE) — 2-bar phrase
 const MELODY_PAT = [7, 9, 10, 9, 7, 5, 4, 5, 7, 9, 7, 5, 4, 2, 0, 2];
-// Bass pattern (index into BASS, one per beat)
-const BASS_PAT   = [0, 0, 1, 1, 2, 2, 3, 1, 0, 0, 1, 2, 2, 1, 0, 0];
-// Chord stab pattern (beats inside a bar: 0=no, 1=hit)
-const STAB_PAT   = [1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1];
-// D major chord frequencies
-const CHORD = [293.66, 369.99, 440.00, 554.37];
+const BASS_PAT = [0, 0, 1, 1, 2, 2, 3, 1, 0, 0, 1, 2, 2, 1, 0, 0];
+const STAB_PAT = [1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1];
+const CHORD = [293.66, 369.99, 440.0, 554.37];
+
+interface TrackedNode {
+  osc: OscillatorNode;
+  stopAt: number;
+}
 
 class GameAudioEngine {
   private ctx: AudioContext | null = null;
+  private compressor: DynamicsCompressorNode | null = null;
   private enabled = true;
   private startPlayed = false;
 
-  // Music state
+  // Music session state (strictly isolated per startMusic session to prevent overlapping loops)
   private musicMaster: GainNode | null = null;
-  private musicSources: AudioBufferSourceNode[] = [];
+  private musicSessionId = 0;
+  private scheduledNodes: TrackedNode[] = [];
   private musicScheduledUntil = 0;
   private musicSchedulerId: ReturnType<typeof setInterval> | null = null;
-  private musicPlaying = false;
+  private musicWanted = false;
+  private musicActive = false;
   private loopCount = 0;
+  private pausedByVisibility = false;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -51,37 +54,81 @@ class GameAudioEngine {
       } catch {
         // ignore
       }
+
+      if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            if (this.musicActive) {
+              this.pausedByVisibility = true;
+              this.pauseMusic();
+            }
+          } else if (this.pausedByVisibility) {
+            this.pausedByVisibility = false;
+            this.resumeMusic();
+          }
+        });
+      }
     }
   }
 
-  public isEnabled(): boolean { return this.enabled; }
+  public isEnabled(): boolean {
+    return this.enabled;
+  }
 
   public setEnabled(next: boolean): void {
     this.enabled = next;
-    try { localStorage.setItem(SOUND_PREF_KEY, next ? '1' : '0'); } catch { /* ignore */ }
-    if (!next) this.stopMusic();
-    else if (this.musicPlaying) this.startMusic();
+    try {
+      localStorage.setItem(SOUND_PREF_KEY, next ? '1' : '0');
+    } catch {
+      // ignore
+    }
+    if (!next) {
+      this.teardownMusicNodes(0.35);
+    } else if (this.musicWanted && !document.hidden) {
+      this.startMusic();
+    }
   }
 
   private getCtx(): AudioContext | null {
     if (!this.enabled || typeof window === 'undefined') return null;
     try {
       if (!this.ctx) {
-        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
         if (!AudioCtx) return null;
         this.ctx = new AudioCtx();
+        this.compressor = this.ctx.createDynamicsCompressor();
+        this.compressor.threshold.setValueAtTime(-14, this.ctx.currentTime);
+        this.compressor.ratio.setValueAtTime(6, this.ctx.currentTime);
+        this.compressor.connect(this.ctx.destination);
       }
-      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => undefined);
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => undefined);
+      }
       return this.ctx;
-    } catch { return null; }
+    } catch {
+      return null;
+    }
+  }
+
+  private getOutputNode(): AudioNode | null {
+    const ctx = this.getCtx();
+    if (!ctx) return null;
+    return this.compressor || ctx.destination;
   }
 
   private playTone(
-    freq: number, startOffset: number, duration: number,
-    type: OscillatorType = 'triangle', peakGain = 0.16, endFreq?: number
+    freq: number,
+    startOffset: number,
+    duration: number,
+    type: OscillatorType = 'triangle',
+    peakGain = 0.16,
+    endFreq?: number
   ): void {
     const ctx = this.getCtx();
-    if (!ctx) return;
+    const out = this.getOutputNode();
+    if (!ctx || !out) return;
     const now = ctx.currentTime + startOffset;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -92,280 +139,257 @@ class GameAudioEngine {
     gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(out);
     osc.start(now);
     osc.stop(now + duration + 0.02);
   }
 
   // ─── Background Music Engine ─────────────────────────────────────────────
 
-  /** Schedule one full 16-second loop starting at `startAt` (ctx time). */
-  private scheduleLoop(startAt: number): void {
-    const ctx = this.getCtx();
-    if (!ctx || !this.musicMaster) return;
-    const master = this.musicMaster;
-    const loopNum = this.loopCount++;
+  private trackOsc(osc: OscillatorNode, stopAt: number): void {
+    this.scheduledNodes.push({ osc, stopAt });
+  }
 
-    // ── 1. KICK DRUM (4-on-the-floor Afrobeats kick) ──────────────────────
+  private pruneFinishedOscs(now: number): void {
+    if (this.scheduledNodes.length > 400) {
+      this.scheduledNodes = this.scheduledNodes.filter((n) => n.stopAt > now);
+    }
+  }
+
+  /** Stops & disconnects all currently scheduled music nodes and timer cleanly. */
+  private teardownMusicNodes(fadeSec = 0.45): void {
+    if (this.musicSchedulerId) {
+      clearInterval(this.musicSchedulerId);
+      this.musicSchedulerId = null;
+    }
+    this.musicActive = false;
+    this.musicSessionId += 1;
+
+    const ctx = this.ctx;
+    const oldMaster = this.musicMaster;
+    const oldNodes = this.scheduledNodes;
+    this.musicMaster = null;
+    this.scheduledNodes = [];
+
+    if (!ctx || !oldMaster) {
+      oldNodes.forEach(({ osc }) => {
+        try {
+          osc.stop();
+          osc.disconnect();
+        } catch {
+          // ignore already stopped nodes
+        }
+      });
+      return;
+    }
+
+    const now = ctx.currentTime;
+    try {
+      oldMaster.gain.cancelScheduledValues(now);
+      oldMaster.gain.setValueAtTime(Math.max(0.0001, oldMaster.gain.value), now);
+      oldMaster.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
+    } catch {
+      // ignore
+    }
+
+    const killAt = now + fadeSec + 0.05;
+    for (const { osc, stopAt } of oldNodes) {
+      try {
+        if (stopAt > now) {
+          osc.stop(Math.min(stopAt, killAt));
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    window.setTimeout(() => {
+      try {
+        oldMaster.disconnect();
+      } catch {
+        // ignore
+      }
+    }, Math.ceil((fadeSec + 0.15) * 1000));
+  }
+
+  /** Schedule one full 16-second loop starting at `startAt` (ctx time). */
+  private scheduleLoop(startAt: number, master: GainNode): void {
+    const ctx = this.getCtx();
+    if (!ctx) return;
+    const loopNum = this.loopCount++;
+    this.pruneFinishedOscs(ctx.currentTime);
+
+    const scheduleNote = (
+      type: OscillatorType,
+      freq: number,
+      t: number,
+      stopAt: number,
+      peak: number,
+      endFreq?: number
+    ) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (endFreq && stopAt > t) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, Math.max(t + 0.02, stopAt - 0.01));
+      }
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, stopAt);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(t);
+      const end = stopAt + 0.02;
+      osc.stop(end);
+      this.trackOsc(osc, end);
+    };
+
+    // 1. KICK DRUM (4-on-the-floor Afrobeats kick)
     for (let beat = 0; beat < 16; beat++) {
       const t = startAt + beat * BEAT;
-      const kick = ctx.createOscillator();
-      const kgain = ctx.createGain();
-      kick.type = 'sine';
-      kick.frequency.setValueAtTime(160, t);
-      kick.frequency.exponentialRampToValueAtTime(50, t + 0.08);
-      kgain.gain.setValueAtTime(0.0001, t);
-      kgain.gain.exponentialRampToValueAtTime(0.55, t + 0.004);
-      kgain.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-      kick.connect(kgain); kgain.connect(master);
-      kick.start(t); kick.stop(t + 0.2);
+      scheduleNote('sine', 160, t, t + 0.18, 0.48, 50);
     }
 
-    // ── 2. SNARE (beats 2 & 4 of each bar) ────────────────────────────────
+    // 2. SNARE (beats 2 & 4 of each bar)
     for (let bar = 0; bar < 4; bar++) {
-      [1, 3].forEach(snBeat => {
+      for (const snBeat of [1, 3]) {
         const t = startAt + (bar * 4 + snBeat) * BEAT;
-        // Noise burst via multiple detuned saws
         [0.5, 0.52, 0.48, 0.55].forEach((detune, i) => {
-          const sn = ctx.createOscillator();
-          const sg = ctx.createGain();
-          sn.type = 'sawtooth';
-          sn.frequency.setValueAtTime(220 * detune + i * 11, t);
-          sg.gain.setValueAtTime(0.0001, t);
-          sg.gain.exponentialRampToValueAtTime(0.07, t + 0.003);
-          sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-          sn.connect(sg); sg.connect(master);
-          sn.start(t); sn.stop(t + 0.09);
+          scheduleNote('sawtooth', 220 * detune + i * 11, t, t + 0.07, 0.06);
         });
-        // High snap
-        const snap = ctx.createOscillator();
-        const snapg = ctx.createGain();
-        snap.type = 'triangle';
-        snap.frequency.setValueAtTime(800, t);
-        snap.frequency.exponentialRampToValueAtTime(180, t + 0.04);
-        snapg.gain.setValueAtTime(0.0001, t);
-        snapg.gain.exponentialRampToValueAtTime(0.18, t + 0.003);
-        snapg.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-        snap.connect(snapg); snapg.connect(master);
-        snap.start(t); snap.stop(t + 0.09);
-      });
+        scheduleNote('triangle', 800, t, t + 0.07, 0.15, 180);
+      }
     }
 
-    // ── 3. HI-HAT (16th-note Afrobeats swing pattern) ─────────────────────
+    // 3. HI-HAT (16th-note Afrobeats swing pattern)
     for (let sixteenth = 0; sixteenth < 32; sixteenth++) {
-      const isOpen = (sixteenth % 8 === 6);
-      const isAcc  = (sixteenth % 2 === 1);     // off-beat accent
+      const isOpen = sixteenth % 8 === 6;
+      const isAcc = sixteenth % 2 === 1;
       const t = startAt + sixteenth * (BEAT / 2);
-      const vol = isOpen ? 0.09 : isAcc ? 0.055 : 0.038;
+      const vol = isOpen ? 0.08 : isAcc ? 0.05 : 0.032;
       const dur = isOpen ? 0.14 : 0.04;
       [3800, 7200, 11000].forEach((freq, i) => {
-        const hh = ctx.createOscillator();
-        const hg = ctx.createGain();
-        hh.type = 'square';
-        hh.frequency.setValueAtTime(freq + i * 300, t);
-        hg.gain.setValueAtTime(0.0001, t);
-        hg.gain.exponentialRampToValueAtTime(vol / (i + 1), t + 0.002);
-        hg.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        hh.connect(hg); hg.connect(master);
-        hh.start(t); hh.stop(t + dur + 0.01);
+        scheduleNote('square', freq + i * 300, t, t + dur, vol / (i + 1));
       });
     }
 
-    // ── 4. BASS LINE (sliding Afrobeats bass) ─────────────────────────────
+    // 4. BASS LINE (Afrobeats bass + sub octave)
     BASS_PAT.forEach((bIdx, beat) => {
       const t = startAt + beat * BEAT;
       const nextT = startAt + (beat + 1) * BEAT;
       const freq = BASS[bIdx];
-      const nextFreq = BASS[BASS_PAT[(beat + 1) % BASS_PAT.length]];
-      const bass = ctx.createOscillator();
-      const bg = ctx.createGain();
-      bass.type = 'sawtooth';
-      bass.frequency.setValueAtTime(freq, t);
-      bass.frequency.exponentialRampToValueAtTime(nextFreq, nextT - 0.04);
-      bg.gain.setValueAtTime(0.0001, t);
-      bg.gain.exponentialRampToValueAtTime(0.28, t + 0.01);
-      bg.gain.setValueAtTime(0.28, nextT - 0.06);
-      bg.gain.exponentialRampToValueAtTime(0.0001, nextT - 0.01);
-      // Simple low-pass warmth via two-stage gain shaping
-      bass.connect(bg); bg.connect(master);
-      bass.start(t); bass.stop(nextT + 0.02);
-
-      // Sub bass octave below for body
-      const sub = ctx.createOscillator();
-      const subg = ctx.createGain();
-      sub.type = 'sine';
-      sub.frequency.setValueAtTime(freq / 2, t);
-      subg.gain.setValueAtTime(0.0001, t);
-      subg.gain.exponentialRampToValueAtTime(0.18, t + 0.01);
-      subg.gain.exponentialRampToValueAtTime(0.0001, nextT - 0.01);
-      sub.connect(subg); subg.connect(master);
-      sub.start(t); sub.stop(nextT + 0.02);
+      scheduleNote('sawtooth', freq, t, nextT - 0.02, 0.22);
+      scheduleNote('sine', freq / 2, t, nextT - 0.02, 0.16);
     });
 
-    // ── 5. CHORD STABS (Afrobeats piano/synth stabs) ──────────────────────
+    // 5. CHORD STABS (Afrobeats off-beat stabs)
     STAB_PAT.forEach((hit, beat) => {
       if (!hit) return;
       const t = startAt + beat * BEAT;
       CHORD.forEach((freq, i) => {
-        const stab = ctx.createOscillator();
-        const sg = ctx.createGain();
-        stab.type = i < 2 ? 'triangle' : 'sine';
-        stab.frequency.setValueAtTime(freq, t);
-        sg.gain.setValueAtTime(0.0001, t);
-        sg.gain.exponentialRampToValueAtTime(0.055 / (i * 0.4 + 1), t + 0.008);
-        sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-        stab.connect(sg); sg.connect(master);
-        stab.start(t); stab.stop(t + 0.22);
+        scheduleNote(i < 2 ? 'triangle' : 'sine', freq, t, t + 0.18, 0.05 / (i * 0.4 + 1));
       });
     });
 
-    // ── 6. MELODIC LEAD (call & response — alternates every 2 bars) ───────
-    const melOffset = (loopNum % 2) * 8;   // vary melody between loops
+    // 6. MELODIC LEAD (call & response — varies across loops)
     MELODY_PAT.forEach((sIdx, step) => {
-      const offset = (melOffset + step) % MELODY_PAT.length;
-      const t = startAt + step * (BEAT / 2);         // 8th-note melody
+      const t = startAt + step * (BEAT / 2);
       const freq = SCALE[(sIdx + (loopNum % 3)) % SCALE.length];
-      const nextFreq = SCALE[(MELODY_PAT[(step + 1) % MELODY_PAT.length]) % SCALE.length];
+      const nextFreq = SCALE[MELODY_PAT[(step + 1) % MELODY_PAT.length] % SCALE.length];
       const isLong = step % 4 === 3;
       const dur = isLong ? BEAT * 0.75 : BEAT * 0.42;
-      void offset;
+      scheduleNote('triangle', freq, t, t + dur, 0.09, isLong ? nextFreq * 0.998 : undefined);
 
-      const lead = ctx.createOscillator();
-      const lg = ctx.createGain();
-      lead.type = 'triangle';
-      lead.frequency.setValueAtTime(freq, t);
-      if (isLong) lead.frequency.exponentialRampToValueAtTime(nextFreq * 0.998, t + dur);
-      lg.gain.setValueAtTime(0.0001, t);
-      lg.gain.exponentialRampToValueAtTime(0.095, t + 0.012);
-      lg.gain.exponentialRampToValueAtTime(0.07, t + dur * 0.6);
-      lg.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      lead.connect(lg); lg.connect(master);
-      lead.start(t); lead.stop(t + dur + 0.02);
-
-      // Harmonised 3rd above (Afrobeats layering)
       if (step % 2 === 0) {
-        const harm = ctx.createOscillator();
-        const hg2 = ctx.createGain();
-        harm.type = 'sine';
-        harm.frequency.setValueAtTime(freq * 1.26, t);
-        hg2.gain.setValueAtTime(0.0001, t);
-        hg2.gain.exponentialRampToValueAtTime(0.028, t + 0.015);
-        hg2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.7);
-        harm.connect(hg2); hg2.connect(master);
-        harm.start(t); harm.stop(t + dur + 0.02);
+        scheduleNote('sine', freq * 1.26, t, t + dur * 0.7, 0.025);
       }
     });
 
-    // ── 7. CONGAS / TOMS (Afrobeats rhythmic talking-drum flavour) ─────────
-    const congaPat = [0,0,1,0, 0,1,0,0, 1,0,0,1, 0,0,1,0];
+    // 7. CONGAS (talking-drum percussion accent)
+    const congaPat = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0];
     congaPat.forEach((hit, beat) => {
       if (!hit) return;
       const t = startAt + beat * BEAT;
       [260, 320, 440].forEach((f, i) => {
-        const cg = ctx.createOscillator();
-        const cgn = ctx.createGain();
-        cg.type = 'triangle';
-        cg.frequency.setValueAtTime(f, t);
-        cg.frequency.exponentialRampToValueAtTime(f * 0.72, t + 0.1);
-        cgn.gain.setValueAtTime(0.0001, t);
-        cgn.gain.exponentialRampToValueAtTime(0.12 / (i + 1), t + 0.005);
-        cgn.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
-        cg.connect(cgn); cgn.connect(master);
-        cg.start(t); cg.stop(t + 0.16);
+        scheduleNote('triangle', f, t, t + 0.14, 0.11 / (i + 1), f * 0.72);
       });
     });
   }
 
-  /** Start the looping Afrobeats background track. */
+  /** Start the looping Afrobeats background track (idempotent — tears down any prior session). */
   public startMusic(): void {
-    this.musicPlaying = true;
+    this.musicWanted = true;
+    this.pausedByVisibility = false;
     if (!this.enabled) return;
+
     const ctx = this.getCtx();
-    if (!ctx) return;
+    const out = this.getOutputNode();
+    if (!ctx || !out) return;
 
-    // Create / re-use master gain for music (separate from SFX)
-    if (!this.musicMaster) {
-      this.musicMaster = ctx.createGain();
-      this.musicMaster.gain.setValueAtTime(0.0, ctx.currentTime);
-      this.musicMaster.connect(ctx.destination);
-    }
+    // Tear down any previous music session immediately so loops can NEVER stack/overlap
+    this.teardownMusicNodes(0.15);
 
-    // Fade in
-    const master = this.musicMaster;
-    master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setValueAtTime(master.gain.value || 0.0001, ctx.currentTime);
-    master.gain.linearRampToValueAtTime(0.42, ctx.currentTime + 1.5);
+    const sessionId = ++this.musicSessionId;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, ctx.currentTime);
+    master.connect(out);
+    master.gain.linearRampToValueAtTime(0.38, ctx.currentTime + 1.2);
 
-    // Schedule first loop immediately, then schedule ahead continuously
+    this.musicMaster = master;
+    this.musicActive = true;
     this.loopCount = 0;
     this.musicScheduledUntil = ctx.currentTime;
-    this._advanceSchedule();
+    this._advanceSchedule(sessionId);
 
-    // Keep scheduling 2 loops ahead every 8 seconds
-    if (this.musicSchedulerId) clearInterval(this.musicSchedulerId);
-    this.musicSchedulerId = setInterval(() => this._advanceSchedule(), 8000);
+    this.musicSchedulerId = setInterval(() => this._advanceSchedule(sessionId), 8000);
   }
 
-  private _advanceSchedule(): void {
+  private _advanceSchedule(sessionId: number): void {
+    if (!this.musicActive || sessionId !== this.musicSessionId) return;
     const ctx = this.getCtx();
-    if (!ctx || !this.musicMaster) return;
-    // Schedule 2 loops ahead of current playhead
-    const horizon = ctx.currentTime + LOOP * 2;
+    const master = this.musicMaster;
+    if (!ctx || !master) return;
+
+    const horizon = ctx.currentTime + LOOP * 1.5;
     while (this.musicScheduledUntil < horizon) {
-      this.scheduleLoop(this.musicScheduledUntil);
+      this.scheduleLoop(this.musicScheduledUntil, master);
       this.musicScheduledUntil += LOOP;
     }
   }
 
-  /** Stop the background music with a fade-out. */
+  /** Stop the background music with a smooth fade-out. */
   public stopMusic(): void {
-    this.musicPlaying = false;
-    const ctx = this.ctx;
-    if (!ctx || !this.musicMaster) return;
-    const master = this.musicMaster;
-    master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setValueAtTime(master.gain.value || 0.42, ctx.currentTime);
-    master.gain.linearRampToValueAtTime(0.0, ctx.currentTime + 0.8);
-    if (this.musicSchedulerId) {
-      clearInterval(this.musicSchedulerId);
-      this.musicSchedulerId = null;
-    }
+    this.musicWanted = false;
+    this.pausedByVisibility = false;
+    this.teardownMusicNodes(0.6);
   }
 
-  /** Pause music (fade out but remember it was playing). */
+  /** Pause music (tears down scheduled nodes while preserving intent to resume). */
   public pauseMusic(): void {
-    const ctx = this.ctx;
-    if (!ctx || !this.musicMaster) return;
-    const master = this.musicMaster;
-    master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setValueAtTime(master.gain.value || 0.42, ctx.currentTime);
-    master.gain.linearRampToValueAtTime(0.0, ctx.currentTime + 0.6);
-    if (this.musicSchedulerId) {
-      clearInterval(this.musicSchedulerId);
-      this.musicSchedulerId = null;
-    }
+    this.teardownMusicNodes(0.4);
   }
 
-  /** Resume music after pause (fade in). */
+  /** Resume music if it was wanted before pause/hide/mute. */
   public resumeMusic(): void {
-    if (!this.musicPlaying || !this.enabled) return;
+    if (!this.musicWanted || !this.enabled || this.musicActive) return;
     this.startMusic();
   }
 
-  /** Duck music volume (e.g. during victory fanfare), then restore. */
+  /** Duck music volume smoothly during victory fanfare, then restore. */
   public duckMusic(duckDuration = 2.5): void {
     const ctx = this.ctx;
-    if (!ctx || !this.musicMaster) return;
     const master = this.musicMaster;
+    if (!ctx || !master || !this.musicActive) return;
     const now = ctx.currentTime;
     master.gain.cancelScheduledValues(now);
-    master.gain.setValueAtTime(0.42, now);
+    master.gain.setValueAtTime(0.38, now);
     master.gain.linearRampToValueAtTime(0.08, now + 0.15);
     master.gain.linearRampToValueAtTime(0.08, now + duckDuration - 0.4);
-    master.gain.linearRampToValueAtTime(0.42, now + duckDuration);
+    master.gain.linearRampToValueAtTime(0.38, now + duckDuration);
   }
 
-  // ─── SFX Methods (unchanged) ─────────────────────────────────────────────
+  // ─── SFX Methods ─────────────────────────────────────────────────────────
 
   /** Joyful warm pentatonic welcome fanfare when starting the 3D Katsina journey */
   public playGameStart(force = false): void {
@@ -373,22 +397,22 @@ class GameAudioEngine {
     this.startPlayed = true;
     this.playTone(587.33, 0.0, 0.18, 'triangle', 0.15);
     this.playTone(739.99, 0.09, 0.18, 'triangle', 0.15);
-    this.playTone(880.0,  0.18, 0.2,  'triangle', 0.16);
-    this.playTone(1174.66,0.28, 0.36, 'sine',     0.18);
-    this.playTone(1760.0, 0.3,  0.28, 'sine',     0.06);
+    this.playTone(880.0, 0.18, 0.2, 'triangle', 0.16);
+    this.playTone(1174.66, 0.28, 0.36, 'sine', 0.18);
+    this.playTone(1760.0, 0.3, 0.28, 'sine', 0.06);
   }
 
   /** Iconic crisp 2-tone arcade golden Naira Coin Collect sound */
   public playCoinCollect(): void {
-    this.playTone(987.77,  0.0,   0.09, 'sine',     0.18);
-    this.playTone(1318.51, 0.075, 0.28, 'sine',     0.2);
+    this.playTone(987.77, 0.0, 0.09, 'sine', 0.18);
+    this.playTone(1318.51, 0.075, 0.28, 'sine', 0.2);
     this.playTone(1975.53, 0.075, 0.22, 'triangle', 0.07);
   }
 
   /** Subtle warm Kalangu-inspired tap when driving to a station */
   public playDriveStep(): void {
-    this.playTone(320, 0.0,  0.08, 'triangle', 0.11, 460);
-    this.playTone(520, 0.04, 0.07, 'sine',     0.07);
+    this.playTone(320, 0.0, 0.08, 'triangle', 0.11, 460);
+    this.playTone(520, 0.04, 0.07, 'sine', 0.07);
   }
 
   /** Gentle muted low note on wrong quiz guess */
@@ -407,10 +431,10 @@ class GameAudioEngine {
 
   /** Engine-rev style rising sweep when the player presses Start Driving */
   public playEngineStart(): void {
-    this.playTone(90,     0.0,  0.45, 'sawtooth', 0.07, 210);
-    this.playTone(140,    0.12, 0.4,  'triangle', 0.06, 320);
-    this.playTone(1046.5, 0.42, 0.14, 'sine',     0.14);
-    this.playTone(1568.0, 0.5,  0.3,  'sine',     0.16);
+    this.playTone(90, 0.0, 0.45, 'sawtooth', 0.07, 210);
+    this.playTone(140, 0.12, 0.4, 'triangle', 0.06, 320);
+    this.playTone(1046.5, 0.42, 0.14, 'sine', 0.14);
+    this.playTone(1568.0, 0.5, 0.3, 'sine', 0.16);
   }
 
   /** Ascending 4-note rank-up jingle */

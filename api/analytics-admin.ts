@@ -154,6 +154,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const engagement = {
       cardDownloads: 0,
       cardShares: 0,
+      cartoonGenerations: 0,
       dailyPosters: 0,
       gamePlays: 0,
       quizzesSolved: 0,
@@ -227,6 +228,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
           break;
         case 'card_share':
           engagement.cardShares += 1;
+          if (detail) topCardCounts[detail] = (topCardCounts[detail] || 0) + 1;
+          break;
+        case 'cartoon_generate':
+          engagement.cartoonGenerations += 1;
           if (detail) topCardCounts[detail] = (topCardCounts[detail] || 0) + 1;
           break;
         case 'daily_poster_download':

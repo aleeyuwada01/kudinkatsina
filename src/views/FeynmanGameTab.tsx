@@ -185,7 +185,9 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     setStarted(true);
     trackEvent('feynman_play', 'learn', 'Pressed Start Driving');
     // 🎵 Kick off the Afrobeats background loop after the engine-rev SFX
-    setTimeout(() => { if (gameAudio.isEnabled()) gameAudio.startMusic(); }, 600);
+    setTimeout(() => {
+      if (gameAudio.isEnabled()) gameAudio.startMusic();
+    }, 600);
   };
 
   const handleToggleSound = () => {
@@ -194,7 +196,11 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     gameAudio.setEnabled(next);
     if (next) {
       gameAudio.playGameStart(true);
-      if (started) setTimeout(() => gameAudio.startMusic(), 600);
+      if (started) {
+        setTimeout(() => {
+          if (gameAudio.isEnabled()) gameAudio.startMusic();
+        }, 600);
+      }
     }
   };
 
@@ -945,9 +951,8 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
           </span>
         </div>
 
-        {/* 26 Letter Tiles Grid */}
-        <div className="mt-3.5 grid grid-cols-7 gap-1.5" style={{ gridTemplateColumns: 'repeat(13, minmax(0, 1fr))' }} {...({} as React.HTMLAttributes<HTMLDivElement>)}>
-          {/* sm: handled via inline style below so Tailwind v4 arbitrary grid-cols-13 doesn't silently drop */}
+        {/* 26 Letter Tiles Grid: 7 cols on small phones -> 13 cols (2 clean rows) on sm+ */}
+        <div className="mt-3.5 grid grid-cols-7 gap-1.5 sm:[grid-template-columns:repeat(13,minmax(0,1fr))]">
           {FEYNMAN_AZ_GLOSSARY.map((item) => {
             const isSel = item.letter === activeAz.letter;
             return (

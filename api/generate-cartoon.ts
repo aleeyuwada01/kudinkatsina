@@ -191,7 +191,10 @@ interface ApiResponse {
 const MAX_PER_DEVICE_PER_DAY = 2;
 const IMAGE_MODELS = ['gemini-2.5-flash-image', 'gemini-2.0-flash-exp-image-generation'];
 
-// Warm-instance in-memory daily state (backed by Supabase for cross-instance persistence)
+function sanitizeDeviceId(raw: string, fallback: string): string {
+  const cleaned = raw.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+  return cleaned || fallback;
+}
 let exhaustedUtcDay = '';
 const localDeviceCounts = new Map<string, number>();
 
@@ -359,7 +362,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   // GET: check daily quota & remaining generations for this device
   if (req.method === 'GET') {
     const urlObj = new URL(req.url || '/api/generate-cartoon', 'https://kudinkatsina.vercel.app');
-    const deviceId = (urlObj.searchParams.get('device_id') || ipHash).slice(0, 64);
+    const deviceId = sanitizeDeviceId(urlObj.searchParams.get('device_id') || '', ipHash);
     const state = await querySupabaseDailyState(deviceId, ipHash);
     res.status(200).json({
       ok: true,
@@ -386,7 +389,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return;
   }
 
-  const deviceId = String(body.device_id || ipHash).trim().slice(0, 64) || ipHash;
+  const deviceId = sanitizeDeviceId(String(body.device_id || ''), ipHash);
   const lang = body.lang === 'ha' ? 'ha' : 'en';
   const topic = (String(body.topic || 'random') as CartoonTopic);
   const excludeId = body.exclude_id ? String(body.exclude_id) : undefined;
@@ -454,6 +457,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   ];
 
   let lastError = 'Gemini image generation failed.';
+  let allModelsQuotaExhausted = true;
+  let quotaErrorDetail = '';
+
   for (const model of IMAGE_MODELS) {
     try {
       const resp = await fetch(
@@ -467,21 +473,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
               responseModalities: ['IMAGE', 'TEXT'],
             },
           }),
+          signal: AbortSignal.timeout(28000),
         }
       );
 
       if (resp.status === 429) {
-        const day = utcDayKey();
-        exhaustedUtcDay = day;
-        await logCartoonEvent('cartoon_quota_exhausted', deviceId, ipHash, `429 on ${model}`, req);
-        res.status(429).json({
-          ok: false,
-          quotaExhausted: true,
-          remainingToday: 0,
-          resetsAt,
-          error: 'Google free image generation quota exhausted for today. Automatically refills tomorrow!',
-        });
-        return;
+        quotaErrorDetail = `429 on ${model}`;
+        lastError = 'Google free image generation quota exhausted for today. Automatically refills tomorrow!';
+        continue;
       }
 
       const json = (await resp.json().catch(() => null)) as {
@@ -499,22 +498,16 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       if (!resp.ok) {
         const msg = json?.error?.message || `HTTP ${resp.status}`;
         if (/quota|resource_exhausted|rate limit/i.test(msg)) {
-          const day = utcDayKey();
-          exhaustedUtcDay = day;
-          await logCartoonEvent('cartoon_quota_exhausted', deviceId, ipHash, msg, req);
-          res.status(429).json({
-            ok: false,
-            quotaExhausted: true,
-            remainingToday: 0,
-            resetsAt,
-            error: 'Google free image generation quota exhausted for today. Automatically refills tomorrow!',
-          });
-          return;
+          quotaErrorDetail = msg;
+          lastError = 'Google free image generation quota exhausted for today. Automatically refills tomorrow!';
+          continue;
         }
+        allModelsQuotaExhausted = false;
         lastError = msg;
         continue;
       }
 
+      allModelsQuotaExhausted = false;
       const imgPart = json?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
       if (imgPart?.inlineData?.data) {
         const mime = imgPart.inlineData.mimeType || 'image/png';
@@ -553,8 +546,23 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       }
       lastError = 'Model returned no image data.';
     } catch (err) {
+      allModelsQuotaExhausted = false;
       lastError = err instanceof Error ? err.message : 'Network error calling Gemini.';
     }
+  }
+
+  if (allModelsQuotaExhausted && quotaErrorDetail) {
+    const day = utcDayKey();
+    exhaustedUtcDay = day;
+    await logCartoonEvent('cartoon_quota_exhausted', deviceId, ipHash, quotaErrorDetail, req);
+    res.status(429).json({
+      ok: false,
+      quotaExhausted: true,
+      remainingToday: 0,
+      resetsAt,
+      error: 'Google free image generation quota exhausted for today. Automatically refills tomorrow!',
+    });
+    return;
   }
 
   res.status(502).json({

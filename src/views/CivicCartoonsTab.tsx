@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Clock,
@@ -62,7 +62,7 @@ export const CivicCartoonsTab: React.FC = () => {
 
   const isHa = lang === 'ha';
 
-  useEffect(() => {
+  const refreshStudioStatus = useCallback(() => {
     const deviceId = getCartoonDeviceId();
     fetch(`/api/generate-cartoon?device_id=${encodeURIComponent(deviceId)}`)
       .then((r) => r.json())
@@ -79,25 +79,42 @@ export const CivicCartoonsTab: React.FC = () => {
       .catch(() => undefined);
   }, []);
 
-  // Live countdown to refill — only ticks when quota is exhausted
   useEffect(() => {
-    if (!quotaExhausted && remainingToday > 0) { setCountdown(''); return; }
+    refreshStudioStatus();
+  }, [refreshStudioStatus]);
+
+  // Live countdown to refill — ticks when studio resting and auto-refreshes once midnight hits
+  useEffect(() => {
+    if (!quotaExhausted && remainingToday > 0) {
+      setCountdown('');
+      return;
+    }
     const getTarget = () => {
       if (resetsAt) return new Date(resetsAt).getTime();
-      const d = new Date(); d.setUTCHours(24, 0, 0, 0); return d.getTime();
+      const d = new Date();
+      d.setUTCHours(24, 0, 0, 0);
+      return d.getTime();
     };
+    let refreshedAfterReset = false;
     const tick = () => {
       const diff = getTarget() - Date.now();
-      if (diff <= 0) { setCountdown('00:00:00'); return; }
+      if (diff <= 0) {
+        setCountdown('00:00:00');
+        if (!refreshedAfterReset) {
+          refreshedAfterReset = true;
+          refreshStudioStatus();
+        }
+        return;
+      }
       const h = Math.floor(diff / 3600000);
       const m = Math.floor((diff % 3600000) / 60000);
       const s = Math.floor((diff % 60000) / 1000);
-      setCountdown(`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`);
+      setCountdown(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`);
     };
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [quotaExhausted, remainingToday, resetsAt]);
+  }, [quotaExhausted, remainingToday, resetsAt, refreshStudioStatus]);
 
   const filteredScenarios = useMemo(
     () => (topic === 'random' ? CARTOON_SCENARIOS : CARTOON_SCENARIOS.filter((s) => s.topic === topic)),
@@ -218,7 +235,7 @@ export const CivicCartoonsTab: React.FC = () => {
 
   const handleShare = async (item: DisplayCartoon) => {
     haptics.tap();
-    const caption = `${isHa ? item.titleHa : item.titleEn} (${item.statBadge}) — Verified on www.kudinkatsina.vercel.app`;
+    const caption = `${isHa ? item.titleHa : item.titleEn} (${item.statBadge}) — Verified on https://kudinkatsina.vercel.app`;
     try {
       const res = await fetch(item.brandedDataUrl);
       const blob = await res.blob();
@@ -254,8 +271,8 @@ export const CivicCartoonsTab: React.FC = () => {
             </h1>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-600 dark:text-slate-300">
               {isHa
-                ? 'Duba, sauke, ko raba katun 10 masu wayar da kai kan kuɗin Jihar Katsina (₦2.10T, LGAs 34, ruwa, tituna) — tare da tambarin www.kudinkatsina.vercel.app.'
-                : 'Browse, download, and share 10 ready-made Northern Nigerian editorial caricatures grounded in KudinKatsina’s 25 verified sources — stamped with www.kudinkatsina.vercel.app.'}
+                ? 'Duba, sauke, ko raba katun 10 masu wayar da kai kan kuɗin Jihar Katsina (₦2.10T, LGAs 34, ruwa, tituna) — tare da tambarin kudinkatsina.vercel.app.'
+                : 'Browse, download, and share 10 ready-made Northern Nigerian editorial caricatures grounded in KudinKatsina’s 25 verified sources — stamped with kudinkatsina.vercel.app.'}
             </p>
           </div>
 
@@ -321,7 +338,7 @@ export const CivicCartoonsTab: React.FC = () => {
                     ? isHa ? 'Ana Zana Sabon Katun AI…' : 'Generating Custom AI Cartoon…'
                     : (quotaExhausted || remainingToday === 0)
                       ? isHa ? 'Dawo Gobe — Studio Yana Hutawa' : 'Studio Resting — Back Tomorrow'
-                      : isHa ? 'ढirढiri Sabon Katun da Gemini AI' : 'Generate Custom Gemini AI Cartoon'}
+                      : isHa ? 'Ƙirƙiri Sabon Katun da Gemini AI' : 'Generate Custom Gemini AI Cartoon'}
                 </span>
               </button>
               {(quotaExhausted || remainingToday === 0) ? (
@@ -343,7 +360,7 @@ export const CivicCartoonsTab: React.FC = () => {
                 <Sparkles className="h-4 w-4 text-amber-500" />
                 <span>
                   {isHa
-                    ? 'ढirढirar Sabon Katun da Gemini AI (2 a rana) — Yana Zuwa Nan Ba Da Jimawa Ba!'
+                    ? 'Ƙirƙirar Sabon Katun da Gemini AI (2 a rana) — Yana Zuwa Nan Ba Da Jimawa Ba!'
                     : 'Live Custom Gemini AI Cartoon Generator (2 free/day) — Coming Soon!'}
                 </span>
               </div>
@@ -405,7 +422,7 @@ export const CivicCartoonsTab: React.FC = () => {
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <SourcePills ids={activeCartoon.sourceIds} compact />
             <span className="font-mono-num text-[10.5px] text-slate-500">
-              Stamped with www.kudinkatsina.vercel.app
+              Stamped with kudinkatsina.vercel.app
             </span>
           </div>
         </section>

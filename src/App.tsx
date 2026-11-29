@@ -268,7 +268,7 @@ const Shell: React.FC = () => {
                   KudinKatsina
                 </div>
                 <div className="font-mono-num truncate text-[10.5px] text-slate-500 dark:text-slate-400">
-                  www.kudinkatsina.vercel.app
+                  kudinkatsina.vercel.app
                 </div>
               </div>
             </button>
@@ -590,7 +590,7 @@ const Shell: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   <span>
                     <strong className="text-slate-900 dark:text-white">KudinKatsina</strong> (
-                    <span className="font-mono-num font-semibold text-[#008751] dark:text-emerald-400">www.kudinkatsina.vercel.app</span>) · {LEDGER_DATA.summary_kpis.as_of_date}
+                    <span className="font-mono-num font-semibold text-[#008751] dark:text-emerald-400">kudinkatsina.vercel.app</span>) · {LEDGER_DATA.summary_kpis.as_of_date}
                   </span>
                   <button
                     type="button"

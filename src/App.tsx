@@ -28,6 +28,7 @@ import { ThemeProvider, useTheme } from './components/ThemeContext';
 import { SourceProvider } from './components/SourceContext';
 import { TabContentSkeleton, TopProgressBar } from './components/LoadingSkeleton';
 import { PurposeModal, PURPOSE_SEEN_KEY } from './components/PurposeModal';
+import { HadithOpeningModal, HADITH_SEEN_SESSION_KEY } from './components/HadithOpeningModal';
 import { haptics } from './utils/haptics';
 import { trackEvent } from './utils/tracker';
 import { trySilentGpsRefresh } from './utils/geoPrecision';
@@ -105,6 +106,13 @@ const Shell: React.FC = () => {
       window.location.pathname.startsWith('/eagle-eye') ||
       new URLSearchParams(window.location.search).get('admin') === 'eagle-eye'
     );
+  });
+  const [hadithOpen, setHadithOpen] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(HADITH_SEEN_SESSION_KEY) !== '1';
+    } catch {
+      return true;
+    }
   });
   const [purposeOpen, setPurposeOpen] = useState<boolean>(() => {
     try {
@@ -601,9 +609,15 @@ const Shell: React.FC = () => {
         </div>
       </div>
 
-      {/* Mission & Legal Welcome Popup */}
+      {/* Prophetic Hadith Opening Screen (Always Shown First Before Welcome Popup) */}
+      <HadithOpeningModal
+        open={hadithOpen}
+        onContinue={() => setHadithOpen(false)}
+      />
+
+      {/* Mission & Legal Welcome Popup (Appears After Hadith Screen) */}
       <PurposeModal
-        open={purposeOpen}
+        open={purposeOpen && !hadithOpen}
         onClose={() => setPurposeOpen(false)}
         onNavigateTab={(t) => selectTab(t as TabId)}
       />

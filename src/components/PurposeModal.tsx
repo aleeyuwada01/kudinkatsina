@@ -137,6 +137,19 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
 
         {/* Scrollable Body */}
         <div className="space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
+          {/* Albert Einstein Civic Action Quote */}
+          <figure className="relative overflow-hidden rounded-2xl border border-amber-400/35 bg-gradient-to-br from-amber-50/90 via-white to-emerald-50/50 p-3.5 sm:p-4 dark:border-amber-500/25 dark:from-amber-950/25 dark:via-[#151821] dark:to-emerald-950/20">
+            <blockquote className="font-editorial text-[13px] leading-relaxed font-semibold text-slate-900 italic sm:text-[14.5px] dark:text-amber-50">
+              “The world is a dangerous place to live; not because of the people who are evil, but because of the people who don&apos;t do anything about it.”
+            </blockquote>
+            <figcaption className="mt-1.5 flex items-center justify-between text-[11px] font-bold text-amber-800 dark:text-amber-300">
+              <span>— Albert Einstein</span>
+              <span className="font-normal text-slate-500 dark:text-slate-400">
+                {isHa ? 'Kira Ga Ɗaukar Mataki' : 'On Civic Responsibility'}
+              </span>
+            </figcaption>
+          </figure>
+
           <p className="text-xs leading-relaxed text-slate-700 sm:text-[13.5px] dark:text-slate-200">
             {isHa ? (
               <>

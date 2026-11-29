@@ -211,6 +211,44 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
         </button>
       </div>
 
+      {/* EDITORIAL MORAL & CIVIC CALL TO ACTION (PROPHETIC HADITH + EINSTEIN) */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Prophetic Hadith Sanctuary Card */}
+        <figure className="relative overflow-hidden rounded-2xl border border-amber-400/35 bg-gradient-to-br from-[#06241b] via-[#051d16] to-[#03130e] p-4 text-white shadow-sm sm:p-5 lg:col-span-7">
+          <div className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-amber-400/10 blur-2xl" />
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-400/12 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-200 uppercase">
+              <span>ﷺ Prophetic Guidance</span>
+            </span>
+            <span className="text-[10.5px] font-medium text-emerald-200/75">Sahih Muslim 49</span>
+          </div>
+          <blockquote className="font-editorial text-sm leading-relaxed font-semibold text-white sm:text-[15.5px]">
+            “Whoever among you sees an evil, let him change it with his hand; and if he is not able to do so, then with his tongue; and if he is not able to do so, then with his heart — and that is the weakest of faith.”
+          </blockquote>
+          <figcaption className="mt-2.5 text-xs font-bold text-amber-300">
+            — Prophet Muhammad (ﷺ)
+          </figcaption>
+        </figure>
+
+        {/* Albert Einstein Civic Action Card */}
+        <figure className="civic-card relative flex flex-col justify-between overflow-hidden rounded-2xl border-l-4 border-l-amber-500 p-4 sm:p-5 lg:col-span-5">
+          <div>
+            <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-800 uppercase dark:text-amber-300">
+              Why Citizens Must Act
+            </span>
+            <blockquote className="font-editorial mt-2 text-sm leading-relaxed font-semibold text-slate-900 italic sm:text-[15px] dark:text-slate-100">
+              “The world is a dangerous place to live; not because of the people who are evil, but because of the people who don&apos;t do anything about it.”
+            </blockquote>
+          </div>
+          <figcaption className="mt-2.5 flex items-center justify-between text-xs font-bold text-slate-700 dark:text-amber-300">
+            <span>— Albert Einstein</span>
+            <span className="text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
+              Speak with facts · Act peacefully
+            </span>
+          </figcaption>
+        </figure>
+      </section>
+
       {/* EDITORIAL GENERAL STATISTICS + INTERACTIVE 3D GLOBE / KATSINA BORDERS HERO */}
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* LEFT COLUMN (General Statistics Panel) */}

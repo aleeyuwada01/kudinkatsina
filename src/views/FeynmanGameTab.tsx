@@ -14,6 +14,8 @@ import {
   RotateCcw,
   Sparkles,
   Trophy,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   FEYNMAN_AZ_GLOSSARY,
@@ -25,6 +27,7 @@ import { MoneyJourney3D } from '../components/MoneyJourney3D';
 import { SourcePills } from '../components/SourcePills';
 import { useTheme } from '../components/ThemeContext';
 import { haptics } from '../utils/haptics';
+import { gameAudio } from '../utils/gameAudio';
 import { trackEvent } from '../utils/tracker';
 
 interface FeynmanGameTabProps {
@@ -162,6 +165,16 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
   const [activeGateId, setActiveGateId] = useState<KatsinaGateInfo['id']>('kofar-soro');
   const [focusGateT, setFocusGateT] = useState<number | null>(null);
   const [selectedGateLga, setSelectedGateLga] = useState<string | null>(null);
+  const [soundOn, setSoundOn] = useState<boolean>(() => gameAudio.isEnabled());
+
+  // Play warm Katsina start chime on first interaction in the game
+  useEffect(() => {
+    const unlock = () => {
+      gameAudio.playGameStart();
+    };
+    window.addEventListener('pointerdown', unlock, { once: true, passive: true });
+    return () => window.removeEventListener('pointerdown', unlock);
+  }, []);
 
   // Persist streak, best streak, unlocked badges & active station in localStorage
   useEffect(() => {
@@ -219,6 +232,7 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
   const handleSelectStation = (idx: number) => {
     const clamped = Math.max(0, Math.min(FEYNMAN_STATIONS.length - 1, idx));
     haptics.tap();
+    gameAudio.playDriveStep();
     setFocusGateT(null);
     setSelectedGateLga(null);
     setActiveIndex(clamped);
@@ -228,6 +242,7 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
 
   const handleDriveToGate = (gate: KatsinaGateInfo, lgaName?: string) => {
     haptics.tap();
+    gameAudio.playDriveStep();
     setActiveGateId(gate.id);
     setFocusGateT(gate.roadT);
     setSelectedGateLga(lgaName ?? null);
@@ -253,12 +268,18 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
         });
         setCelebrateTick((t) => t + 1);
         if (nextCompleted.length === FEYNMAN_STATIONS.length) {
+          gameAudio.playVictoryFanfare();
           trackEvent('feynman_complete', 'learn', 'Completed 8/8 Katsina Landmarks (800/800)');
+        } else {
+          gameAudio.playCoinCollect();
         }
+      } else {
+        gameAudio.playCoinCollect();
       }
       trackEvent('feynman_quiz', 'learn', `Solved ${station.heritageTagEn} (${station.letters})`);
     } else {
       haptics.tap();
+      gameAudio.playWrongTap();
       if (!alreadySolved) setStreak(0);
     }
   };
@@ -374,6 +395,24 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
                 Hausa
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const next = !soundOn;
+                setSoundOn(next);
+                gameAudio.setEnabled(next);
+                if (next) gameAudio.playGameStart(true);
+              }}
+              title={soundOn ? 'Mute game sounds' : 'Enable game sounds'}
+              className={`touch-press flex h-8 w-8 items-center justify-center rounded-xl border transition ${
+                soundOn
+                  ? 'border-emerald-500/40 bg-emerald-500/12 text-[#006b3f] dark:text-emerald-300'
+                  : 'border-slate-200 bg-white text-slate-400 dark:border-white/10 dark:bg-white/5'
+              }`}
+            >
+              {soundOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+            </button>
 
             {completedIds.length > 0 && (
               <button

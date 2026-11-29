@@ -560,25 +560,38 @@ const Shell: React.FC = () => {
 
           {/* Clean Editorial Footer */}
           <footer className="mt-8 border-t border-slate-200/90 bg-white py-5 dark:border-white/[0.08] dark:bg-[#0c0e13]">
-            <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:px-6 dark:text-slate-400">
-              <div className="flex flex-wrap items-center gap-2">
-                <span>
-                  <strong className="text-slate-900 dark:text-white">KudinKatsina</strong> (
-                  <span className="font-mono-num font-semibold text-[#008751] dark:text-emerald-400">www.kudinkasina.com.ng</span>) · {LEDGER_DATA.summary_kpis.as_of_date}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    haptics.tap();
-                    setPurposeOpen(true);
-                  }}
-                  className="font-semibold text-slate-700 underline underline-offset-2 hover:text-[#008751] dark:text-slate-300"
-                >
-                  Legal &amp; Mission Charter
-                </button>
+            <div className="mx-auto max-w-[1380px] space-y-2.5 px-4 text-xs text-slate-500 sm:px-6 dark:text-slate-400">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span>
+                    <strong className="text-slate-900 dark:text-white">KudinKatsina</strong> (
+                    <span className="font-mono-num font-semibold text-[#008751] dark:text-emerald-400">www.kudinkasina.com.ng</span>) · {LEDGER_DATA.summary_kpis.as_of_date}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      haptics.tap();
+                      setPurposeOpen(true);
+                    }}
+                    className="font-semibold text-slate-700 underline underline-offset-2 hover:text-[#008751] dark:text-slate-300"
+                  >
+                    Legal &amp; Mission Charter
+                  </button>
+                </div>
+                <div className="text-[11px]">
+                  25 Verified Sources · INEC 2027 Timetable · geoBoundaries ADM1/ADM2 · FOI Act 2011
+                </div>
               </div>
-              <div className="text-[11px]">
-                25 Verified Sources · INEC 2027 Timetable · geoBoundaries ADM1/ADM2 · FOI Act 2011
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11.5px] dark:border-white/[0.06]">
+                <span className="font-medium text-slate-700 dark:text-slate-300">
+                  Proudly developed by{' '}
+                  <strong className="font-semibold text-[#006b3f] dark:text-emerald-400">
+                    Katsina Freethinkers Organization
+                  </strong>
+                </span>
+                <span className="font-mono-num text-[11px] text-slate-500 dark:text-slate-400">
+                  © 2026 Katsina Freethinkers Organization. All rights reserved.
+                </span>
               </div>
             </div>
           </footer>

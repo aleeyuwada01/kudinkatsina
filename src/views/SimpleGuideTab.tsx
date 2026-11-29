@@ -209,13 +209,6 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
         </button>
       </div>
 
-      {/* PROMINENT 34-LGA SPENDING & ACCOUNTABILITY CHECKER (AT THE TOP) */}
-      <ProminentLgaChecker
-        currencyMode={currencyMode}
-        fxRate={fxRate}
-        onNavigateTab={onNavigateTab}
-      />
-
       {/* EDITORIAL GENERAL STATISTICS + INTERACTIVE 3D GLOBE / KATSINA BORDERS HERO */}
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* LEFT COLUMN (General Statistics Panel) */}
@@ -514,6 +507,13 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
           </button>
         </div>
       </div>
+
+      {/* PROMINENT 34-LGA SPENDING & ACCOUNTABILITY CHECKER — below the globe/stats hero */}
+      <ProminentLgaChecker
+        currencyMode={currencyMode}
+        fxRate={fxRate}
+        onNavigateTab={onNavigateTab}
+      />
 
       {/* Interactive "If Katsina's Money Was ₦100" Breakdown */}
       <div className="civic-card rounded-2xl p-5">

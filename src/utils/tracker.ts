@@ -57,6 +57,7 @@ export type TrackEventType =
   | 'ai_chat'
   | 'card_download'
   | 'card_share'
+  | 'cartoon_generate'
   | 'daily_poster_download'
   | 'daily_poster_share'
   | 'foi_draft'

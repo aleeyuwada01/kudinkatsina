@@ -123,7 +123,7 @@ export async function stampCartoonWithBranding(
       ctx.fillRect(stripX - 184, imgH - 54, 176, 40);
       ctx.fillStyle = '#0f172a';
       ctx.font = '800 13px "IBM Plex Mono", monospace';
-      ctx.fillText('kudinkasina.com.ng', stripX - 14, imgH - 36);
+      ctx.fillText('kudinkatsina.vercel.app', stripX - 14, imgH - 36);
       ctx.font = '700 12px "IBM Plex Mono", monospace';
       ctx.fillStyle = '#006b3f';
       ctx.fillText(dateStr, stripX - 14, imgH - 20);
@@ -138,7 +138,7 @@ export async function stampCartoonWithBranding(
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 22px "Plus Jakarta Sans", system-ui, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('www.kudinkasina.com.ng', 24, imgH + 34);
+      ctx.fillText('www.kudinkatsina.vercel.app', 24, imgH + 34);
 
       ctx.fillStyle = '#6ee7b7';
       ctx.font = '700 14px "IBM Plex Mono", monospace';

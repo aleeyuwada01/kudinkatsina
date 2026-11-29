@@ -382,7 +382,7 @@ export async function renderShareCardToBlob(
     frameY + frameH - 28
   );
 
-  // 6. Bold Footer Bar with www.kudinkasina.com.ng + Prophetic Hadith Strip
+  // 6. Bold Footer Bar with www.kudinkatsina.vercel.app + Prophetic Hadith Strip
   const footerY = H - 148;
   ctx.fillStyle = p.footerBg;
   ctx.fillRect(0, footerY, W, 148);
@@ -446,3 +446,4 @@ export async function downloadShareCardPng(
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+

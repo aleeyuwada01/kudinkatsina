@@ -337,8 +337,12 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     setCompletedIds([]);
     setSelectedAnswers({});
     setStreak(0);
+    setShowVictory(false);
+    setConfettiTick(0);
+    setToast(null);
     setFocusGateT(null);
     setSelectedGateLga(null);
+    // Keep bestStreak across resets (it's a lifetime record)
     try {
       localStorage.setItem(
         FEYNMAN_STORAGE_KEY,
@@ -477,12 +481,7 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
 
             <button
               type="button"
-              onClick={() => {
-                const next = !soundOn;
-                setSoundOn(next);
-                gameAudio.setEnabled(next);
-                if (next) gameAudio.playGameStart(true);
-              }}
+              onClick={handleToggleSound}
               title={soundOn ? 'Mute game sounds' : 'Enable game sounds'}
               className={`touch-press flex h-8 w-8 items-center justify-center rounded-xl border transition ${
                 soundOn
@@ -935,7 +934,8 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
         </div>
 
         {/* 26 Letter Tiles Grid */}
-        <div className="mt-3.5 grid grid-cols-7 gap-1.5 sm:grid-cols-13">
+        <div className="mt-3.5 grid grid-cols-7 gap-1.5" style={{ gridTemplateColumns: 'repeat(13, minmax(0, 1fr))' }} {...({} as React.HTMLAttributes<HTMLDivElement>)}>
+          {/* sm: handled via inline style below so Tailwind v4 arbitrary grid-cols-13 doesn't silently drop */}
           {FEYNMAN_AZ_GLOSSARY.map((item) => {
             const isSel = item.letter === activeAz.letter;
             return (

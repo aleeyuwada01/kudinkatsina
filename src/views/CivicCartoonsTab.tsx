@@ -82,6 +82,11 @@ export const CivicCartoonsTab: React.FC = () => {
     [topic]
   );
 
+  // Reset selection index whenever topic/lang changes to avoid out-of-bounds
+  useEffect(() => {
+    setSelectedIdx(0);
+  }, [topic, lang]);
+
   // Pre-populated hand-inked Katsina editorial cartoons (always ready offline & online!)
   const prePopulatedCartoons = useMemo<DisplayCartoon[]>(() => {
     if (typeof document === 'undefined') return [];
@@ -162,7 +167,7 @@ export const CivicCartoonsTab: React.FC = () => {
       setAiGallery((prev) => [created, ...prev]);
       setSelectedIdx(0);
       haptics.success();
-      trackEvent('card_download', 'cartoons', `AI Cartoon: ${json.scenario.titleEn}`);
+      trackEvent('cartoon_generate', 'cartoons', `AI Cartoon: ${json.scenario.titleEn}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Network error.');
     } finally {
@@ -191,7 +196,7 @@ export const CivicCartoonsTab: React.FC = () => {
 
   const handleShare = async (item: DisplayCartoon) => {
     haptics.tap();
-    const caption = `${isHa ? item.titleHa : item.titleEn} (${item.statBadge}) — Verified on www.kudinkasina.com.ng`;
+    const caption = `${isHa ? item.titleHa : item.titleEn} (${item.statBadge}) — Verified on www.kudinkatsina.vercel.app`;
     try {
       const res = await fetch(item.brandedDataUrl);
       const blob = await res.blob();
@@ -227,8 +232,8 @@ export const CivicCartoonsTab: React.FC = () => {
             </h1>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-600 dark:text-slate-300">
               {isHa
-                ? 'Duba, sauke, ko raba katun 10 masu wayar da kai kan kuɗin Jihar Katsina (₦2.10T, LGAs 34, ruwa, tituna) — tare da tambarin www.kudinkasina.com.ng.'
-                : 'Browse, download, and share 10 ready-made Northern Nigerian editorial caricatures grounded in KudinKatsina’s 25 verified sources — stamped with www.kudinkasina.com.ng.'}
+                ? 'Duba, sauke, ko raba katun 10 masu wayar da kai kan kuɗin Jihar Katsina (₦2.10T, LGAs 34, ruwa, tituna) — tare da tambarin www.kudinkatsina.vercel.app.'
+                : 'Browse, download, and share 10 ready-made Northern Nigerian editorial caricatures grounded in KudinKatsina’s 25 verified sources — stamped with www.kudinkatsina.vercel.app.'}
             </p>
           </div>
 
@@ -389,7 +394,7 @@ export const CivicCartoonsTab: React.FC = () => {
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <SourcePills ids={activeCartoon.sourceIds} compact />
             <span className="font-mono-num text-[10.5px] text-slate-500">
-              Stamped with www.kudinkasina.com.ng
+              Stamped with www.kudinkatsina.vercel.app
             </span>
           </div>
         </section>

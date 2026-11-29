@@ -118,6 +118,30 @@ class GameAudioEngine {
       this.playTone(n, i * 0.085, i === notes.length - 1 ? 0.5 : 0.2, 'triangle', 0.17);
     });
   }
+
+  /** Engine-rev style rising sweep when the player presses Start Driving */
+  public playEngineStart(): void {
+    this.playTone(90, 0.0, 0.45, 'sawtooth', 0.07, 210);
+    this.playTone(140, 0.12, 0.4, 'triangle', 0.06, 320);
+    // Bright "go" sparkle on top
+    this.playTone(1046.5, 0.42, 0.14, 'sine', 0.14);
+    this.playTone(1568.0, 0.5, 0.3, 'sine', 0.16);
+  }
+
+  /** Ascending 4-note rank-up jingle */
+  public playRankUp(): void {
+    [659.25, 830.61, 987.77, 1318.51].forEach((n, i) => {
+      this.playTone(n, i * 0.09, i === 3 ? 0.4 : 0.14, 'triangle', 0.16);
+    });
+    this.playTone(1975.53, 0.36, 0.34, 'sine', 0.07);
+  }
+
+  /** Quick sparkle for streak milestones */
+  public playStreakSpark(): void {
+    [1174.66, 1568.0, 2093.0].forEach((n, i) => {
+      this.playTone(n, i * 0.06, 0.12, 'sine', 0.13);
+    });
+  }
 }
 
 export const gameAudio = new GameAudioEngine();

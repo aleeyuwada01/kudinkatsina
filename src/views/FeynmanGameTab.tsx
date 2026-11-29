@@ -28,6 +28,13 @@ import { SourcePills } from '../components/SourcePills';
 import { useTheme } from '../components/ThemeContext';
 import { haptics } from '../utils/haptics';
 import { gameAudio } from '../utils/gameAudio';
+import {
+  ConfettiBurst,
+  GameStartScreen,
+  GameToast,
+  VictoryModal,
+  type GameToastData,
+} from '../components/GameCelebrations';
 import { trackEvent } from '../utils/tracker';
 
 interface FeynmanGameTabProps {
@@ -166,15 +173,30 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
   const [focusGateT, setFocusGateT] = useState<number | null>(null);
   const [selectedGateLga, setSelectedGateLga] = useState<string | null>(null);
   const [soundOn, setSoundOn] = useState<boolean>(() => gameAudio.isEnabled());
+  const [started, setStarted] = useState(false);
+  const [confettiTick, setConfettiTick] = useState(0);
+  const [bigConfetti, setBigConfetti] = useState(false);
+  const [toast, setToast] = useState<GameToastData | null>(null);
+  const [showVictory, setShowVictory] = useState(false);
 
-  // Play warm Katsina start chime on first interaction in the game
-  useEffect(() => {
-    const unlock = () => {
-      gameAudio.playGameStart();
-    };
-    window.addEventListener('pointerdown', unlock, { once: true, passive: true });
-    return () => window.removeEventListener('pointerdown', unlock);
-  }, []);
+  const handleStartGame = () => {
+    haptics.success();
+    gameAudio.playEngineStart();
+    setStarted(true);
+    trackEvent('feynman_play', 'learn', 'Pressed Start Driving');
+  };
+
+  const handleToggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    gameAudio.setEnabled(next);
+    if (next) gameAudio.playGameStart(true);
+  };
+
+  const fireConfetti = (big: boolean) => {
+    setBigConfetti(big);
+    setConfettiTick((t) => t + 1);
+  };
 
   // Persist streak, best streak, unlocked badges & active station in localStorage
   useEffect(() => {
@@ -260,19 +282,43 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
       haptics.success();
       if (!alreadySolved) {
         const nextCompleted = [...completedIds, station.id];
+        const nextStreak = streak + 1;
         setCompletedIds(nextCompleted);
-        setStreak((s) => {
-          const next = s + 1;
-          setBestStreak((b) => Math.max(b, next));
-          return next;
-        });
+        setStreak(nextStreak);
+        setBestStreak((b) => Math.max(b, nextStreak));
         setCelebrateTick((t) => t + 1);
+
+        const isRankUp = [2, 4, 6, 8].includes(nextCompleted.length);
         if (nextCompleted.length === FEYNMAN_STATIONS.length) {
           haptics.celebrate();
           gameAudio.playVictoryFanfare();
+          fireConfetti(true);
+          setShowVictory(true);
           trackEvent('feynman_complete', 'learn', 'Completed 8/8 Katsina Landmarks (800/800)');
+        } else if (isRankUp) {
+          haptics.celebrate();
+          gameAudio.playRankUp();
+          fireConfetti(false);
+          const newRank = getKatsinaRank(nextCompleted.length, isHa);
+          setToast({
+            id: Date.now(),
+            emoji: '🎖️',
+            title: isHa ? 'Sabon Matsayi!' : 'Rank Up!',
+            subtitle: newRank.title,
+          });
+        } else if ([3, 5].includes(nextStreak)) {
+          gameAudio.playCoinCollect();
+          gameAudio.playStreakSpark();
+          fireConfetti(false);
+          setToast({
+            id: Date.now(),
+            emoji: '🔥',
+            title: isHa ? `Jere x${nextStreak}!` : `${nextStreak}-Answer Streak!`,
+            subtitle: isHa ? 'Ci gaba haka!' : 'You are on fire — keep going!',
+          });
         } else {
           gameAudio.playCoinCollect();
+          fireConfetti(false);
         }
       } else {
         gameAudio.playCoinCollect();
@@ -311,7 +357,39 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
 
   return (
     <div className="animate-tab-in space-y-5">
-      {/* KATSINA HERITAGE GAME HEADER & SCOREBOARD HUD */}
+      <ConfettiBurst tick={confettiTick} big={bigConfetti} />
+      <GameToast toast={toast} onDone={() => setToast(null)} />
+      <GameStartScreen
+        open={!started}
+        isHa={isHa}
+        hasProgress={completedIds.length > 0}
+        solved={completedIds.length}
+        total={FEYNMAN_STATIONS.length}
+        soundOn={soundOn}
+        onToggleSound={handleToggleSound}
+        onStart={handleStartGame}
+      />
+      <VictoryModal
+        open={showVictory}
+        isHa={isHa}
+        bestStreak={bestStreak}
+        onClose={() => setShowVictory(false)}
+        onShare={() => {
+          const text = isHa
+            ? 'Na zama Sarkin Gaskiya (800/800) a wasan Kuɗin Katsina! Gwada ka ma: https://kudinkatsina.vercel.app'
+            : 'I became Sarkin Gaskiya (800/800) in the KudinKatsina Money Road game! Try it: https://kudinkatsina.vercel.app';
+          trackEvent('card_share', 'learn', 'Shared Sarkin Gaskiya victory');
+          window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+        }}
+        onCheckLga={
+          onNavigateTab
+            ? () => {
+                setShowVictory(false);
+                onNavigateTab('simple');
+              }
+            : undefined
+        }
+      />
       <section className="civic-card relative overflow-hidden rounded-2xl p-4 sm:p-5">
         {/* Subtle Hausa Terracotta-Gold-Emerald Cultural Top Ribbon */}
         <div

@@ -30,7 +30,7 @@ import { SourceProvider } from './components/SourceContext';
 import { TabContentSkeleton, TopProgressBar } from './components/LoadingSkeleton';
 import { PurposeModal, PURPOSE_SEEN_KEY } from './components/PurposeModal';
 import { HadithOpeningModal, HADITH_SEEN_SESSION_KEY } from './components/HadithOpeningModal';
-import { haptics } from './utils/haptics';
+import { haptics, initGlobalMobileHaptics } from './utils/haptics';
 import { trackEvent } from './utils/tracker';
 import { trySilentGpsRefresh } from './utils/geoPrecision';
 import { SimpleGuideTab } from './views/SimpleGuideTab';
@@ -138,10 +138,14 @@ const Shell: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [moreSheetOpen]);
 
-  // Initial natural top-bar shimmer on app mount
+  // Initial natural top-bar shimmer on app mount + global mobile touch haptics
   useEffect(() => {
+    const cleanupHaptics = initGlobalMobileHaptics();
     const t = window.setTimeout(() => setNavLoading(false), 440);
-    return () => window.clearTimeout(t);
+    return () => {
+      cleanupHaptics();
+      window.clearTimeout(t);
+    };
   }, []);
 
   // Track initial landing page view (skip hidden admin route) & silently refresh GPS if already granted

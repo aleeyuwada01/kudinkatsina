@@ -268,6 +268,7 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
         });
         setCelebrateTick((t) => t + 1);
         if (nextCompleted.length === FEYNMAN_STATIONS.length) {
+          haptics.celebrate();
           gameAudio.playVictoryFanfare();
           trackEvent('feynman_complete', 'learn', 'Completed 8/8 Katsina Landmarks (800/800)');
         } else {
@@ -278,7 +279,7 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
       }
       trackEvent('feynman_quiz', 'learn', `Solved ${station.heritageTagEn} (${station.letters})`);
     } else {
-      haptics.tap();
+      haptics.error();
       gameAudio.playWrongTap();
       if (!alreadySolved) setStreak(0);
     }

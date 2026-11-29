@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { FeynmanStation } from '../data/feynmanJourneyData';
+import { KATSINA_GATES } from '../data/katsinaGatesData';
 
 interface MoneyJourney3DProps {
   stations: FeynmanStation[];
@@ -12,6 +13,8 @@ interface MoneyJourney3DProps {
   celebrateTick?: number;
   /** Current landmark label shown subtly in the 3D HUD */
   landmarkLabel?: string;
+  /** Optional spline target override when inspecting a specific Katsina Gate / LGA */
+  focusGateT?: number | null;
 }
 
 type PerfTier = 'eco' | 'balanced' | 'high';
@@ -106,6 +109,7 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   isDark,
   celebrateTick = 0,
   landmarkLabel,
+  focusGateT = null,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglError, setWebglError] = useState(false);
@@ -115,6 +119,7 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   const [activeTierLabel, setActiveTierLabel] = useState<string>('Auto 3D');
 
   const targetIndexRef = useRef(activeIndex);
+  const focusGateTRef = useRef<number | null>(focusGateT);
   const completedRef = useRef<Set<string>>(new Set(completedIds));
   const onSelectRef = useRef(onSelectStation);
   const isDarkRef = useRef(isDark);
@@ -124,6 +129,10 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   useEffect(() => {
     targetIndexRef.current = activeIndex;
   }, [activeIndex]);
+
+  useEffect(() => {
+    focusGateTRef.current = focusGateT;
+  }, [focusGateT]);
 
   useEffect(() => {
     completedRef.current = new Set(completedIds);
@@ -402,6 +411,40 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     }
     dashInst.instanceMatrix.needsUpdate = true;
     scene.add(dashInst);
+
+    // =========================================================================
+    // 4 HISTORIC KATSINA CITY GATES (ƘOFOFIN KATSINA) SPANNING OVER THE ROAD!
+    // =========================================================================
+    const gatePillarGeo = new THREE.BoxGeometry(0.46, 2.35, 0.56);
+    const gateZankoGeo = new THREE.ConeGeometry(0.22, 0.52, 4);
+    const gateLintelGeo = new THREE.BoxGeometry(3.45, 0.44, 0.6);
+    const gateTrimGeo = new THREE.BoxGeometry(3.52, 0.1, 0.64);
+    KATSINA_GATES.forEach((gate) => {
+      const pt = roadCurve.getPointAt(gate.roadT);
+      const tan = roadCurve.getTangentAt(gate.roadT).normalize();
+      const arch = new THREE.Group();
+      arch.position.set(pt.x, 0.06, pt.z);
+      arch.rotation.y = Math.atan2(tan.x, tan.z);
+
+      const leftP = new THREE.Mesh(gatePillarGeo, tubaliClay);
+      leftP.position.set(-1.46, 1.18, 0);
+      const rightP = new THREE.Mesh(gatePillarGeo, tubaliClay);
+      rightP.position.set(1.46, 1.18, 0);
+
+      const lintel = new THREE.Mesh(gateLintelGeo, makeMat(new THREE.Color(gate.accentHex).getHex()));
+      lintel.position.set(0, 2.42, 0);
+      const trim = new THREE.Mesh(gateTrimGeo, goldMat);
+      trim.position.set(0, 2.66, 0);
+
+      const hornL = new THREE.Mesh(gateZankoGeo, zankoCream);
+      hornL.position.set(-1.46, 2.9, 0);
+      hornL.rotation.y = Math.PI / 4;
+      const hornR = hornL.clone();
+      hornR.position.x = 1.46;
+
+      arch.add(leftP, rightP, lintel, trim, hornL, hornR);
+      scene.add(arch);
+    });
 
     // BATCHED InstancedMesh: 12 Katsina Durbar Royal Flags along the road (2 draw calls)
     const flagCount = 12;
@@ -860,8 +903,11 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       // Rotate Gobarau Golden Finial softly
       finial.rotation.y = elapsed * 1.4;
 
-      // Frame-rate-independent truck driving
-      const targetT = stations[targetIndexRef.current]?.roadT ?? 0.04;
+      // Frame-rate-independent truck driving (supports both Station stops & Ancient Katsina Gates!)
+      const targetT =
+        focusGateTRef.current !== null
+          ? focusGateTRef.current
+          : (stations[targetIndexRef.current]?.roadT ?? 0.04);
       const diff = targetT - currentT;
       currentT += diff * (1 - Math.exp(-4.2 * dt));
       const clampedT = Math.max(0.01, Math.min(0.985, currentT));

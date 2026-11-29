@@ -19,6 +19,8 @@ import {
   FEYNMAN_AZ_GLOSSARY,
   FEYNMAN_STATIONS,
 } from '../data/feynmanJourneyData';
+import { KATSINA_GATES, type KatsinaGateInfo } from '../data/katsinaGatesData';
+import { LEDGER_DATA } from '../data/ledgerData';
 import { MoneyJourney3D } from '../components/MoneyJourney3D';
 import { SourcePills } from '../components/SourcePills';
 import { useTheme } from '../components/ThemeContext';
@@ -113,6 +115,9 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
   const [streak, setStreak] = useState(0);
   const [celebrateTick, setCelebrateTick] = useState(0);
   const [activeSliceId, setActiveSliceId] = useState<string>('state-faac');
+  const [activeGateId, setActiveGateId] = useState<KatsinaGateInfo['id']>('kofar-soro');
+  const [focusGateT, setFocusGateT] = useState<number | null>(null);
+  const [selectedGateLga, setSelectedGateLga] = useState<string | null>(null);
 
   const isHa = lang === 'ha';
   const station = FEYNMAN_STATIONS[activeIndex];
@@ -132,12 +137,45 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     [activeLetter]
   );
 
+  const activeGate = useMemo(
+    () => KATSINA_GATES.find((g) => g.id === activeGateId) ?? KATSINA_GATES[0],
+    [activeGateId]
+  );
+
+  const gateLgas = useMemo(() => {
+    const byName = new Map<string, (typeof LEDGER_DATA.lgas)[number]>(
+      LEDGER_DATA.lgas.map((l) => [l.name, l])
+    );
+    return activeGate.lgas
+      .map((name) => byName.get(name))
+      .filter((x): x is (typeof LEDGER_DATA.lgas)[number] => Boolean(x));
+  }, [activeGate]);
+
+  const gateTotalBn = useMemo(
+    () => gateLgas.reduce((sum, l) => sum + l.cum_38m_net_bn, 0),
+    [gateLgas]
+  );
+
   const handleSelectStation = (idx: number) => {
     const clamped = Math.max(0, Math.min(FEYNMAN_STATIONS.length - 1, idx));
     haptics.tap();
+    setFocusGateT(null);
+    setSelectedGateLga(null);
     setActiveIndex(clamped);
     const target = FEYNMAN_STATIONS[clamped];
     trackEvent('feynman_play', 'learn', `Stop ${clamped + 1}: ${target.heritageTagEn}`);
+  };
+
+  const handleDriveToGate = (gate: KatsinaGateInfo, lgaName?: string) => {
+    haptics.tap();
+    setActiveGateId(gate.id);
+    setFocusGateT(gate.roadT);
+    setSelectedGateLga(lgaName ?? null);
+    trackEvent(
+      'feynman_play',
+      'learn',
+      lgaName ? `${gate.name} → ${lgaName} LGA` : `Gate: ${gate.name}`
+    );
   };
 
   const handleAnswer = (optIdx: number) => {
@@ -299,7 +337,18 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
             onSelectStation={handleSelectStation}
             isDark={isDark}
             celebrateTick={celebrateTick}
-            landmarkLabel={isHa ? station.heritageTagHa : station.heritageTagEn}
+            focusGateT={focusGateT}
+            landmarkLabel={
+              selectedGateLga
+                ? `${activeGate.name} · ${selectedGateLga} LGA`
+                : focusGateT !== null
+                  ? isHa
+                    ? activeGate.hausaTitle
+                    : `${activeGate.name} · ${activeGate.directionEn}`
+                  : isHa
+                    ? station.heritageTagHa
+                    : station.heritageTagEn
+            }
           />
 
           {/* Tactile Drive Controls */}
@@ -563,6 +612,108 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
           )}
         </div>
       </div>
+
+      {/* HISTORIC KATSINA CITY GATES (ƘOFOFIN KATSINA) & 34-LGA COSTS EXPLORER */}
+      <section className="civic-card overflow-hidden rounded-2xl p-4 sm:p-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+              <Landmark className="h-3.5 w-3.5" />
+              <span>{isHa ? 'Ƙofofin Katsina Masu Tarihi & Kuɗin LGAs 34' : 'Ancient Gates of Katsina (Ƙofofin Katsina) & 34-LGA Costs'}</span>
+            </div>
+            <h3 className="font-editorial text-lg font-extrabold text-slate-950 sm:text-xl dark:text-white">
+              {isHa
+                ? 'Zaɓi Ƙofar Katsina Don Tuƙa Motar 3D & Ganin Kuɗin Kowane LGA'
+                : 'Tap Any Katsina City Gate to Drive There in 3D & See Every LGA’s FAAC Cost'}
+            </h3>
+          </div>
+          <span className="font-mono-num inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/12 px-3 py-1.5 text-xs font-extrabold text-amber-900 dark:text-amber-300">
+            {activeGate.name}: ₦{gateTotalBn.toFixed(2)}B ({gateLgas.length} LGAs)
+          </span>
+        </div>
+
+        {/* 4 Historic Katsina City Gate Tabs */}
+        <div className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {KATSINA_GATES.map((gate) => {
+            const isSel = gate.id === activeGate.id;
+            return (
+              <button
+                key={gate.id}
+                type="button"
+                onClick={() => handleDriveToGate(gate)}
+                className={`touch-press rounded-xl border p-2.5 text-left transition ${
+                  isSel
+                    ? 'border-amber-500 bg-gradient-to-br from-amber-500/18 to-emerald-500/12 shadow-xs dark:border-amber-400'
+                    : 'border-slate-200 bg-white hover:border-amber-400/60 dark:border-white/10 dark:bg-[#111318]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="font-editorial text-xs font-extrabold text-slate-950 sm:text-sm dark:text-white">
+                    {gate.name}
+                  </span>
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: gate.accentHex }}
+                  />
+                </div>
+                <div className="mt-0.5 truncate text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
+                  {isHa ? gate.directionHa : gate.directionEn}
+                </div>
+                <div className="font-mono-num mt-1 text-[10px] font-bold text-[#006b3f] dark:text-emerald-300">
+                  {gate.lgas.length} LGAs
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Cultural Story Banner for Selected Gate */}
+        <div className="mt-3 rounded-xl border border-amber-400/30 bg-amber-50/70 px-3.5 py-2.5 text-xs text-slate-800 dark:bg-amber-950/20 dark:text-amber-100">
+          <strong className="text-amber-900 dark:text-amber-300">
+            {isHa ? activeGate.hausaTitle : `${activeGate.name} (${activeGate.directionEn})`}:
+          </strong>{' '}
+          {isHa ? activeGate.cultureNoteHa : activeGate.cultureNoteEn}
+        </div>
+
+        {/* Local Government Cost Cards Behind This Gate */}
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {gateLgas.map((lga) => {
+            const isPicked = selectedGateLga === lga.name;
+            const perCapita = Math.round((lga.cum_38m_net_bn * 1e9) / Math.max(1, lga.pop_proj));
+            return (
+              <button
+                key={lga.name}
+                type="button"
+                onClick={() => handleDriveToGate(activeGate, lga.name)}
+                className={`touch-press flex flex-col justify-between rounded-xl border p-3 text-left transition ${
+                  isPicked
+                    ? 'border-[#008751] bg-emerald-500/12 ring-1 ring-[#008751] dark:bg-emerald-500/15'
+                    : 'border-slate-200/80 bg-slate-50/70 hover:border-[#008751]/60 dark:border-white/[0.08] dark:bg-[#161922]'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-editorial text-sm font-extrabold text-slate-950 dark:text-white">
+                      {lga.name} LGA
+                    </div>
+                    <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
+                      {lga.wards} Wards · {lga.zone.split(' ')[0]}
+                    </div>
+                  </div>
+                  <span className="font-mono-num rounded-lg bg-[#008751]/15 px-2 py-0.5 text-xs font-extrabold text-[#006b3f] dark:text-emerald-300">
+                    ₦{lga.cum_38m_net_bn.toFixed(2)}B
+                  </span>
+                </div>
+
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-200/70 pt-2 font-mono-num text-[10.5px] text-slate-600 dark:border-white/[0.07] dark:text-slate-300">
+                  <span>~₦{lga.avg_monthly_25_26_m.toFixed(0)}M/mo</span>
+                  <span>~₦{perCapita.toLocaleString()}/person</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* COMPLETE INTERACTIVE A–Z FEYNMAN CIVIC ALPHABET */}
       <section className="civic-card rounded-2xl p-4 sm:p-5">

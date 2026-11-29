@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -105,19 +105,79 @@ function getKatsinaRank(solvedCount: number, isHa: boolean) {
   };
 }
 
+const FEYNMAN_STORAGE_KEY = 'kudinkatsina-feynman-progress-v1';
+
+interface SavedFeynmanProgress {
+  activeIndex: number;
+  completedIds: string[];
+  selectedAnswers: Record<string, number>;
+  streak: number;
+  bestStreak: number;
+}
+
+function loadSavedProgress(): SavedFeynmanProgress {
+  const fallback: SavedFeynmanProgress = {
+    activeIndex: 0,
+    completedIds: [],
+    selectedAnswers: {},
+    streak: 0,
+    bestStreak: 0,
+  };
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const raw = localStorage.getItem(FEYNMAN_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<SavedFeynmanProgress>;
+    return {
+      activeIndex:
+        typeof parsed.activeIndex === 'number'
+          ? Math.max(0, Math.min(FEYNMAN_STATIONS.length - 1, parsed.activeIndex))
+          : 0,
+      completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
+      selectedAnswers:
+        parsed.selectedAnswers && typeof parsed.selectedAnswers === 'object'
+          ? parsed.selectedAnswers
+          : {},
+      streak: typeof parsed.streak === 'number' && parsed.streak >= 0 ? parsed.streak : 0,
+      bestStreak:
+        typeof parsed.bestStreak === 'number' && parsed.bestStreak >= 0 ? parsed.bestStreak : 0,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
 export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab }) => {
   const { isDark } = useTheme();
+  const initial = useMemo(() => loadSavedProgress(), []);
   const [lang, setLang] = useState<'en' | 'ha'>('en');
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [completedIds, setCompletedIds] = useState<string[]>([]);
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
+  const [activeIndex, setActiveIndex] = useState(initial.activeIndex);
+  const [completedIds, setCompletedIds] = useState<string[]>(initial.completedIds);
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>(initial.selectedAnswers);
   const [activeLetter, setActiveLetter] = useState<string>('A');
-  const [streak, setStreak] = useState(0);
+  const [streak, setStreak] = useState(initial.streak);
+  const [bestStreak, setBestStreak] = useState(initial.bestStreak);
   const [celebrateTick, setCelebrateTick] = useState(0);
   const [activeSliceId, setActiveSliceId] = useState<string>('state-faac');
   const [activeGateId, setActiveGateId] = useState<KatsinaGateInfo['id']>('kofar-soro');
   const [focusGateT, setFocusGateT] = useState<number | null>(null);
   const [selectedGateLga, setSelectedGateLga] = useState<string | null>(null);
+
+  // Persist streak, best streak, unlocked badges & active station in localStorage
+  useEffect(() => {
+    try {
+      const payload: SavedFeynmanProgress = {
+        activeIndex,
+        completedIds,
+        selectedAnswers,
+        streak,
+        bestStreak,
+      };
+      localStorage.setItem(FEYNMAN_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore private-mode storage failures
+    }
+  }, [activeIndex, completedIds, selectedAnswers, streak, bestStreak]);
 
   const isHa = lang === 'ha';
   const station = FEYNMAN_STATIONS[activeIndex];
@@ -186,7 +246,11 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
       if (!alreadySolved) {
         const nextCompleted = [...completedIds, station.id];
         setCompletedIds(nextCompleted);
-        setStreak((s) => s + 1);
+        setStreak((s) => {
+          const next = s + 1;
+          setBestStreak((b) => Math.max(b, next));
+          return next;
+        });
         setCelebrateTick((t) => t + 1);
         if (nextCompleted.length === FEYNMAN_STATIONS.length) {
           trackEvent('feynman_complete', 'learn', 'Completed 8/8 Katsina Landmarks (800/800)');
@@ -205,6 +269,22 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     setCompletedIds([]);
     setSelectedAnswers({});
     setStreak(0);
+    setFocusGateT(null);
+    setSelectedGateLga(null);
+    try {
+      localStorage.setItem(
+        FEYNMAN_STORAGE_KEY,
+        JSON.stringify({
+          activeIndex: 0,
+          completedIds: [],
+          selectedAnswers: {},
+          streak: 0,
+          bestStreak,
+        })
+      );
+    } catch {
+      // ignore
+    }
   };
 
   return (
@@ -251,11 +331,15 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
               </span>
             </div>
 
-            {streak > 0 && (
-              <div className="inline-flex items-center gap-1 rounded-xl border border-orange-400/40 bg-orange-500/15 px-2.5 py-1.5">
+            {(streak > 0 || bestStreak > 0) && (
+              <div
+                title={bestStreak > streak ? `Best saved streak: x${bestStreak}` : 'Saved streak'}
+                className="inline-flex items-center gap-1 rounded-xl border border-orange-400/40 bg-orange-500/15 px-2.5 py-1.5"
+              >
                 <Flame className="h-3.5 w-3.5 text-orange-500" />
                 <span className="font-mono-num text-xs font-extrabold text-orange-800 dark:text-orange-300">
                   x{streak}
+                  {bestStreak > streak ? ` · Best x${bestStreak}` : ''}
                 </span>
               </div>
             )}

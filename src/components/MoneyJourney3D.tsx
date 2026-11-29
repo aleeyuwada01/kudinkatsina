@@ -412,6 +412,16 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     dashInst.instanceMatrix.needsUpdate = true;
     scene.add(dashInst);
 
+    // BATCHED InstancedMesh: 24 Flowing Golden Naira Pulses gliding continuously along the 3D road (1 draw call!)
+    const FLOW_PULSE_COUNT = 24;
+    const flowPulseInst = new THREE.InstancedMesh(
+      new THREE.OctahedronGeometry(0.14, 0),
+      makeMat(0xfde047, { emissive: 0xf59e0b, emissiveIntensity: 0.75 }),
+      FLOW_PULSE_COUNT
+    );
+    scene.add(flowPulseInst);
+    const _flowPt = new THREE.Vector3();
+
     // =========================================================================
     // 4 HISTORIC KATSINA CITY GATES (ƘOFOFIN KATSINA) SPANNING OVER THE ROAD!
     // =========================================================================
@@ -902,6 +912,24 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
 
       // Rotate Gobarau Golden Finial softly
       finial.rotation.y = elapsed * 1.4;
+
+      // Animate 24 Golden Naira Money-Flow Pulses gliding smoothly along the 3D Katsina Road (zero allocation)
+      for (let i = 0; i < FLOW_PULSE_COUNT; i++) {
+        const ft = (elapsed * 0.085 + i / FLOW_PULSE_COUNT) % 1;
+        roadCurve.getPointAt(ft, _flowPt);
+        const sideOffset = (i % 2 === 0 ? 1 : -1) * 0.42;
+        dummy.position.set(
+          _flowPt.x + sideOffset * 0.45,
+          0.26 + Math.sin(elapsed * 4 + i) * 0.06,
+          _flowPt.z - sideOffset * 0.45
+        );
+        dummy.rotation.set(0, elapsed * 3 + i, 0);
+        const pulseScale = 0.8 + Math.sin(elapsed * 5 + i) * 0.2;
+        dummy.scale.setScalar(pulseScale);
+        dummy.updateMatrix();
+        flowPulseInst.setMatrixAt(i, dummy.matrix);
+      }
+      flowPulseInst.instanceMatrix.needsUpdate = true;
 
       // Frame-rate-independent truck driving (supports both Station stops & Ancient Katsina Gates!)
       const targetT =

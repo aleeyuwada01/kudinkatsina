@@ -254,9 +254,19 @@
   animation: topBarSweep 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes flowDash {
+  from { stroke-dashoffset: 48; }
+  to { stroke-dashoffset: 0; }
+}
+
+.animate-flow-dash {
+  animation: flowDash 1.4s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shimmer-box::after,
-  .animate-topbar-sweep {
+  .animate-topbar-sweep,
+  .animate-flow-dash {
     animation: none;
   }
 }

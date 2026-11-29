@@ -17,6 +17,7 @@ import { SITE_VISUALS } from '../data/projectVisuals';
 import { EChartBox } from '../components/EChartBox';
 import { SectionVisualBanner } from '../components/SectionVisualBanner';
 import { SourcePills } from '../components/SourcePills';
+import { AnimatedMoneyFlow } from '../components/AnimatedMoneyFlow';
 import { TreemapInspectorPanel, type TreemapSelection } from '../components/TreemapInspectorPanel';
 import { useTheme } from '../components/ThemeContext';
 import { getChartTokens } from '../utils/chartTheme';
@@ -312,6 +313,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           Open Plain English Guide →
         </button>
       </div>
+
+      {/* Animated Live Money Flow River */}
+      <AnimatedMoneyFlow />
 
       {/* Hero KPI Strip — 6 Rich Source-Cited Cards */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">

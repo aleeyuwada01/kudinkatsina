@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Clock,
   Download,
   Languages,
+  Moon,
   Palette,
   Share2,
   Shuffle,
@@ -55,6 +56,7 @@ export const CivicCartoonsTab: React.FC = () => {
     return Math.max(0, 2 - u.count);
   });
   const [resetsAt, setResetsAt] = useState<string>('');
+  const [countdown, setCountdown] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [aiGallery, setAiGallery] = useState<DisplayCartoon[]>([]);
 
@@ -76,6 +78,26 @@ export const CivicCartoonsTab: React.FC = () => {
       })
       .catch(() => undefined);
   }, []);
+
+  // Live countdown to refill — only ticks when quota is exhausted
+  useEffect(() => {
+    if (!quotaExhausted && remainingToday > 0) { setCountdown(''); return; }
+    const getTarget = () => {
+      if (resetsAt) return new Date(resetsAt).getTime();
+      const d = new Date(); d.setUTCHours(24, 0, 0, 0); return d.getTime();
+    };
+    const tick = () => {
+      const diff = getTarget() - Date.now();
+      if (diff <= 0) { setCountdown('00:00:00'); return; }
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      setCountdown(`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`);
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [quotaExhausted, remainingToday, resetsAt]);
 
   const filteredScenarios = useMemo(
     () => (topic === 'random' ? CARTOON_SCENARIOS : CARTOON_SCENARIOS.filter((s) => s.topic === topic)),
@@ -283,7 +305,7 @@ export const CivicCartoonsTab: React.FC = () => {
           ))}
         </div>
 
-        {/* Live Gemini Custom AI Generator Bar (Clean Coming Soon until server key is live!) */}
+        {/* Live Gemini Custom AI Generator Bar */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-50/70 p-3 dark:bg-emerald-500/10">
           {geminiConfigured ? (
             <>
@@ -296,25 +318,24 @@ export const CivicCartoonsTab: React.FC = () => {
                 <Wand2 className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
                 <span>
                   {loading
-                    ? isHa
-                      ? 'Ana Zana Sabon Katun AI…'
-                      : 'Generating Custom AI Cartoon…'
-                    : quotaExhausted
-                      ? isHa
-                        ? 'An Dakata Har Gobe'
-                        : 'Paused Until Tomorrow’s Refill'
-                      : remainingToday === 0
-                        ? isHa
-                          ? 'Iyakar Yau Ta Cika (2/2)'
-                          : 'Daily Limit Reached (2/2)'
-                        : isHa
-                          ? 'Ƙirƙiri Sabon Katun da Gemini AI'
-                          : 'Generate Custom Gemini AI Cartoon'}
+                    ? isHa ? 'Ana Zana Sabon Katun AI…' : 'Generating Custom AI Cartoon…'
+                    : (quotaExhausted || remainingToday === 0)
+                      ? isHa ? 'Dawo Gobe — Studio Yana Hutawa' : 'Studio Resting — Back Tomorrow'
+                      : isHa ? 'ढirढiri Sabon Katun da Gemini AI' : 'Generate Custom Gemini AI Cartoon'}
                 </span>
               </button>
-              <span className="font-mono-num text-[11px] font-bold text-[#006b3f] dark:text-emerald-300">
-                {remainingToday}/2 free AI generations left today
-              </span>
+              {(quotaExhausted || remainingToday === 0) ? (
+                <div className="flex items-center gap-2 rounded-xl border border-slate-200/60 bg-white/60 px-3 py-1.5 dark:border-white/10 dark:bg-white/5">
+                  <Moon className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+                  <span className="font-mono text-[11px] font-bold tabular-nums text-slate-500 dark:text-slate-400">
+                    {countdown || '…'}
+                  </span>
+                </div>
+              ) : (
+                <span className="font-mono-num text-[11px] font-bold text-[#006b3f] dark:text-emerald-300">
+                  {remainingToday}/2 {isHa ? 'da suka rage yau' : 'left today'}
+                </span>
+              )}
             </>
           ) : (
             <div className="flex w-full flex-wrap items-center justify-between gap-2">
@@ -322,7 +343,7 @@ export const CivicCartoonsTab: React.FC = () => {
                 <Sparkles className="h-4 w-4 text-amber-500" />
                 <span>
                   {isHa
-                    ? 'Ƙirƙirar Sabon Katun da Gemini AI (2 a rana) — Yana Zuwa Nan Ba Da Jimawa Ba!'
+                    ? 'ढirढirar Sabon Katun da Gemini AI (2 a rana) — Yana Zuwa Nan Ba Da Jimawa Ba!'
                     : 'Live Custom Gemini AI Cartoon Generator (2 free/day) — Coming Soon!'}
                 </span>
               </div>
@@ -332,16 +353,6 @@ export const CivicCartoonsTab: React.FC = () => {
             </div>
           )}
         </div>
-
-        {quotaExhausted && geminiConfigured && (
-          <div className="mt-3 flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/12 px-3 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200">
-            <Clock className="h-4 w-4 shrink-0 text-amber-600" />
-            <span>
-              Daily free AI quota reached — refills automatically tomorrow
-              {resetsAt ? ` (${new Date(resetsAt).toUTCString()})` : ''}. Enjoy all 10 pre-built cartoons below!
-            </span>
-          </div>
-        )}
 
         {error && (
           <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300">

@@ -184,19 +184,29 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     gameAudio.playEngineStart();
     setStarted(true);
     trackEvent('feynman_play', 'learn', 'Pressed Start Driving');
+    // 🎵 Kick off the Afrobeats background loop after the engine-rev SFX
+    setTimeout(() => { if (gameAudio.isEnabled()) gameAudio.startMusic(); }, 600);
   };
 
   const handleToggleSound = () => {
     const next = !soundOn;
     setSoundOn(next);
     gameAudio.setEnabled(next);
-    if (next) gameAudio.playGameStart(true);
+    if (next) {
+      gameAudio.playGameStart(true);
+      if (started) setTimeout(() => gameAudio.startMusic(), 600);
+    }
   };
 
   const fireConfetti = (big: boolean) => {
     setBigConfetti(big);
     setConfettiTick((t) => t + 1);
   };
+
+  // 🎵 Stop music when user navigates away from the game tab
+  useEffect(() => {
+    return () => { gameAudio.stopMusic(); };
+  }, []);
 
   // Persist streak, best streak, unlocked badges & active station in localStorage
   useEffect(() => {
@@ -333,6 +343,8 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
 
   const handleResetGame = () => {
     haptics.tap();
+    gameAudio.stopMusic();   // 🎵 fade out music on reset
+    setStarted(false);
     setActiveIndex(0);
     setCompletedIds([]);
     setSelectedAnswers({});

@@ -4,6 +4,12 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/generate-cartoon.ts": {
+      "maxDuration": 60,
+      "includeFiles": "api/_cartoon_refs/**"
+    }
+  },
   "rewrites": [
     {
       "source": "/((?!api/|assets/|data/|manifest\\.json).*)",

@@ -51,6 +51,7 @@ function constantTimeEquals(a: string, b: string): boolean {
 const TAB_LABELS: Record<string, string> = {
   simple: 'Overview',
   learn: 'Learn A–Z (3D Game)',
+  cartoons: 'Civic Cartoons (AI)',
   decide: 'Daily Decide',
   cards: 'Share Cards (111)',
   lgas: '34-LGA Map',

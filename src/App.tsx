@@ -12,6 +12,7 @@ import {
   Menu,
   MessageSquareText,
   Moon,
+  Palette,
   Plane,
   Puzzle,
   Radio,
@@ -47,11 +48,13 @@ import { BenchmarkTab } from './views/BenchmarkTab';
 import { TransparencySourcesTab } from './views/TransparencySourcesTab';
 
 const FeynmanGameTab = React.lazy(() => import('./views/FeynmanGameTab'));
+const CivicCartoonsTab = React.lazy(() => import('./views/CivicCartoonsTab'));
 const AdminAnalyticsView = React.lazy(() => import('./views/AdminAnalyticsView'));
 
 type TabId =
   | 'simple'
   | 'learn'
+  | 'cartoons'
   | 'decide'
   | 'cards'
   | 'lgas'
@@ -79,6 +82,7 @@ interface TabMeta {
 const MOBILE_PRIMARY_TABS: TabId[] = ['simple', 'decide', 'lgas', 'chat'];
 const MOBILE_MORE_TABS: TabId[] = [
   'learn',
+  'cartoons',
   'cards',
   'projects',
   'live',
@@ -167,6 +171,7 @@ const Shell: React.FC = () => {
     () => [
       { id: 'simple', label: 'Overview', shortLabel: 'Home', desc: '3D globe, key statistics & plain ₦100 guide', group: 'primary', icon: Sparkles },
       { id: 'learn', label: 'Learn A–Z (3D)', shortLabel: 'Learn 3D', desc: 'Interactive 3D Money Road game & Feynman A–Z guide', group: 'primary', icon: Gamepad2, badge: '3D' },
+      { id: 'cartoons', label: 'Civic Cartoons', shortLabel: 'Cartoons', desc: 'AI Northern Nigerian editorial caricatures (2 free/day)', group: 'primary', icon: Palette, badge: 'AI' },
       { id: 'decide', label: 'Daily Decide', shortLabel: 'Decide', desc: `${daysToGov} daily INEC election countdown posters`, group: 'primary', icon: CalendarClock, badge: `${daysToGov}d` },
       { id: 'cards', label: 'Share Cards', shortLabel: 'Cards', desc: '111+ verified Did You Know PNG puzzle cards', group: 'primary', icon: Puzzle, badge: '111' },
       { id: 'lgas', label: '34-LGA Map', shortLabel: 'Map', desc: 'Real Katsina ADM1/ADM2 borders & 31-month FAAC', group: 'primary', icon: Map, badge: '34' },
@@ -545,6 +550,11 @@ const Shell: React.FC = () => {
                 {activeTab === 'learn' && (
                   <Suspense fallback={<TabContentSkeleton variant="game3d" label="Building Gobarau Minaret 3D World…" />}>
                     <FeynmanGameTab onNavigateTab={(t) => selectTab(t as TabId)} />
+                  </Suspense>
+                )}
+                {activeTab === 'cartoons' && (
+                  <Suspense fallback={<TabContentSkeleton variant="default" label="Opening Katsina Civic Cartoon Studio…" />}>
+                    <CivicCartoonsTab />
                   </Suspense>
                 )}
                 {activeTab === 'decide' && <DailyDecideTab />}

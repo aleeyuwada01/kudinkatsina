@@ -125,6 +125,7 @@ const EVENT_LABELS: Record<string, { label: string; color: string }> = {
   tab_switch: { label: 'Tab Switch', color: 'bg-sky-500/15 text-sky-700 dark:text-sky-300' },
   card_download: { label: 'Card Download', color: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' },
   card_share: { label: 'Card Share', color: 'bg-teal-500/15 text-teal-800 dark:text-teal-300' },
+  cartoon_generate: { label: 'AI Cartoon', color: 'bg-amber-500/20 text-amber-900 dark:text-amber-200' },
   daily_poster_download: { label: 'Decide Poster DL', color: 'bg-amber-500/15 text-amber-800 dark:text-amber-300' },
   daily_poster_share: { label: 'Decide Share', color: 'bg-orange-500/15 text-orange-800 dark:text-orange-300' },
   feynman_play: { label: '3D Game Play', color: 'bg-violet-500/15 text-violet-800 dark:text-violet-300' },

@@ -387,6 +387,7 @@ export const KatsinaGlobe3D: React.FC<KatsinaGlobe3DProps> = ({
   const [internalSelected, setInternalSelected] = useState<LgaItem>(
     () => selectedLga || LEDGER_DATA.lgas.find((l) => l.name === 'Katsina') || LEDGER_DATA.lgas[0]
   );
+  const selectedNameRef = useRef<string>(selectedLga?.name || internalSelected.name);
 
   const activeLga = hoveredLga || selectedLga || internalSelected;
   const mapboxToken = import.meta.env.VITE_MAPBOX_TOKEN as string | undefined;
@@ -404,6 +405,7 @@ export const KatsinaGlobe3D: React.FC<KatsinaGlobe3DProps> = ({
   useEffect(() => {
     if (selectedLga) {
       setInternalSelected(selectedLga);
+      selectedNameRef.current = selectedLga.name;
     }
   }, [selectedLga]);
 
@@ -669,8 +671,7 @@ export const KatsinaGlobe3D: React.FC<KatsinaGlobe3DProps> = ({
             map.getCanvas().style.cursor = 'grab';
             setHoveredLga(null);
             if (map.getLayer('katsina-lga-active-outline')) {
-              const fallbackName = selectedLga?.name || internalSelected.name;
-              map.setFilter('katsina-lga-active-outline', ['==', ['get', 'name'], fallbackName]);
+              map.setFilter('katsina-lga-active-outline', ['==', ['get', 'name'], selectedNameRef.current]);
             }
           });
           map.on('click', layerId, (e) => {
@@ -679,6 +680,7 @@ export const KatsinaGlobe3D: React.FC<KatsinaGlobe3DProps> = ({
             const found = lgaByName.get(name.toLowerCase());
             if (found) {
               haptics.select();
+              selectedNameRef.current = found.name;
               setInternalSelected(found);
               onSelectLga?.(found);
               if (map.getLayer('katsina-lga-active-outline')) {

@@ -130,7 +130,7 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
     return {
       backgroundColor: 'transparent',
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: t.tooltipBg, borderColor: t.tooltipBorder, textStyle: { color: t.tooltipText, fontSize: 12 } },
-      grid: { left: 175, right: 42, top: 12, bottom: 26 },
+      grid: { left: 8, right: 56, top: 12, bottom: 24, containLabel: true },
       xAxis: { type: 'value', name: unit, nameTextStyle: { color: t.muted }, splitLine: { lineStyle: { color: t.gridLine } }, axisLabel: { color: t.muted } },
       yAxis: { type: 'category', inverse: true, data: items.map((i) => i.name), axisLine: { lineStyle: { color: t.axisLine } }, axisLabel: { color: t.text, fontSize: 10.5 } },
       series: [

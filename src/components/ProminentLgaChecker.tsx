@@ -106,16 +106,12 @@ export const ProminentLgaChecker: React.FC<ProminentLgaCheckerProps> = ({
     }
   };
 
-  const todayLabel = useMemo(
-    () =>
-      new Date().toLocaleDateString('en-NG', {
-        timeZone: 'Africa/Lagos',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }),
-    []
-  );
+  const todayLabel = new Date().toLocaleDateString('en-NG', {
+    timeZone: 'Africa/Lagos',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 
   const foiLetterText = useMemo(() => buildFoiLetter(insight, todayLabel), [insight, todayLabel]);
 
@@ -151,7 +147,7 @@ export const ProminentLgaChecker: React.FC<ProminentLgaCheckerProps> = ({
               {isHa ? "Mayu 2023 – Q3 2026" : "May 2023 – Q3 2026"}
             </span>
             <span className="font-mono-num rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#006b3f] dark:text-emerald-300">
-              ₦574.2B 34-LGA Total
+              {formatMoneyBn(LEDGER_DATA.summary_kpis.lga_faac_jun2023_jul2026_bn, currencyMode, fxRate)} 34-LGA Total
             </span>
           </div>
 
@@ -286,7 +282,7 @@ export const ProminentLgaChecker: React.FC<ProminentLgaCheckerProps> = ({
             </div>
             <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
               {insight.vsAvgPct >= 0 ? '+' : ''}
-              {insight.vsAvgPct.toFixed(1)}% vs state average (₦{insight.stateAvgBn.toFixed(2)}B)
+              {insight.vsAvgPct.toFixed(1)}% vs state average ({formatMoneyBn(insight.stateAvgBn, currencyMode, fxRate)})
             </div>
           </div>
 
@@ -296,11 +292,17 @@ export const ProminentLgaChecker: React.FC<ProminentLgaCheckerProps> = ({
               {isHa ? "Matsakaicin Kuɗi a Wata (25–26)" : "Recent Monthly Avg"}
             </div>
             <div className="font-mono-num mt-1 text-2xl font-black text-slate-950 dark:text-white">
-              ₦{lga.avg_monthly_25_26_m}M
+              {currencyMode === 'USD_M'
+                ? formatMoneyBn(lga.avg_monthly_25_26_m / 1000, currencyMode, fxRate)
+                : `₦${lga.avg_monthly_25_26_m}M`}
               <span className="text-xs font-normal text-slate-500">/mo</span>
             </div>
             <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
-              Peak: ₦{insight.peak.valueM.toFixed(1)}M ({insight.peak.label})
+              Peak:{' '}
+              {currencyMode === 'USD_M'
+                ? formatMoneyBn(insight.peak.valueM / 1000, currencyMode, fxRate)
+                : `₦${insight.peak.valueM.toFixed(1)}M`}{' '}
+              ({insight.peak.label})
             </div>
           </div>
 
@@ -323,10 +325,14 @@ export const ProminentLgaChecker: React.FC<ProminentLgaCheckerProps> = ({
               {isHa ? "Tallafin Ward CDP (Phase 1)" : "Ward CDP Grant Floor"}
             </div>
             <div className="font-mono-num mt-1 text-2xl font-black text-slate-950 dark:text-white">
-              ₦{lga.cdp_phase1_m}M
+              {currencyMode === 'USD_M'
+                ? formatMoneyBn(lga.cdp_phase1_m / 1000, currencyMode, fxRate)
+                : `₦${lga.cdp_phase1_m}M`}
             </div>
             <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
-              Floor across all {lga.wards} wards (₦20M/ward)
+              {isHa
+                ? `Mafi ƙaranci a mazabu ${lga.wards} (₦10M/mazaba)`
+                : `Phase 1 floor across all ${lga.wards} wards (₦10M/ward)`}
             </div>
           </div>
         </div>
@@ -366,9 +372,9 @@ export const ProminentLgaChecker: React.FC<ProminentLgaCheckerProps> = ({
                         <span className="font-semibold text-sm text-slate-950 dark:text-white">
                           {proj.name}
                         </span>
-                        {proj.disclosed_cost_bn && (
+                        {proj.disclosed_cost_bn !== null && proj.disclosed_cost_bn > 0 && (
                           <span className="font-mono-num shrink-0 rounded-md bg-[#008751]/10 px-2 py-0.5 text-xs font-bold text-[#008751] dark:text-emerald-400">
-                            ₦{proj.disclosed_cost_bn.toFixed(2)}B
+                            {formatMoneyBn(proj.disclosed_cost_bn, currencyMode, fxRate)}
                           </span>
                         )}
                       </div>

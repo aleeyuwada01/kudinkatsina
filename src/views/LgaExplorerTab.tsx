@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import type { EChartsOption } from 'echarts';
 import { AlertTriangle, Calendar, Download, Globe2, Map as MapIcon, MapPin, ShieldAlert } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
+import { useMyLga } from '../hooks/useMyLga';
 import { KatsinaMapboxMap } from '../components/KatsinaMapboxMap';
 import { KatsinaLgaMap } from '../components/KatsinaLgaMap';
 import { EChartBox } from '../components/EChartBox';
@@ -27,9 +28,8 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
   const { isDark } = useTheme();
   const t = getChartTokens(isDark);
 
-  const [selectedLga, setSelectedLga] = useState<LgaItem>(
-    LEDGER_DATA.lgas.find((l) => l.name === 'Katsina') ?? LEDGER_DATA.lgas[0]
-  );
+  const { lga: selectedLga, setMyLga } = useMyLga();
+  const setSelectedLga = (item: LgaItem) => setMyLga(item.name);
   const [mapEngine, setMapEngine] = useState<'mapbox' | 'schematic'>('mapbox');
   const [colorMode, setColorMode] = useState<'faac' | 'security' | 'zone' | 'projects'>('faac');
   const [heatmapYear, setHeatmapYear] = useState<'all' | '2024' | '2025' | '2026'>('2025');

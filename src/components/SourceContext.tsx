@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { ExternalLink, ShieldCheck, X } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
 import { haptics } from '../utils/haptics';
@@ -25,6 +25,15 @@ const categoryBadge = (cat: string) => {
 
 export const SourceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [activeIds, setActiveIds] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    if (!activeIds) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveIds(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeIds]);
 
   const openSources = (ids: readonly string[]) => {
     haptics.success();

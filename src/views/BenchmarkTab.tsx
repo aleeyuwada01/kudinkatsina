@@ -57,14 +57,19 @@ export const BenchmarkTab: React.FC<BenchmarkTabProps> = ({ currencyMode, fxRate
         borderColor: t.tooltipBorder,
         textStyle: { color: t.tooltipText, fontSize: 12 },
       },
-      grid: { left: 185, right: 48, top: 24, bottom: 30 },
-      xAxis: { type: 'value', name: '₦B / km', max: 2.6, nameTextStyle: { color: t.muted }, splitLine: { lineStyle: { color: t.gridLine } }, axisLabel: { color: t.muted } },
+      grid: { left: 8, right: 44, top: 34, bottom: 26, containLabel: true },
+      xAxis: { type: 'value', max: 2.6, splitNumber: 3, splitLine: { lineStyle: { color: t.gridLine } }, axisLabel: { color: t.muted, fontSize: 10, formatter: '₦{value}B' } },
       yAxis: {
         type: 'category',
         inverse: true,
-        data: roadProjects.map((r) => r.name.replace(' Road', '').replace(' Dual Carriageway', '').slice(0, 28)),
+        data: roadProjects.map((r) =>
+          r.name
+            .replace(' Road', '')
+            .replace(' Dual Carriageway', '')
+            .replace(/\s*\([^)]*\)/g, '')
+        ),
         axisLine: { lineStyle: { color: t.axisLine } },
-        axisLabel: { color: t.text, fontSize: 10.5 },
+        axisLabel: { color: t.text, fontSize: 10, width: 130, overflow: 'truncate', ellipsis: '…' },
       },
       series: [
         {
@@ -82,8 +87,8 @@ export const BenchmarkTab: React.FC<BenchmarkTabProps> = ({ currencyMode, fxRate
             symbol: 'none',
             lineStyle: { type: 'dashed', width: 2 },
             data: [
-              { xAxis: 0.5, lineStyle: { color: t.naijaGreen }, label: { formatter: 'State Ref ₦0.5B', color: t.naijaGreen, fontSize: 10 } },
-              { xAxis: roadRefLine, lineStyle: { color: t.rose }, label: { formatter: `Ref ₦${roadRefLine.toFixed(2)}B`, color: t.rose, fontSize: 10, position: 'insideEndTop' } },
+              { xAxis: 0.5, lineStyle: { color: t.naijaGreen }, label: { formatter: 'Std ₦0.5B', color: t.naijaGreen, fontSize: 9.5, position: 'start', rotate: 0, distance: 4 } },
+              { xAxis: roadRefLine, lineStyle: { color: t.rose }, label: { formatter: `Ref ₦${roadRefLine.toFixed(2)}B`, color: t.rose, fontSize: 9.5, position: 'start', rotate: 0, distance: 15 } },
             ],
           },
         },

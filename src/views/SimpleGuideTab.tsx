@@ -243,7 +243,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             </div>
 
             <OrionActivityBar
-              title="Public Money Breakdown (₦2.10T Split)"
+              title={`Public Money Breakdown (${formatMoneyBn(k.combined_inflow_envelope_bn, currencyMode, fxRate)} Split)`}
               sourceIds={['SRC-03', 'SRC-25', 'SRC-21', 'SRC-06']}
               segments={[
                 { label: 'Abuja State FAAC', valueText: formatMoneyBn(851.77, currencyMode, fxRate), pct: 40, color: '#008751' },
@@ -461,7 +461,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
 
         <OrionHorizontalBarsCard
           title="Key Fiscal & Transparency Benchmarks"
-          headline="₦773.88B in FY2025"
+          headline={`${formatMoneyBn(773.88, currencyMode, fxRate)} in FY2025`}
           delta="State + 34 LGAs"
           subtext="Comparing annual execution velocity & public disclosure scores"
           sourceIds={['SRC-03', 'SRC-02', 'SRC-24']}

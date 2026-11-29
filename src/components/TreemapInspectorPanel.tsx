@@ -72,7 +72,7 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
           borderColor: t.tooltipBorder,
           textStyle: { color: t.tooltipText, fontSize: 12 },
         },
-        grid: { left: 148, right: 44, top: 24, bottom: 26 },
+        grid: { left: 8, right: 48, top: 24, bottom: 24, containLabel: true },
         xAxis: {
           type: 'value',
           name: '₦B/km',
@@ -135,7 +135,7 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
         borderColor: t.tooltipBorder,
         textStyle: { color: t.tooltipText, fontSize: 12 },
       },
-      grid: { left: 155, right: 48, top: 14, bottom: 26 },
+      grid: { left: 8, right: 50, top: 14, bottom: 26, containLabel: true },
       xAxis: {
         type: 'value',
         name: unit,

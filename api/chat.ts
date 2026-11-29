@@ -141,8 +141,12 @@ export default async function handler(
     return res.status(405).json({ error: 'Method not allowed. Use POST /api/chat.' });
   }
 
-  const rawBody: ChatRequestBody =
-    typeof req.body === 'string' ? (JSON.parse(req.body || '{}') as ChatRequestBody) : req.body || {};
+  let rawBody: ChatRequestBody;
+  try {
+    rawBody = typeof req.body === 'string' ? (JSON.parse(req.body || '{}') as ChatRequestBody) : req.body || {};
+  } catch {
+    return res.status(400).json({ error: 'Invalid JSON request body.' });
+  }
 
   const message = (rawBody.message || '').trim();
   if (!message) {

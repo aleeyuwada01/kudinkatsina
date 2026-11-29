@@ -20,9 +20,9 @@ export const TransparencySourcesTab: React.FC = () => {
     return {
       backgroundColor: 'transparent',
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: t.tooltipBg, borderColor: t.tooltipBorder, textStyle: { color: t.tooltipText, fontSize: 12 } },
-      grid: { left: 195, right: 48, top: 14, bottom: 26 },
-      xAxis: { type: 'value', max: 100, splitLine: { lineStyle: { color: t.gridLine } }, axisLabel: { color: t.muted, formatter: '{value}%' } },
-      yAxis: { type: 'category', inverse: true, data: inds.map((i) => i.name.replace(' (BIR)', '').replace(' (OCDS)', '')), axisLine: { lineStyle: { color: t.axisLine } }, axisLabel: { color: t.text, fontSize: 10.5 } },
+      grid: { left: 8, right: 44, top: 14, bottom: 24, containLabel: true },
+      xAxis: { type: 'value', max: 100, splitNumber: 2, splitLine: { lineStyle: { color: t.gridLine } }, axisLabel: { color: t.muted, fontSize: 10, formatter: '{value}%' } },
+      yAxis: { type: 'category', inverse: true, data: inds.map((i) => i.name.replace(' (BIR)', '').replace(' (OCDS)', '')), axisLine: { lineStyle: { color: t.axisLine } }, axisLabel: { color: t.text, fontSize: 10, width: 132, overflow: 'break', lineHeight: 13 } },
       series: [
         {
           type: 'bar',

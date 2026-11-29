@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { LEDGER_DATA } from '../data/ledgerData';
-import { findLgaBySlug, type LgaItem } from '../utils/lgaInsights';
+import { findLgaBySlug, lgaSlug, type LgaItem } from '../utils/lgaInsights';
 
 const STORAGE_KEY = 'kudinkatsina-my-lga-v1';
 const DEFAULT_LGA = 'Katsina';
@@ -38,6 +38,16 @@ function readInitial(): string | null {
 
 let current: string | null = typeof window !== 'undefined' ? readInitial() : null;
 
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', () => {
+    const next = lgaFromUrl();
+    if (next && next.name !== current) {
+      current = next.name;
+      listeners.forEach((l) => l());
+    }
+  });
+}
+
 function subscribe(cb: () => void) {
   listeners.add(cb);
   return () => {
@@ -52,6 +62,23 @@ export function setMyLgaName(name: string) {
     localStorage.setItem(STORAGE_KEY, name);
   } catch {
     // ignore private-mode failures
+  }
+  if (typeof window !== 'undefined') {
+    try {
+      const slug = lgaSlug(name);
+      if (/^\/lga\/[^/]+/i.test(window.location.pathname)) {
+        const nextUrl = `/lga/${slug}${window.location.search}${window.location.hash}`;
+        if (window.location.pathname !== `/lga/${slug}`) {
+          window.history.replaceState(null, '', nextUrl);
+        }
+      } else if (new URLSearchParams(window.location.search).has('lga')) {
+        const params = new URLSearchParams(window.location.search);
+        params.set('lga', slug);
+        window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}${window.location.hash}`);
+      }
+    } catch {
+      // ignore history errors
+    }
   }
   listeners.forEach((l) => l());
 }

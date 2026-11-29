@@ -98,7 +98,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ currencyMode, fxRate }
     return {
       backgroundColor: 'transparent',
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: t.tooltipBg, borderColor: t.tooltipBorder, textStyle: { color: t.tooltipText, fontSize: 12 } },
-      grid: { left: 165, right: 42, top: 12, bottom: 24 },
+      grid: { left: 8, right: 56, top: 12, bottom: 24, containLabel: true },
       xAxis: { type: 'value', name: unit, nameTextStyle: { color: t.muted }, splitLine: { lineStyle: { color: t.gridLine } }, axisLabel: { color: t.muted } },
       yAxis: { type: 'category', inverse: true, data: rows.map((r) => r.name), axisLine: { lineStyle: { color: t.axisLine } }, axisLabel: { color: t.text, fontSize: 10.5 } },
       series: [

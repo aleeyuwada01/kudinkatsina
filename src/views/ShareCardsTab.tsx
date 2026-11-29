@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Check,
   Copy,
@@ -74,7 +75,7 @@ export const ShareCardsTab: React.FC = () => {
   const [selectedSector, setSelectedSector] = useState<'All' | ShareCardSector>('All');
   const [search, setSearch] = useState('');
   const [lang, setLang] = useState<'en' | 'ha'>('en');
-  const [posterTheme, setPosterTheme] = useState<PosterTheme>('obsidian');
+  const [posterTheme, setPosterTheme] = useState<PosterTheme>('naija');
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
 
   // Action feedback states
@@ -110,6 +111,13 @@ export const ShareCardsTab: React.FC = () => {
       return;
     }
 
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPreviewCard(null);
+    };
+    window.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     let cancelled = false;
     setPreviewLoading(true);
     renderShareCardToBlob(previewCard, allCards.length, { theme: posterTheme, lang })
@@ -127,6 +135,8 @@ export const ShareCardsTab: React.FC = () => {
 
     return () => {
       cancelled = true;
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
     };
   }, [previewCard, posterTheme, lang, allCards.length]);
 
@@ -565,121 +575,124 @@ export const ShareCardsTab: React.FC = () => {
         </div>
       )}
 
-      {/* HD 1080×1350 POSTER STUDIO PREVIEW MODAL */}
-      {previewCard && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-[75] flex items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-6"
-          onClick={() => setPreviewCard(null)}
-        >
+      {/* HD 1080×1350 POSTER STUDIO PREVIEW MODAL (Portal-mounted on body so fixed inset-0 is always viewport-centered) */}
+      {previewCard &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="animate-tab-in flex max-h-[94vh] w-full max-w-xl min-h-0 flex-col overflow-hidden rounded-3xl border border-emerald-500/35 bg-white shadow-2xl dark:bg-[#111318]"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-6"
+            onClick={() => setPreviewCard(null)}
           >
-            <div className="flex items-center justify-between gap-2 border-b border-emerald-200 px-5 py-3.5 dark:border-white/[0.09]">
-              <div>
-                <div className="text-sm font-bold text-slate-900 dark:text-white">
-                  1080×1350 HD Social Poster Studio ({previewCard.id})
+            <div
+              className="flex max-h-[92dvh] w-full max-w-xl min-h-0 flex-col overflow-hidden rounded-3xl border border-emerald-500/35 bg-white shadow-2xl dark:bg-[#111318]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-emerald-200 px-5 py-3.5 dark:border-white/[0.09]">
+                <div>
+                  <div className="text-sm font-bold text-slate-900 dark:text-white">
+                    1080×1350 HD Social Poster Studio ({previewCard.id})
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Switch theme or language below, then download or share directly
+                  </div>
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Switch theme or language below, then download or share directly
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPreviewCard(null)}
-                className="rounded-xl border border-emerald-200 p-1.5 text-slate-600 dark:border-white/[0.09] dark:text-slate-300"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Theme + Language live switcher */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/70 bg-[#f6fbf8] px-5 py-2.5 dark:border-white/[0.09] dark:bg-[#0c0e13]">
-              <div className="flex items-center gap-1.5">
-                {POSTER_THEMES.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => {
-                      haptics.tap();
-                      setPosterTheme(t.id);
-                    }}
-                    className={`rounded-xl px-2.5 py-1 text-[11px] font-bold transition ${
-                      posterTheme === t.id
-                        ? 'bg-[#008751] text-white'
-                        : 'border border-emerald-200 bg-white text-slate-700 dark:border-white/[0.09] dark:bg-[#181c26] dark:text-slate-300'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-1">
-                {(['en', 'ha'] as const).map((l) => (
-                  <button
-                    key={l}
-                    type="button"
-                    onClick={() => {
-                      haptics.tap();
-                      setLang(l);
-                    }}
-                    className={`rounded-xl px-2.5 py-1 text-[11px] font-bold uppercase ${
-                      lang === l
-                        ? 'bg-[#008751] text-white'
-                        : 'border border-emerald-200 bg-white text-slate-700 dark:border-white/[0.09] dark:bg-[#181c26] dark:text-slate-300'
-                    }`}
-                  >
-                    {l === 'en' ? 'English' : 'Hausa'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Rendered Canvas PNG Preview */}
-            <div className="flex flex-1 min-h-0 items-center justify-center bg-slate-950/90 p-4">
-              {previewLoading || !previewUrl ? (
-                <div className="flex flex-col items-center gap-2 py-16 text-xs font-bold text-emerald-300">
-                  <Loader2 className="h-6 w-6 animate-spin" />
-                  Rendering 1080×1350 HD Poster...
-                </div>
-              ) : (
-                <img
-                  src={previewUrl}
-                  alt={`KudinKatsina Share Poster ${previewCard.id}`}
-                  className="max-h-full w-auto rounded-2xl border border-emerald-500/30 shadow-2xl object-contain"
-                />
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200 px-5 py-3.5 dark:border-white/[0.09]">
-              <span className="font-mono-num text-xs font-bold text-[#006b3f] dark:text-emerald-300">
-                {SITE_DISPLAY_URL}
-              </span>
-              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => void handleNativeShareImage(previewCard)}
-                  className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/50 bg-emerald-500/12 px-3.5 py-2 text-xs font-bold text-[#005c37] dark:text-emerald-300"
+                  onClick={() => setPreviewCard(null)}
+                  className="rounded-xl border border-emerald-200 p-1.5 text-slate-600 dark:border-white/[0.09] dark:text-slate-300"
                 >
-                  <Share2 className="h-3.5 w-3.5" />
-                  <span>Share Image</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleDownload(previewCard)}
-                  className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-[#008751] px-4 py-2 text-xs font-bold text-white shadow-md hover:bg-[#006b3f]"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>Download HD PNG</span>
+                  <X className="h-4 w-4" />
                 </button>
               </div>
+
+              {/* Theme + Language live switcher */}
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-emerald-200/70 bg-[#f6fbf8] px-5 py-2.5 dark:border-white/[0.09] dark:bg-[#0c0e13]">
+                <div className="flex items-center gap-1.5">
+                  {POSTER_THEMES.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => {
+                        haptics.tap();
+                        setPosterTheme(t.id);
+                      }}
+                      className={`rounded-xl px-2.5 py-1 text-[11px] font-bold transition ${
+                        posterTheme === t.id
+                          ? 'bg-[#008751] text-white'
+                          : 'border border-emerald-200 bg-white text-slate-700 dark:border-white/[0.09] dark:bg-[#181c26] dark:text-slate-300'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1">
+                  {(['en', 'ha'] as const).map((l) => (
+                    <button
+                      key={l}
+                      type="button"
+                      onClick={() => {
+                        haptics.tap();
+                        setLang(l);
+                      }}
+                      className={`rounded-xl px-2.5 py-1 text-[11px] font-bold uppercase ${
+                        lang === l
+                          ? 'bg-[#008751] text-white'
+                          : 'border border-emerald-200 bg-white text-slate-700 dark:border-white/[0.09] dark:bg-[#181c26] dark:text-slate-300'
+                      }`}
+                    >
+                      {l === 'en' ? 'English' : 'Hausa'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Rendered Canvas PNG Preview */}
+              <div className="flex flex-1 min-h-0 items-center justify-center overflow-hidden bg-slate-950/90 p-3 sm:p-4">
+                {previewLoading || !previewUrl ? (
+                  <div className="flex flex-col items-center gap-2 py-12 text-xs font-bold text-emerald-300">
+                    <Loader2 className="h-6 w-6 animate-spin" />
+                    Rendering 1080×1350 HD Poster...
+                  </div>
+                ) : (
+                  <img
+                    src={previewUrl}
+                    alt={`KudinKatsina Share Poster ${previewCard.id}`}
+                    className="h-auto max-h-[calc(92dvh-230px)] sm:max-h-[calc(92dvh-205px)] w-auto max-w-full rounded-2xl border border-emerald-500/30 object-contain shadow-2xl"
+                  />
+                )}
+              </div>
+
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-emerald-200 px-5 py-3.5 dark:border-white/[0.09]">
+                <span className="font-mono-num text-xs font-bold text-[#006b3f] dark:text-emerald-300">
+                  {SITE_DISPLAY_URL}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleNativeShareImage(previewCard)}
+                    className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/50 bg-emerald-500/12 px-3.5 py-2 text-xs font-bold text-[#005c37] dark:text-emerald-300"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    <span>Share Image</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDownload(previewCard)}
+                    className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-[#008751] px-4 py-2 text-xs font-bold text-white shadow-md hover:bg-[#006b3f]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Download HD PNG</span>
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

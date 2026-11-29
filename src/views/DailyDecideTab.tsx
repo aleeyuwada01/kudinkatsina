@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Calendar,
   Check,
@@ -101,7 +102,7 @@ function buildDecideCaption(card: DailyDecideCard, lang: 'en' | 'ha', nowMs = Da
 export const DailyDecideTab: React.FC = () => {
   const [track, setTrack] = useState<ElectionTrack>('governorship');
   const [lang, setLang] = useState<'en' | 'ha'>('en');
-  const [theme, setTheme] = useState<DecidePosterTheme>('carbon');
+  const [theme, setTheme] = useState<DecidePosterTheme>('naija');
   const [sector, setSector] = useState<'All' | ShareCardSector>('All');
   const [search, setSearch] = useState('');
   const [visibleCount, setVisibleCount] = useState(12);
@@ -139,6 +140,21 @@ export const DailyDecideTab: React.FC = () => {
 
   const visibleDeck = useMemo(() => filteredDeck.slice(0, visibleCount), [filteredDeck, visibleCount]);
   const remaining = Math.max(0, filteredDeck.length - visibleDeck.length);
+
+  // Escape + scroll lock while HD modal is open
+  useEffect(() => {
+    if (!previewCard) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPreviewCard(null);
+    };
+    window.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [previewCard]);
 
   // Live preview render for HD modal (refreshes cleanly with the live minute & date)
   useEffect(() => {
@@ -647,106 +663,114 @@ export const DailyDecideTab: React.FC = () => {
         </div>
       )}
 
-      {/* HD 1080×1350 DECIDE POSTER PREVIEW MODAL */}
-      {previewCard && livePreviewStamp && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-[75] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6"
-          onClick={() => setPreviewCard(null)}
-        >
+      {/* HD 1080×1350 DECIDE POSTER PREVIEW MODAL (Portal-mounted on body so fixed inset-0 is always viewport-centered) */}
+      {previewCard &&
+        livePreviewStamp &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="animate-tab-in flex max-h-[94vh] w-full max-w-xl min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/12 dark:bg-[#111318]"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6"
+            onClick={() => setPreviewCard(null)}
           >
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-white/10">
-              <div>
-                <div className="text-sm font-bold text-slate-950 dark:text-white">
-                  {isHa ? livePreviewStamp.decideBannerHa : livePreviewStamp.decideBannerEn} · {livePreviewStamp.cardPositionLabel}
+            <div
+              className="flex max-h-[92dvh] w-full max-w-xl min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/12 dark:bg-[#111318]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-white/10">
+                <div>
+                  <div className="text-sm font-bold text-slate-950 dark:text-white">
+                    {isHa ? livePreviewStamp.decideBannerHa : livePreviewStamp.decideBannerEn} · {livePreviewStamp.cardPositionLabel}
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    1080×1350 HD PNG · Live Timer: {livePreviewStamp.timerReadout} · {livePreviewStamp.postDateLabelEn}
+                  </div>
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  1080×1350 HD PNG · Live Timer: {livePreviewStamp.timerReadout} · {livePreviewStamp.postDateLabelEn}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPreviewCard(null)}
-                className="rounded-lg border border-slate-200 p-1.5 text-slate-600 dark:border-white/10 dark:text-slate-300"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-2.5 dark:border-white/10 dark:bg-[#0b0d12]">
-              <div className="flex items-center gap-1.5">
-                {THEMES.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setTheme(t.id)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
-                      theme === t.id
-                        ? 'bg-[#008751] text-white'
-                        : 'border border-slate-200 bg-white text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-1">
-                {(['en', 'ha'] as const).map((l) => (
-                  <button
-                    key={l}
-                    type="button"
-                    onClick={() => setLang(l)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
-                      lang === l
-                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
-                        : 'border border-slate-200 bg-white text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'
-                    }`}
-                  >
-                    {l === 'en' ? 'English' : 'Hausa'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-1 min-h-0 items-center justify-center bg-black/90 p-4">
-              {previewLoading || !previewUrl ? (
-                <div className="flex flex-col items-center gap-2 py-16 text-xs font-semibold text-slate-300">
-                  <Loader2 className="h-6 w-6 animate-spin text-emerald-400" />
-                  Rendering HD Poster...
-                </div>
-              ) : (
-                <img src={previewUrl} alt={livePreviewStamp.decideBannerEn} className="max-h-full w-auto rounded-xl shadow-2xl object-contain" />
-              )}
-            </div>
-
-            <div className="flex items-center justify-between gap-2 border-t border-slate-200 px-5 py-3.5 dark:border-white/10">
-              <span className="font-mono-num text-xs font-semibold text-slate-500 dark:text-slate-400">
-                {SITE_DISPLAY_URL}
-              </span>
-              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => void handleShareImage(previewCard)}
-                  className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:border-white/12 dark:text-white"
+                  onClick={() => setPreviewCard(null)}
+                  className="rounded-lg border border-slate-200 p-1.5 text-slate-600 dark:border-white/10 dark:text-slate-300"
                 >
-                  Share Image
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleDownload(previewCard)}
-                  className="rounded-xl bg-[#008751] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006b3f]"
-                >
-                  Download HD PNG
+                  <X className="h-4 w-4" />
                 </button>
               </div>
+
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-2.5 dark:border-white/10 dark:bg-[#0b0d12]">
+                <div className="flex items-center gap-1.5">
+                  {THEMES.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setTheme(t.id)}
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
+                        theme === t.id
+                          ? 'bg-[#008751] text-white'
+                          : 'border border-slate-200 bg-white text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-1">
+                  {(['en', 'ha'] as const).map((l) => (
+                    <button
+                      key={l}
+                      type="button"
+                      onClick={() => setLang(l)}
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
+                        lang === l
+                          ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
+                          : 'border border-slate-200 bg-white text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'
+                      }`}
+                    >
+                      {l === 'en' ? 'English' : 'Hausa'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-1 min-h-0 items-center justify-center overflow-hidden bg-black/90 p-3 sm:p-4">
+                {previewLoading || !previewUrl ? (
+                  <div className="flex flex-col items-center gap-2 py-12 text-xs font-semibold text-slate-300">
+                    <Loader2 className="h-6 w-6 animate-spin text-emerald-400" />
+                    Rendering HD Poster...
+                  </div>
+                ) : (
+                  <img
+                    src={previewUrl}
+                    alt={livePreviewStamp.decideBannerEn}
+                    className="h-auto max-h-[calc(92dvh-230px)] sm:max-h-[calc(92dvh-205px)] w-auto max-w-full rounded-xl object-contain shadow-2xl"
+                  />
+                )}
+              </div>
+
+              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-200 px-5 py-3.5 dark:border-white/10">
+                <span className="font-mono-num text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  {SITE_DISPLAY_URL}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleShareImage(previewCard)}
+                    className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:border-white/12 dark:text-white"
+                  >
+                    Share Image
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDownload(previewCard)}
+                    className="rounded-xl bg-[#008751] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006b3f]"
+                  >
+                    Download HD PNG
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

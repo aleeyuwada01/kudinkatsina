@@ -165,8 +165,9 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Do NOT use `forwards` here: retaining `transform: translateY(0)` traps `position: fixed` descendants. */
 .animate-tab-in {
-  animation: fadeSlideUp 0.2s ease-out forwards;
+  animation: fadeSlideUp 0.2s ease-out;
 }
 
 .no-scrollbar::-webkit-scrollbar {

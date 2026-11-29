@@ -1,34 +1,35 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowUp,
   BookOpen,
-  Bot,
   Check,
   ChevronDown,
-  ChevronUp,
   Copy,
-  Database,
   KeyRound,
   Languages,
   Loader2,
-  MessageSquareText,
+  MessageSquarePlus,
   Search,
-  Send,
   ShieldCheck,
   Sparkles,
-  Trash2,
-  User,
+  X,
 } from 'lucide-react';
 import {
   buildKnowledgeBase,
   detectHausa,
-  generateLocalKnowledgeReply,
-  PREBUILT_PROMPTS,
   retrieveKnowledgeChunks,
   type ChatLanguage,
   type KnowledgeChunk,
   type LiveFeedMiniItem,
-  type PrebuiltPrompt,
 } from '../data/knowledgeBase';
+import {
+  getAllSmartPrompts,
+  resolveSmartOfflineReply,
+  SMART_PROMPT_CATEGORIES,
+  type PromptCategory,
+  type SmartPromptItem,
+} from '../data/aiPromptLibrary';
+import { SITE_VISUALS } from '../data/projectVisuals';
 import { SourcePills } from '../components/SourcePills';
 import { haptics } from '../utils/haptics';
 
@@ -37,28 +38,18 @@ interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   timestamp: string;
-  engine?: 'gemini' | 'local_kb';
+  engine?: 'gemini' | 'smart_offline';
   modelName?: string;
   sourceIds?: string[];
-  matchedChunks?: KnowledgeChunk[];
   resolvedLang?: 'en' | 'ha';
-  warningNote?: string;
+  followUps?: string[];
 }
 
-const PROMPT_CATEGORIES: PrebuiltPrompt['category'][] = [
-  'Money & Budgets',
-  '34 LGAs',
-  'Travels & Overheads',
-  'Security',
-  'Projects (?)',
-  'TSA & Simple Guide',
-];
-
 const SESSION_KEY_STORAGE = 'kudinkatsina-session-gemini-key';
+const PROMPT_BATCH_SIZE = 12;
 
 /**
  * Safe lightweight Markdown renderer (zero dangerouslySetInnerHTML)
- * Renders headings, bullet lists, blockquotes, bold text, inline code, and [SRC-XX] highlights.
  */
 const SafeMarkdown: React.FC<{ text: string }> = ({ text }) => {
   const renderInline = (line: string) => {
@@ -66,7 +57,7 @@ const SafeMarkdown: React.FC<{ text: string }> = ({ text }) => {
     return parts.map((part, idx) => {
       if (part.startsWith('**') && part.endsWith('**')) {
         return (
-          <strong key={idx} className="font-extrabold text-slate-950 dark:text-white">
+          <strong key={idx} className="font-bold text-slate-950 dark:text-white">
             {part.slice(2, -2)}
           </strong>
         );
@@ -75,7 +66,7 @@ const SafeMarkdown: React.FC<{ text: string }> = ({ text }) => {
         return (
           <code
             key={idx}
-            className="font-mono-num rounded bg-emerald-500/12 px-1 py-0.5 text-[11px] font-semibold text-[#005c37] dark:text-emerald-300"
+            className="font-mono-num rounded-md bg-emerald-500/12 px-1.5 py-0.5 text-[11.5px] font-semibold text-[#005c37] dark:text-emerald-300"
           >
             {part.slice(1, -1)}
           </code>
@@ -97,7 +88,7 @@ const SafeMarkdown: React.FC<{ text: string }> = ({ text }) => {
 
   const lines = text.split('\n');
   return (
-    <div className="space-y-1.5 text-[13px] leading-relaxed text-slate-700 dark:text-emerald-50/90">
+    <div className="space-y-2 text-[13.5px] leading-relaxed text-slate-800 dark:text-slate-100">
       {lines.map((rawLine, i) => {
         const line = rawLine.trimEnd();
         if (!line.trim()) return <div key={i} className="h-1" />;
@@ -106,7 +97,7 @@ const SafeMarkdown: React.FC<{ text: string }> = ({ text }) => {
           return (
             <h4
               key={i}
-              className="font-editorial pt-1.5 text-sm font-extrabold text-[#005c37] dark:text-emerald-300"
+              className="font-editorial pt-1.5 text-[14px] font-bold text-[#006b3f] dark:text-emerald-300"
             >
               {renderInline(line.slice(4))}
             </h4>
@@ -116,7 +107,7 @@ const SafeMarkdown: React.FC<{ text: string }> = ({ text }) => {
           return (
             <h3
               key={i}
-              className="font-editorial pt-1.5 text-base font-extrabold text-slate-900 dark:text-white"
+              className="font-editorial pt-1 text-[16px] font-bold text-slate-950 dark:text-white"
             >
               {renderInline(line.slice(3))}
             </h3>
@@ -126,7 +117,7 @@ const SafeMarkdown: React.FC<{ text: string }> = ({ text }) => {
           return (
             <div
               key={i}
-              className="mt-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11.5px] leading-snug text-amber-900 dark:text-amber-200/90"
+              className="mt-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-[12px] leading-relaxed text-amber-950 dark:text-amber-100/90"
             >
               {renderInline(line.slice(2))}
             </div>
@@ -134,7 +125,7 @@ const SafeMarkdown: React.FC<{ text: string }> = ({ text }) => {
         }
         if (/^[-*•]\s+/.test(line)) {
           return (
-            <div key={i} className="flex items-start gap-2 pl-1">
+            <div key={i} className="flex items-start gap-2.5 pl-1">
               <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#008751] dark:bg-emerald-400" />
               <span className="flex-1">{renderInline(line.replace(/^[-*•]\s+/, ''))}</span>
             </div>
@@ -143,7 +134,7 @@ const SafeMarkdown: React.FC<{ text: string }> = ({ text }) => {
         if (/^\d+\.\s+/.test(line)) {
           const match = line.match(/^(\d+\.)\s+(.*)$/);
           return (
-            <div key={i} className="flex items-start gap-2 pl-1">
+            <div key={i} className="flex items-start gap-2.5 pl-1">
               <span className="font-mono-num shrink-0 font-bold text-[#008751] dark:text-emerald-400">
                 {match?.[1]}
               </span>
@@ -159,12 +150,21 @@ const SafeMarkdown: React.FC<{ text: string }> = ({ text }) => {
 };
 
 export const AiChatTab: React.FC = () => {
-  const [language, setLanguage] = useState<ChatLanguage>('auto');
   const [liveItems, setLiveItems] = useState<LiveFeedMiniItem[]>([]);
-  const [serverGeminiReady, setServerGeminiReady] = useState<boolean | null>(null);
-  const [serverModelName, setServerModelName] = useState<string>('gemini-2.5-flash');
+  const [lang, setLang] = useState<ChatLanguage>('auto');
+  const [input, setInput] = useState('');
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isSending, setIsSending] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Optional session-only Gemini key for instant live testing when server env var isn't set yet
+  // Prompt library state (114+ pre-built prompts with Load More)
+  const [selectedCategory, setSelectedCategory] = useState<PromptCategory>('All');
+  const [promptSearch, setPromptSearch] = useState('');
+  const [visiblePromptsCount, setVisiblePromptsCount] = useState(PROMPT_BATCH_SIZE);
+  const [mobilePromptsOpen, setMobilePromptsOpen] = useState(false);
+
+  // Optional session Gemini API key popover
+  const [showKeyPanel, setShowKeyPanel] = useState(false);
   const [sessionApiKey, setSessionApiKey] = useState<string>(() => {
     try {
       return sessionStorage.getItem(SESSION_KEY_STORAGE) || '';
@@ -172,262 +172,376 @@ export const AiChatTab: React.FC = () => {
       return '';
     }
   });
-  const [showKeyPanel, setShowKeyPanel] = useState(false);
-
-  // Chat state
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [input, setInput] = useState('');
-  const [isThinking, setIsThinking] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [expandedChunksMsgId, setExpandedChunksMsgId] = useState<string | null>(null);
-
-  // Prompt Library & Knowledge Base UI state
-  const [promptCategory, setPromptCategory] = useState<PrebuiltPrompt['category']>('Money & Budgets');
-  const [showPromptLibrary, setShowPromptLibrary] = useState(true);
-  const [kbSearch, setKbSearch] = useState('');
-  const [kbCategory, setKbCategory] = useState<string>('All');
-  const [mobilePane, setMobilePane] = useState<'chat' | 'kb'>('chat');
+  const [geminiOnline, setGeminiOnline] = useState<boolean>(false);
 
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
-  // Load latest live-scraped news wire + check /api/chat Gemini server readiness
+  const allPrompts = useMemo(() => getAllSmartPrompts(), []);
+  const kb: KnowledgeChunk[] = useMemo(() => buildKnowledgeBase(liveItems), [liveItems]);
+
+  // Load live feed for RAG context
   useEffect(() => {
+    let active = true;
     fetch('/data/live_feed.json')
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d && Array.isArray(d.items)) setLiveItems(d.items);
-      })
-      .catch(() => undefined);
-
-    fetch('/api/chat')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d) {
-          setServerGeminiReady(Boolean(d.geminiConfigured));
-          if (d.model) setServerModelName(d.model);
+        if (active && d && Array.isArray(d.items)) {
+          setLiveItems(d.items.slice(0, 12));
         }
       })
-      .catch(() => setServerGeminiReady(false));
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const knowledgeBase = useMemo(() => buildKnowledgeBase(liveItems), [liveItems]);
-
-  const geminiActive = Boolean(serverGeminiReady || sessionApiKey.trim());
-  const uiIsHausa = language === 'ha';
-
+  // Scroll to bottom when new message arrives
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [messages, isThinking]);
+    if (messages.length > 0) {
+      chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  }, [messages, isSending]);
 
-  const handleSaveSessionKey = (val: string) => {
+  // Close mobile prompt sheet on Escape
+  useEffect(() => {
+    if (!mobilePromptsOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobilePromptsOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobilePromptsOpen]);
+
+  const isHausaUi = lang === 'ha';
+
+  const filteredPrompts = useMemo(() => {
+    const q = promptSearch.trim().toLowerCase();
+    return allPrompts.filter((p) => {
+      if (selectedCategory !== 'All' && p.category !== selectedCategory) return false;
+      if (q) {
+        const hay = `${p.en} ${p.ha} ${p.tag} ${p.category}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [allPrompts, selectedCategory, promptSearch]);
+
+  const visiblePrompts = useMemo(
+    () => filteredPrompts.slice(0, visiblePromptsCount),
+    [filteredPrompts, visiblePromptsCount]
+  );
+
+  const starterCards = useMemo(() => allPrompts.slice(0, 4), [allPrompts]);
+
+  const handleSaveKey = (val: string) => {
     setSessionApiKey(val);
     try {
       if (val.trim()) sessionStorage.setItem(SESSION_KEY_STORAGE, val.trim());
       else sessionStorage.removeItem(SESSION_KEY_STORAGE);
     } catch {
-      // Ignore storage errors
+      // ignore storage errors
     }
   };
 
   const sendMessage = useCallback(
-    async (rawText: string, overrideLang?: ChatLanguage) => {
+    async (rawText: string, explicitPromptId?: string, overrideLang?: ChatLanguage) => {
       const text = rawText.trim();
-      if (!text || isThinking) return;
+      if (!text || isSending) return;
 
-      haptics.select();
-      const effectiveLang = overrideLang || language;
-      const resolvedLang: 'en' | 'ha' =
-        effectiveLang === 'ha' ? 'ha' : effectiveLang === 'en' ? 'en' : detectHausa(text) ? 'ha' : 'en';
+      haptics.tap();
+      setMobilePromptsOpen(false);
 
+      const effectiveLang = overrideLang ?? lang;
+      const nowLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const userMsg: ChatMessage = {
         id: `u-${Date.now()}`,
         role: 'user',
         content: text,
-        timestamp: new Date().toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' }),
-        resolvedLang,
+        timestamp: nowLabel,
       };
 
-      const nextHistory = [...messages, userMsg];
-      setMessages(nextHistory);
+      setMessages((prev) => [...prev, userMsg]);
       setInput('');
-      setShowPromptLibrary(false);
-      setMobilePane('chat');
-      setIsThinking(true);
+      setIsSending(true);
 
-      // Step 1: Retrieve top verified Knowledge Base chunks (RAG grounding)
-      const matchedChunks = retrieveKnowledgeChunks(text, knowledgeBase, 7);
-      const fallbackSources = Array.from(new Set(matchedChunks.flatMap((c) => c.sourceIds))).slice(0, 8);
+      // Prepare smart offline response immediately as guaranteed fallback
+      const smartOffline = resolveSmartOfflineReply(text, effectiveLang, kb, explicitPromptId);
 
       try {
-        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-        if (sessionApiKey.trim()) {
-          headers['x-gemini-api-key'] = sessionApiKey.trim();
-        }
+        const retrieved = retrieveKnowledgeChunks(text, kb, 6);
+        const contextText = retrieved
+          .map((c) => `[${c.id} | ${c.sourceIds.join(', ')}] ${c.titleEn}: ${c.contentEn}`)
+          .join('\n\n');
 
-        const resp = await fetch('/api/chat', {
+        const history = messages.slice(-6).map((m) => ({
+          role: m.role,
+          content: m.content.slice(0, 900),
+        }));
+
+        const res = await fetch('/api/chat', {
           method: 'POST',
-          headers,
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             message: text,
-            language: effectiveLang,
-            history: nextHistory.slice(-7, -1).map((m) => ({ role: m.role, content: m.content })),
-            contextChunks: matchedChunks.map((c) => ({
-              id: c.id,
-              category: c.category,
-              titleEn: c.titleEn,
-              titleHa: c.titleHa,
-              contentEn: c.contentEn,
-              contentHa: c.contentHa,
-              sourceIds: c.sourceIds,
-            })),
+            lang: effectiveLang,
+            context: contextText,
+            history,
+            apiKey: sessionApiKey.trim() || undefined,
           }),
         });
 
-        const data = (await resp.json().catch(() => null)) as {
-          mode?: 'gemini' | 'local_kb_fallback';
-          model?: string;
-          reply?: string;
-          sourceIds?: string[];
-          reason?: string;
-          error?: string;
-        } | null;
+        const data = res.ok ? await res.json().catch(() => null) : null;
 
-        if (data?.mode === 'gemini' && data.reply) {
-          const mergedSources = Array.from(new Set([...(data.sourceIds || []), ...fallbackSources])).slice(0, 8);
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: `a-${Date.now()}`,
-              role: 'assistant',
-              content: data.reply!,
-              timestamp: new Date().toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' }),
-              engine: 'gemini',
-              modelName: data.model || serverModelName,
-              sourceIds: mergedSources,
-              matchedChunks,
-              resolvedLang,
-            },
-          ]);
+        if (data && data.mode === 'gemini' && typeof data.reply === 'string' && data.reply.trim()) {
+          setGeminiOnline(true);
+          const aiMsg: ChatMessage = {
+            id: `a-${Date.now()}`,
+            role: 'assistant',
+            content: data.reply.trim(),
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            engine: 'gemini',
+            modelName: data.model || 'Gemini 2.5 Flash',
+            sourceIds: smartOffline.sourceIds,
+            resolvedLang: effectiveLang === 'ha' ? 'ha' : effectiveLang === 'en' ? 'en' : detectHausa(text) ? 'ha' : 'en',
+            followUps: smartOffline.followUps,
+          };
+          setMessages((prev) => [...prev, aiMsg]);
           haptics.success();
-          setIsThinking(false);
           return;
         }
-
-        // Graceful Verified Local Knowledge Base Fallback (works 100% offline / zero-key in Hausa & English)
-        const local = generateLocalKnowledgeReply(text, effectiveLang, knowledgeBase);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `a-${Date.now()}`,
-            role: 'assistant',
-            content: local.reply,
-            timestamp: new Date().toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' }),
-            engine: 'local_kb',
-            sourceIds: local.sourceIds,
-            matchedChunks: local.matchedChunks,
-            resolvedLang: local.resolvedLang,
-            warningNote:
-              data?.reason === 'gemini_error' && data.error
-                ? `Gemini API returned an error (${data.error.slice(0, 90)}) — answered using Verified Local Knowledge Base.`
-                : undefined,
-          },
-        ]);
-        haptics.tap();
       } catch {
-        const local = generateLocalKnowledgeReply(text, effectiveLang, knowledgeBase);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `a-${Date.now()}`,
-            role: 'assistant',
-            content: local.reply,
-            timestamp: new Date().toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' }),
-            engine: 'local_kb',
-            sourceIds: local.sourceIds,
-            matchedChunks: local.matchedChunks,
-            resolvedLang: local.resolvedLang,
-          },
-        ]);
+        // Silently fall through to smart offline verified engine
       } finally {
-        setIsThinking(false);
+        setIsSending(false);
       }
+
+      // Smart Offline Verified Responder (always crisp, accurate, structured, zero dead errors!)
+      const offlineMsg: ChatMessage = {
+        id: `a-${Date.now()}`,
+        role: 'assistant',
+        content: smartOffline.reply,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        engine: 'smart_offline',
+        modelName: 'Verified Smart Ledger AI',
+        sourceIds: smartOffline.sourceIds,
+        resolvedLang: smartOffline.resolvedLang,
+        followUps: smartOffline.followUps,
+      };
+      setMessages((prev) => [...prev, offlineMsg]);
+      haptics.success();
     },
-    [isThinking, language, messages, knowledgeBase, sessionApiKey, serverModelName]
+    [isSending, lang, kb, messages, sessionApiKey]
   );
 
-  const visiblePrompts = useMemo(
-    () => PREBUILT_PROMPTS.filter((p) => p.category === promptCategory),
-    [promptCategory]
-  );
-
-  const kbCategories = useMemo(() => {
-    const set = new Set<string>(['All']);
-    knowledgeBase.forEach((c) => set.add(c.category));
-    return Array.from(set);
-  }, [knowledgeBase]);
-
-  const filteredKb = useMemo(() => {
-    const q = kbSearch.trim().toLowerCase();
-    return knowledgeBase.filter((c) => {
-      if (kbCategory !== 'All' && c.category !== kbCategory) return false;
-      if (!q) return true;
-      return `${c.titleEn} ${c.titleHa} ${c.contentEn} ${c.keywords.join(' ')}`.toLowerCase().includes(q);
+  const handleTranslateMessage = (msg: ChatMessage, idx: number) => {
+    const prevUser = messages
+      .slice(0, idx)
+      .reverse()
+      .find((m) => m.role === 'user');
+    if (!prevUser) return;
+    const targetLang: ChatLanguage = msg.resolvedLang === 'ha' ? 'en' : 'ha';
+    const promptPrefix =
+      targetLang === 'ha'
+        ? `Fassara wannan bayanin zuwa Hausa: ${prevUser.content}`
+        : `Answer in English: ${prevUser.content}`;
+    sendMessage(prevUser.content, undefined, targetLang).catch(() => {
+      void promptPrefix;
     });
-  }, [knowledgeBase, kbCategory, kbSearch]);
+  };
 
   const handleCopy = (msg: ChatMessage) => {
     navigator.clipboard?.writeText(msg.content).catch(() => undefined);
     setCopiedId(msg.id);
     haptics.success();
-    window.setTimeout(() => setCopiedId(null), 1800);
+    window.setTimeout(() => setCopiedId(null), 1600);
   };
 
+  const renderPromptLibrary = (isSheet = false) => (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center justify-between gap-2 pb-3">
+        <div>
+          <div className="flex items-center gap-1.5">
+            <BookOpen className="h-4 w-4 text-[#008751] dark:text-emerald-400" />
+            <h3 className="font-editorial text-sm font-bold text-slate-950 dark:text-white">
+              {isHausaUi ? `Tambayoyi ${allPrompts.length} Da Aka Shirya` : `${allPrompts.length} Pre-Built Prompts`}
+            </h3>
+          </div>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            {isHausaUi
+              ? 'Latsa kowace tambaya don samun amsa kai-tsaye'
+              : 'Tap any question for an instant source-cited answer'}
+          </p>
+        </div>
+        {isSheet && (
+          <button
+            type="button"
+            aria-label="Close prompt library"
+            onClick={() => setMobilePromptsOpen(false)}
+            className="touch-press flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      {/* Prompt Search */}
+      <div className="relative mb-2.5">
+        <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+        <input
+          type="text"
+          value={promptSearch}
+          onChange={(e) => {
+            setPromptSearch(e.target.value);
+            setVisiblePromptsCount(PROMPT_BATCH_SIZE);
+          }}
+          placeholder={isHausaUi ? 'Nemo LGA, aiki, ko tambaya...' : 'Search 114+ prompts (e.g. Daura, Zobe, 2027)...'}
+          className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-8 pl-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#008751] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#161922] dark:text-white"
+        />
+        {promptSearch && (
+          <button
+            type="button"
+            aria-label="Clear prompt search"
+            onClick={() => setPromptSearch('')}
+            className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
+
+      {/* Category Filter Pills */}
+      <div className="no-scrollbar mb-3 flex gap-1.5 overflow-x-auto pb-1">
+        {SMART_PROMPT_CATEGORIES.map((cat) => {
+          const active = selectedCategory === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => {
+                haptics.tap();
+                setSelectedCategory(cat.id);
+                setVisiblePromptsCount(PROMPT_BATCH_SIZE);
+              }}
+              className={`touch-press shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-semibold transition ${
+                active
+                  ? 'bg-[#008751] text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/[0.06] dark:text-slate-300'
+              }`}
+            >
+              {isHausaUi ? cat.labelHa : cat.labelEn}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Prompt List */}
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-0.5">
+        {visiblePrompts.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+            No matching prompts. Type your own question directly in the chat box!
+          </div>
+        ) : (
+          visiblePrompts.map((p: SmartPromptItem) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => sendMessage(isHausaUi ? p.ha : p.en, p.id)}
+              className="touch-press group w-full rounded-xl border border-slate-200/80 bg-white p-2.5 text-left transition hover:border-[#008751]/50 hover:bg-emerald-50/40 dark:border-white/[0.07] dark:bg-[#161922]/80 dark:hover:border-emerald-500/40 dark:hover:bg-white/[0.06]"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono-num rounded-md bg-emerald-500/12 px-1.5 py-0.5 text-[9.5px] font-bold text-[#006b3f] dark:text-emerald-300">
+                  {p.tag}
+                </span>
+                <span className="text-[10px] text-slate-400 group-hover:text-[#008751] dark:group-hover:text-emerald-400">
+                  Ask →
+                </span>
+              </div>
+              <div className="mt-1 line-clamp-2 text-[11.5px] font-medium leading-snug text-slate-800 dark:text-slate-200">
+                {isHausaUi ? p.ha : p.en}
+              </div>
+            </button>
+          ))
+        )}
+
+        {/* Load More Prompts Button */}
+        {visiblePromptsCount < filteredPrompts.length && (
+          <div className="flex items-center gap-2 pt-1 pb-2">
+            <button
+              type="button"
+              onClick={() => {
+                haptics.tap();
+                setVisiblePromptsCount((c) => c + PROMPT_BATCH_SIZE);
+              }}
+              className="touch-press flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 py-2 text-xs font-bold text-[#006b3f] hover:bg-emerald-500/20 dark:text-emerald-300"
+            >
+              <ChevronDown className="h-3.5 w-3.5" />
+              <span>
+                Load More (+{Math.min(PROMPT_BATCH_SIZE, filteredPrompts.length - visiblePromptsCount)} ·{' '}
+                {filteredPrompts.length - visiblePromptsCount} left)
+              </span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-2 border-t border-slate-200/70 pt-2 text-center text-[10.5px] text-slate-500 dark:border-white/[0.06] dark:text-slate-400">
+        Showing {visiblePrompts.length} of {filteredPrompts.length} verified prompts
+      </div>
+    </div>
+  );
+
   return (
-    <div className="animate-tab-in space-y-5">
-      {/* HERO AI COMMAND HEADER */}
-      <section className="civic-card relative overflow-hidden rounded-3xl p-5 sm:p-6">
-        <div className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-emerald-500/12 blur-3xl dark:bg-white/[0.03]" />
+    <div className="animate-tab-in flex flex-col gap-4 xl:h-[calc(100vh-120px)] xl:flex-row">
+      {/* DESKTOP LEFT SIDEBAR: 114+ Pre-Built Prompts with Load More */}
+      <aside className="civic-card hidden w-[340px] shrink-0 flex-col overflow-hidden rounded-2xl p-4 xl:flex">
+        {renderPromptLibrary(false)}
+      </aside>
 
-        <div className="relative flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-3 py-1 text-[11px] font-bold text-[#006b3f] dark:text-emerald-300">
-                <Sparkles className="h-3.5 w-3.5" />
-                {geminiActive ? `Google Gemini (${serverModelName}) · RAG Grounded` : 'Gemini AI Ready · Verified Local KB Active'}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[10.5px] font-bold text-sky-700 dark:text-sky-300">
-                <Languages className="h-3.5 w-3.5" />
-                Hausa & English Bilingual
-              </span>
-              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono-num text-[10.5px] font-bold text-slate-700 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300">
-                {knowledgeBase.length} Verified KB Docs · {liveItems.length} Live Wire Items
-              </span>
+      {/* MAIN CHATGPT-STYLE CONVERSATION WORKSPACE */}
+      <section className="civic-card relative flex min-h-[72vh] flex-1 flex-col overflow-hidden rounded-2xl xl:min-h-0">
+        {/* Clean Minimal ChatGPT Top Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-white/85 px-3.5 py-2.5 backdrop-blur-md sm:px-5 dark:border-white/[0.08] dark:bg-[#111318]/90">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#008751] text-white shadow-xs">
+              <Sparkles className="h-4 w-4" />
             </div>
-
-            <h1 className="font-editorial text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-              {uiIsHausa
-                ? "Tambayi KudinKatsina AI — Binciken Kuɗin Al'umma (Hausa & Turanci)"
-                : 'Ask KudinKatsina AI — Bilingual OSINT Knowledge Base (Hausa & English)'}
-            </h1>
-
-            <p className="max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-200">
-              {uiIsHausa
-                ? "Yi hira da Google Gemini wanda aka haɗa kai-tsaye da tabbatattun bayanan kasafin kuɗin Katsina (2023–2026), ƙananan hukumomi 34, kuɗin FAAC na kowane wata, tafiye-tafiyen Gwamna, tsaro (₦36.85B+), da tambayoyin ayyuka (?)."
-                : 'Chat in English or Hausa with Google Gemini grounded strictly in our verified Katsina OSINT knowledge base — covering 2023–2026 budgets, all 34 LGAs, 31-month FAAC inflows, Governor travels, security spending, TSA transparency, 26 projects, and live scraped news.'}
-            </p>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="font-editorial text-sm font-bold text-slate-950 dark:text-white">
+                  KudinKatsina AI
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-[#006b3f] dark:text-emerald-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  {geminiOnline ? 'Gemini Live' : 'Smart Verified AI'}
+                </span>
+              </div>
+              <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
+                25 Primary Sources · 34 LGAs · 26 Projects · Hausa &amp; English
+              </div>
+            </div>
           </div>
 
-          {/* Language Switcher + Gemini Key Config */}
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label="Chat Language"
-              className="inline-flex items-center rounded-2xl border border-emerald-200 bg-emerald-50/85 p-1 text-xs dark:border-white/[0.09] dark:bg-[#161922]"
+          <div className="flex items-center gap-1.5">
+            {/* Mobile / Tablet 114+ Prompts Drawer Trigger */}
+            <button
+              type="button"
+              onClick={() => {
+                haptics.select();
+                setMobilePromptsOpen(true);
+              }}
+              className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-[#006b3f] xl:hidden dark:text-emerald-300"
             >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>{allPrompts.length} Prompts</span>
+            </button>
+
+            {/* Language Switcher */}
+            <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-0.5 text-[10.5px] dark:border-white/10 dark:bg-white/[0.05]">
               {(
                 [
                   ['auto', 'Auto'],
-                  ['en', 'English'],
+                  ['en', 'EN'],
                   ['ha', 'Hausa'],
                 ] as const
               ).map(([code, lbl]) => (
@@ -436,12 +550,12 @@ export const AiChatTab: React.FC = () => {
                   type="button"
                   onClick={() => {
                     haptics.tap();
-                    setLanguage(code);
+                    setLang(code);
                   }}
-                  className={`touch-press rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                    language === code
-                      ? 'bg-[#008751] text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  className={`rounded-lg px-2 py-1 font-semibold transition ${
+                    lang === code
+                      ? 'bg-white text-slate-950 shadow-xs dark:bg-white/15 dark:text-white'
+                      : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
                   }`}
                 >
                   {lbl}
@@ -449,594 +563,296 @@ export const AiChatTab: React.FC = () => {
               ))}
             </div>
 
+            {/* Optional Gemini Key Button */}
             <button
               type="button"
+              title="Optional Gemini API Key"
               onClick={() => {
                 haptics.tap();
                 setShowKeyPanel((v) => !v);
               }}
-              className={`touch-press inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-bold transition ${
-                geminiActive
-                  ? 'border-emerald-500/40 bg-emerald-500/12 text-[#006b3f] dark:text-emerald-300'
-                  : 'border-amber-500/40 bg-amber-500/12 text-amber-800 dark:text-amber-300'
+              className={`touch-press flex h-8 w-8 items-center justify-center rounded-xl border transition ${
+                showKeyPanel || sessionApiKey
+                  ? 'border-[#008751] bg-emerald-500/15 text-[#006b3f] dark:text-emerald-300'
+                  : 'border-slate-200 bg-white text-slate-500 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-slate-400'
               }`}
             >
               <KeyRound className="h-3.5 w-3.5" />
-              <span>{geminiActive ? 'Gemini Active' : 'Connect Gemini Key'}</span>
             </button>
+
+            {/* New Chat Button */}
+            {messages.length > 0 && (
+              <button
+                type="button"
+                title="New chat"
+                onClick={() => {
+                  haptics.tap();
+                  setMessages([]);
+                }}
+                className="touch-press inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+              >
+                <MessageSquarePlus className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">New</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Collapsible Gemini API Key / Vercel Setup Drawer */}
+        {/* Optional Collapsible Gemini API Key Bar */}
         {showKeyPanel && (
-          <div className="mt-4 rounded-2xl border border-emerald-200 bg-[#f7fbf8] p-4 text-xs dark:border-white/[0.09] dark:bg-[#14171f]">
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-              <div className="space-y-1">
-                <div className="flex items-center gap-1.5 font-extrabold text-slate-900 dark:text-white">
-                  <ShieldCheck className="h-4 w-4 text-[#008751] dark:text-emerald-400" />
-                  Google Gemini API Configuration (Server-Side + Optional Session Test Key)
-                </div>
-                <p className="text-[11.5px] leading-relaxed text-slate-600 dark:text-slate-200">
-                  <strong>Production (Vercel / Local `.env`):</strong> Add{' '}
-                  <code className="font-mono-num rounded bg-emerald-500/12 px-1.5 py-0.5 text-[#006b3f] dark:text-emerald-300">
-                    GEMINI_API_KEY=your_key
-                  </code>{' '}
-                  in <code>.env</code> or Vercel → Settings → Environment Variables (get a free key at{' '}
-                  <a
-                    href="https://aistudio.google.com/apikey"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold text-[#008751] underline dark:text-emerald-300"
-                  >
-                    aistudio.google.com/apikey
-                  </a>
-                  ). Without a key, the chat still answers immediately using our built-in Verified Bilingual Knowledge Base.
-                </p>
-              </div>
-
-              <div className="flex w-full max-w-sm shrink-0 items-center gap-2">
-                <input
-                  type="password"
-                  value={sessionApiKey}
-                  onChange={(e) => handleSaveSessionKey(e.target.value)}
-                  placeholder="Optional session key (AIza...)"
-                  className="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 font-mono-num text-xs text-slate-900 placeholder-slate-400 focus:border-[#008751] focus:outline-none dark:border-white/[0.09] dark:bg-[#0c0e13] dark:text-white"
-                />
-                {sessionApiKey && (
-                  <button
-                    type="button"
-                    onClick={() => handleSaveSessionKey('')}
-                    className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-2.5 py-2 text-[11px] font-bold text-rose-700 dark:text-rose-300"
-                  >
-                    Clear
-                  </button>
-                )}
-              </div>
+          <div className="border-b border-emerald-500/20 bg-emerald-50/70 px-4 py-2.5 text-xs dark:bg-[#161922]">
+            <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2">
+              <span className="font-semibold text-slate-700 dark:text-slate-200">
+                Optional Gemini API Key (session only):
+              </span>
+              <input
+                type="password"
+                value={sessionApiKey}
+                onChange={(e) => handleSaveKey(e.target.value)}
+                placeholder="Paste AIza... key (optional — Smart Verified AI works offline too)"
+                className="min-w-[200px] flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-[#008751] focus:outline-none dark:border-white/10 dark:bg-[#0c0e13] dark:text-white"
+              />
+              <button
+                type="button"
+                onClick={() => setShowKeyPanel(false)}
+                className="rounded-lg bg-[#008751] px-2.5 py-1.5 text-[11px] font-bold text-white"
+              >
+                Done
+              </button>
             </div>
           </div>
         )}
-      </section>
 
-      {/* MOBILE PANE TOGGLE (Chat vs. Knowledge Base Explorer) */}
-      <div className="grid grid-cols-2 gap-2 xl:hidden">
-        <button
-          type="button"
-          onClick={() => {
-            haptics.tap();
-            setMobilePane('chat');
-          }}
-          className={`touch-press inline-flex items-center justify-center gap-2 rounded-2xl border py-2.5 text-xs font-bold transition ${
-            mobilePane === 'chat'
-              ? 'border-[#008751] bg-[#008751] text-white'
-              : 'border-emerald-200 bg-white text-slate-700 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300'
-          }`}
-        >
-          <MessageSquareText className="h-4 w-4" />
-          <span>{uiIsHausa ? 'Tattaunawar AI' : 'AI Chat & Prompts'}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            haptics.tap();
-            setMobilePane('kb');
-          }}
-          className={`touch-press inline-flex items-center justify-center gap-2 rounded-2xl border py-2.5 text-xs font-bold transition ${
-            mobilePane === 'kb'
-              ? 'border-[#008751] bg-[#008751] text-white'
-              : 'border-emerald-200 bg-white text-slate-700 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300'
-          }`}
-        >
-          <Database className="h-4 w-4" />
-          <span>
-            {uiIsHausa ? `Ma'ajiyar Bayanai (${knowledgeBase.length})` : `Knowledge Base (${knowledgeBase.length})`}
-          </span>
-        </button>
-      </div>
-
-      {/* MAIN DUAL WORKSPACE: 2-COL CHAT + 1-COL KNOWLEDGE BASE EXPLORER */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        {/* LEFT / MAIN: CONVERSATIONAL AI + 24 PRE-BUILT BILINGUAL PROMPTS */}
-        <section
-          className={`civic-card flex flex-col overflow-hidden rounded-3xl xl:col-span-2 ${
-            mobilePane === 'chat' ? 'flex' : 'hidden xl:flex'
-          }`}
-        >
-          {/* Chat Top Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/80 px-5 py-3.5 dark:border-white/[0.09]">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#00a862] to-[#005c37] text-white shadow-md">
-                <Bot className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-xs font-extrabold text-slate-900 dark:text-white">
-                  KudinKatsina Gemini Analyst
-                </div>
-                <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
-                  {uiIsHausa
-                    ? 'Amsoshi masu hujja da lambobin tushe [SRC-01–SRC-25]'
-                    : 'Every figure grounded in verified sources [SRC-01–SRC-25]'}
+        {/* CHAT STREAM OR CHATGPT GREETING SCREEN */}
+        <div className="flex-1 overflow-y-auto px-3.5 py-5 sm:px-6">
+          {messages.length === 0 ? (
+            <div className="mx-auto flex max-w-2xl flex-col items-center justify-center py-4 sm:py-8">
+              {/* Subtle Editorial Atmospheric Banner */}
+              <div className="relative mb-5 w-full overflow-hidden rounded-2xl border border-emerald-500/25 bg-[#042016] p-5 text-center text-white shadow-sm">
+                <img
+                  src={SITE_VISUALS.transparencyBg}
+                  alt="KudinKatsina AI civic ledger background"
+                  loading="lazy"
+                  decoding="async"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-40"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#031710]/80 to-[#042419]/92" />
+                <div className="relative z-10 flex flex-col items-center">
+                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#008751] text-white shadow-md ring-4 ring-emerald-400/20">
+                    <Sparkles className="h-6 w-6" />
+                  </div>
+                  <h2 className="font-editorial text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                    {isHausaUi
+                      ? 'Me Kake So Ka Tambaya Kan Kuɗin Katsina?'
+                      : 'Ask Anything About Katsina’s ₦2.10 Trillion'}
+                  </h2>
+                  <p className="mt-1.5 max-w-lg text-xs text-emerald-100/85 sm:text-[13px]">
+                    {isHausaUi
+                      ? 'Tambaya cikin Hausa ko Turanci kan kowace ƙaramar hukuma 34, ayyuka 26, tsaro, ko zaɓen 2027 — yana aiki ko ba tare da Gemini API ba.'
+                      : 'Ask in English or Hausa about any of the 34 LGAs, 26 capital projects, security spend, executive travel, or the 2027 election — powered by verified public records even offline.'}
+                  </p>
                 </div>
               </div>
-            </div>
 
-            <div className="flex items-center gap-2">
+              {/* 4 ChatGPT-Style Starter Prompt Cards */}
+              <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {starterCards.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => sendMessage(isHausaUi ? p.ha : p.en, p.id)}
+                    className="civic-card civic-card-interactive touch-press flex flex-col justify-between rounded-2xl p-3.5 text-left"
+                  >
+                    <span className="font-mono-num inline-block w-fit rounded-md bg-emerald-500/12 px-2 py-0.5 text-[10px] font-bold text-[#006b3f] dark:text-emerald-300">
+                      {p.tag}
+                    </span>
+                    <div className="mt-2 text-xs font-semibold leading-snug text-slate-800 dark:text-slate-100">
+                      {isHausaUi ? p.ha : p.en}
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {/* Mobile quick trigger to explore all 114+ prompts */}
               <button
                 type="button"
                 onClick={() => {
-                  haptics.tap();
-                  setShowPromptLibrary((v) => !v);
+                  haptics.select();
+                  setMobilePromptsOpen(true);
                 }}
-                className="touch-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-1.5 text-[11px] font-bold text-[#006b3f] dark:border-white/[0.09] dark:bg-[#161922] dark:text-emerald-300"
+                className="touch-press mt-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 text-xs font-bold text-[#006b3f] xl:hidden dark:text-emerald-300"
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <BookOpen className="h-3.5 w-3.5" />
                 <span>
-                  {showPromptLibrary
-                    ? uiIsHausa
-                      ? 'Ɓoye Tambayoyi (24)'
-                      : 'Hide Prompts (24)'
-                    : uiIsHausa
-                      ? 'Buɗe Tambayoyi (24)'
-                      : '24 Pre-Built Prompts'}
+                  {isHausaUi
+                    ? `Duba Duka Tambayoyi ${allPrompts.length} →`
+                    : `Browse All ${allPrompts.length} Pre-Built Prompts →`}
                 </span>
-                {showPromptLibrary ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
               </button>
-
-              {messages.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    haptics.tap();
-                    setMessages([]);
-                    setShowPromptLibrary(true);
-                  }}
-                  title="Clear conversation"
-                  className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-600 hover:border-rose-400 hover:text-rose-600 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{uiIsHausa ? 'Share' : 'Clear'}</span>
-                </button>
-              )}
             </div>
-          </div>
-
-          {/* PRE-BUILT BILINGUAL PROMPT LIBRARY (24 CURATED PROMPTS ACROSS 6 TOPICS) */}
-          {showPromptLibrary && (
-            <div className="border-b border-emerald-200/70 bg-[#f6fbf8] px-4 py-4 sm:px-5 dark:border-white/[0.09] dark:bg-[#0e1016]">
-              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#006b3f] dark:text-emerald-300">
-                  {uiIsHausa
-                    ? 'Zaɓi Tambaya Cikin Sauƙi (Tambayoyi 24 a Hausa da Turanci)'
-                    : 'Pre-Built Investigation Prompts (24 Bilingual Questions — Tap Any to Ask)'}
-                </span>
-                <span className="text-[10.5px] text-slate-500 dark:text-slate-400">
-                  {language === 'ha' ? 'Hausa Mode' : language === 'en' ? 'English Mode' : 'Showing EN + Hausa'}
-                </span>
-              </div>
-
-              {/* 6 Category Tabs */}
-              <div className="no-scrollbar mb-3 flex items-center gap-1.5 overflow-x-auto pb-1">
-                {PROMPT_CATEGORIES.map((cat) => {
-                  const sample = PREBUILT_PROMPTS.find((p) => p.category === cat);
-                  const active = promptCategory === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => {
-                        haptics.tap();
-                        setPromptCategory(cat);
-                      }}
-                      className={`touch-press shrink-0 rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
-                        active
-                          ? 'bg-[#008751] text-white shadow-xs'
-                          : 'border border-emerald-200/80 bg-white text-slate-600 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-400'
-                      }`}
-                    >
-                      {uiIsHausa ? sample?.categoryHa || cat : cat}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Prompt Cards Grid */}
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {visiblePrompts.map((p) => (
-                  <div
-                    key={p.id}
-                    className="group flex flex-col justify-between rounded-2xl border border-emerald-200/90 bg-white p-3 transition hover:border-[#008751] hover:shadow-sm dark:border-white/[0.09] dark:bg-[#161922] dark:hover:border-white/25"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono-num rounded-md bg-emerald-500/12 px-2 py-0.5 text-[10px] font-bold text-[#006b3f] dark:text-emerald-300">
-                        {p.tag}
-                      </span>
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => void sendMessage(p.en, 'en')}
-                          className="touch-press rounded-lg border border-emerald-200/80 bg-emerald-50/70 px-2 py-0.5 text-[10px] font-bold text-[#006b3f] hover:bg-[#008751] hover:text-white dark:border-white/[0.09] dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500 dark:hover:text-slate-950"
-                        >
-                          Ask EN
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void sendMessage(p.ha, 'ha')}
-                          className="touch-press rounded-lg border border-sky-400/35 bg-sky-500/10 px-2 py-0.5 text-[10px] font-bold text-sky-700 hover:bg-sky-600 hover:text-white dark:text-sky-300 dark:hover:bg-sky-500 dark:hover:text-slate-950"
-                        >
-                          Tambaya HA
-                        </button>
+          ) : (
+            <div className="mx-auto max-w-3xl space-y-6">
+              {messages.map((msg, idx) => (
+                <div key={msg.id}>
+                  {msg.role === 'user' ? (
+                    <div className="flex justify-end">
+                      <div className="max-w-[85%] rounded-3xl rounded-br-md bg-[#008751] px-4 py-2.5 text-[13.5px] font-medium leading-relaxed text-white shadow-xs sm:max-w-[75%]">
+                        {msg.content}
                       </div>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => void sendMessage(uiIsHausa ? p.ha : p.en, uiIsHausa ? 'ha' : language)}
-                      className="mt-2 text-left"
-                    >
-                      <div className="text-xs font-bold leading-snug text-slate-900 group-hover:text-[#006b3f] dark:text-white dark:group-hover:text-emerald-300">
-                        {uiIsHausa ? p.ha : p.en}
+                  ) : (
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[#008751] ring-1 ring-emerald-500/30 dark:text-emerald-400">
+                        <Sparkles className="h-4 w-4" />
                       </div>
-                      {language === 'auto' && (
-                        <div className="mt-1 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
-                          <span className="font-semibold text-sky-700 dark:text-sky-300">HA:</span> {p.ha}
+                      <div className="min-w-0 flex-1 space-y-2.5">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                          <span className="font-bold text-slate-900 dark:text-white">KudinKatsina AI</span>
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-white/[0.07] dark:text-slate-300">
+                            {msg.modelName || 'Verified Smart Ledger AI'}
+                          </span>
+                          <span>{msg.timestamp}</span>
                         </div>
-                      )}
-                    </button>
+
+                        <SafeMarkdown text={msg.content} />
+
+                        {msg.sourceIds && msg.sourceIds.length > 0 && (
+                          <div className="pt-1">
+                            <SourcePills ids={msg.sourceIds} compact />
+                          </div>
+                        )}
+
+                        {/* ChatGPT-style Subtle Action Row */}
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(msg)}
+                            className="touch-press inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                          >
+                            {copiedId === msg.id ? (
+                              <>
+                                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                <span>Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3.5 w-3.5" />
+                                <span>Copy</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleTranslateMessage(msg, idx)}
+                            className="touch-press inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                          >
+                            <Languages className="h-3.5 w-3.5" />
+                            <span>{msg.resolvedLang === 'ha' ? 'Translate to English' : 'Fassara zuwa Hausa'}</span>
+                          </button>
+                        </div>
+
+                        {/* Follow-up Suggestions on latest assistant message */}
+                        {idx === messages.length - 1 && msg.followUps && msg.followUps.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 pt-2">
+                            {msg.followUps.map((fu) => (
+                              <button
+                                key={fu}
+                                type="button"
+                                onClick={() => sendMessage(fu)}
+                                className="touch-press rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-medium text-slate-700 transition hover:border-[#008751] hover:bg-emerald-50/60 hover:text-[#006b3f] dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-emerald-400/50"
+                              >
+                                {fu}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {isSending && (
+                <div className="flex items-center gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[#008751] dark:text-emerald-400">
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   </div>
-                ))}
-              </div>
+                  <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    {isHausaUi ? 'Ana binciken bayanan KudinKatsina...' : 'Checking verified Katsina public records...'}
+                  </div>
+                </div>
+              )}
+
+              <div ref={chatEndRef} />
             </div>
           )}
+        </div>
 
-          {/* CONVERSATION MESSAGES AREA */}
-          <div className="min-h-[340px] max-h-[580px] flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6">
-            {messages.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-8 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#00a862] to-[#005c37] text-white shadow-lg shadow-emerald-950/30">
-                  <Sparkles className="h-7 w-7" />
-                </div>
-                <h3 className="font-editorial mt-3 text-lg font-extrabold text-slate-900 dark:text-white">
-                  {uiIsHausa
-                    ? 'Fara Bincike Cikin Hausa ko Turanci'
-                    : 'Start Investigating in English or Hausa'}
-                </h3>
-                <p className="mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
-                  {uiIsHausa
-                    ? "Zaɓi ɗaya daga cikin tambayoyi 24 da ke sama, ko rubuta sunan ƙaramar hukumarka (misali Daura, Funtua, Batsari, Kankara) don samun ainihin kuɗin FAAC da ayyuka."
-                    : 'Tap any of the 24 bilingual prompts above, or ask about any of the 34 LGAs, annual budgets, monthly FAAC, Governor travel, security spend, or project question marks (?).'}
-                </p>
-              </div>
-            ) : (
-              messages.map((msg) => {
-                const isUser = msg.role === 'user';
-                const chunksOpen = expandedChunksMsgId === msg.id;
-                return (
-                  <div key={msg.id} className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}>
-                    {!isUser && (
-                      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#00a862] to-[#005c37] text-white shadow-sm">
-                        <Bot className="h-4 w-4" />
-                      </div>
-                    )}
-
-                    <div
-                      className={`max-w-[90%] rounded-2xl px-4 py-3 sm:max-w-[84%] ${
-                        isUser
-                          ? 'bg-[#008751] text-white shadow-md shadow-emerald-950/25 dark:bg-gradient-to-br dark:from-[#00a862] dark:to-[#007a47]'
-                          : 'border border-emerald-200/90 bg-[#f8fcfa] dark:border-white/[0.09] dark:bg-[#161922]'
-                      }`}
-                    >
-                      {isUser ? (
-                        <p className="text-[13px] font-medium leading-relaxed text-white">{msg.content}</p>
-                      ) : (
-                        <>
-                          {msg.warningNote && (
-                            <div className="mb-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-800 dark:text-amber-200">
-                              {msg.warningNote}
-                            </div>
-                          )}
-
-                          <SafeMarkdown text={msg.content} />
-
-                          {/* Clickable Source Verification Pills */}
-                          {msg.sourceIds && msg.sourceIds.length > 0 && (
-                            <div className="mt-3 border-t border-emerald-200/70 pt-2.5 dark:border-white/[0.09]">
-                              <SourcePills ids={msg.sourceIds} label="Verified Sources:" compact />
-                            </div>
-                          )}
-
-                          {/* Action Footer: Engine Badge, RAG Chunks Toggle, 1-Click Translate, Copy */}
-                          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-500 dark:text-slate-400">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span
-                                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold ${
-                                  msg.engine === 'gemini'
-                                    ? 'bg-emerald-500/15 text-[#006b3f] dark:text-emerald-300'
-                                    : 'bg-sky-500/12 text-sky-700 dark:text-sky-300'
-                                }`}
-                              >
-                                <Sparkles className="h-2.5 w-2.5" />
-                                {msg.engine === 'gemini' ? msg.modelName || 'Gemini' : 'Verified Local KB'}
-                              </span>
-
-                              {msg.matchedChunks && msg.matchedChunks.length > 0 && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    haptics.tap();
-                                    setExpandedChunksMsgId(chunksOpen ? null : msg.id);
-                                  }}
-                                  className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-white px-2 py-0.5 font-semibold text-slate-600 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#0c0e13] dark:text-slate-300"
-                                >
-                                  <BookOpen className="h-2.5 w-2.5" />
-                                  <span>{msg.matchedChunks.length} KB Docs</span>
-                                </button>
-                              )}
-                            </div>
-
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                disabled={isThinking}
-                                onClick={() => {
-                                  const targetLang: ChatLanguage = msg.resolvedLang === 'ha' ? 'en' : 'ha';
-                                  const prompt =
-                                    targetLang === 'ha'
-                                      ? `Fassara amsar da ka ba ni a sama zuwa kyakkyawar Hausa mai sauƙin fahimta tare da adana dukkan alkaluman kuɗi (₦) da lambobin tushe [SRC-XX].`
-                                      : `Translate and summarize the previous answer into clear, plain English while keeping every exact Naira (₦) figure and [SRC-XX] citation.`;
-                                  void sendMessage(prompt, targetLang);
-                                }}
-                                className="touch-press inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 py-0.5 font-bold text-[#006b3f] hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#0c0e13] dark:text-emerald-300"
-                              >
-                                <Languages className="h-3 w-3" />
-                                <span>{msg.resolvedLang === 'ha' ? 'In English' : 'A Hausa'}</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => handleCopy(msg)}
-                                className="touch-press inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 py-0.5 font-semibold text-slate-600 hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#0c0e13] dark:text-slate-300"
-                              >
-                                {copiedId === msg.id ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
-                                <span>{copiedId === msg.id ? 'Copied' : 'Copy'}</span>
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* Expandable Grounding Chunks Inspector */}
-                          {chunksOpen && msg.matchedChunks && (
-                            <div className="mt-2.5 space-y-1.5 rounded-xl border border-emerald-200/80 bg-white/90 p-2.5 dark:border-white/[0.09] dark:bg-[#0c0e13]">
-                              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-400">
-                                Verified Knowledge Base Records Retrieved for This Answer
-                              </div>
-                              {msg.matchedChunks.map((ch) => (
-                                <div key={ch.id} className="rounded-lg bg-emerald-50/70 px-2.5 py-1.5 text-[11px] dark:bg-[#161922]">
-                                  <span className="font-mono-num mr-1.5 font-bold text-[#006b3f] dark:text-emerald-300">
-                                    {ch.id}
-                                  </span>
-                                  <span className="font-semibold text-slate-800 dark:text-slate-100">
-                                    {msg.resolvedLang === 'ha' ? ch.titleHa : ch.titleEn}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </>
-                      )}
-
-                      <div
-                        className={`mt-1.5 text-right font-mono-num text-[9.5px] ${
-                          isUser ? 'text-emerald-100/80' : 'text-slate-400 dark:text-slate-400'
-                        }`}
-                      >
-                        {msg.timestamp}
-                      </div>
-                    </div>
-
-                    {isUser && (
-                      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-[#005c37] dark:bg-emerald-500/20 dark:text-emerald-300">
-                        <User className="h-4 w-4" />
-                      </div>
-                    )}
-                  </div>
-                );
-              })
-            )}
-
-            {isThinking && (
-              <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#00a862] to-[#005c37] text-white">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                </div>
-                <div className="rounded-2xl border border-emerald-200/80 bg-[#f8fcfa] px-4 py-2.5 text-xs font-semibold text-slate-600 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-300">
-                  {uiIsHausa
-                    ? 'Ana duba ma’ajiyar bayanan KudinKatsina da Google Gemini...'
-                    : 'Retrieving verified Katsina OSINT records & consulting Gemini...'}
-                </div>
-              </div>
-            )}
-
-            <div ref={chatEndRef} />
-          </div>
-
-          {/* INPUT COMPOSER */}
+        {/* FLOATING CHATGPT-STYLE COMPOSER */}
+        <div className="border-t border-slate-200/80 bg-white/95 px-3 py-3 backdrop-blur-md sm:px-5 dark:border-white/[0.08] dark:bg-[#111318]/95">
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void sendMessage(input);
+              sendMessage(input);
             }}
-            className="border-t border-emerald-200/80 bg-white/90 p-3.5 sm:p-4 dark:border-white/[0.09] dark:bg-[#0c0e13]"
+            className="mx-auto max-w-3xl"
           >
-            {/* Quick 1-Tap Mini Chips */}
-            <div className="no-scrollbar mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
-              {[
-                { label: '₦2.10T Summary', q: 'Summarize Katsina’s ₦2.10T inflow envelope in 5 bullet points.', lang: 'en' as const },
-                { label: 'Hausa: Kuɗin Katsina', q: "Taƙaita min jimillar kuɗin da suka shiga Katsina da ƙananan hukumomi 34 a Hausa.", lang: 'ha' as const },
-                { label: 'Hausa: Tafiye-tafiye', q: 'Nawa ne Gwamna Dikko Radda ya kashe kan tafiye-tafiye a 2025 da 2026?', lang: 'ha' as const },
-                { label: 'Security Audit', q: 'Break down the ₦36.85B security spend and open audit questions.', lang: 'en' as const },
-                { label: 'Daura & Funtua FAAC', q: 'Compare monthly & 38-month FAAC allocations for Daura, Funtua, and Katsina LGAs.', lang: 'en' as const },
-              ].map((chip) => (
-                <button
-                  key={chip.label}
-                  type="button"
-                  disabled={isThinking}
-                  onClick={() => void sendMessage(chip.q, chip.lang)}
-                  className="touch-press shrink-0 rounded-xl border border-emerald-200 bg-emerald-50/75 px-2.5 py-1 text-[10.5px] font-bold text-[#006b3f] hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#181c26] dark:text-emerald-300"
-                >
-                  {chip.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-end gap-2">
+            <div className="flex items-end gap-2 rounded-3xl border border-slate-300 bg-slate-50/90 px-3.5 py-2 shadow-xs transition focus-within:border-[#008751] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#008751]/15 dark:border-white/15 dark:bg-[#181b23] dark:focus-within:border-emerald-400 dark:focus-within:bg-[#1a1e28]">
               <textarea
-                rows={2}
+                ref={inputRef}
+                rows={1}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
-                    void sendMessage(input);
+                    sendMessage(input);
                   }
                 }}
                 placeholder={
-                  uiIsHausa
-                    ? 'Rubuta tambayarka a Hausa ko Turanci... (misali: "Nawa ne kuɗin FAAC na Ƙaramar Hukumar Kankara?")'
-                    : 'Ask anything in English or Hausa... (e.g., "How much FAAC did Jibia LGA receive?" or "Nawa ne kuɗin tsaro a Katsina?")'
+                  isHausaUi
+                    ? 'Tambayi KudinKatsina AI (misali: "Nawa Daura ta karɓa?")...'
+                    : 'Message KudinKatsina AI (e.g. "How much did Daura LGA get?" or "Compare road costs")...'
                 }
-                className="flex-1 resize-none rounded-2xl border border-emerald-200 bg-[#f8fcfa] px-4 py-2.5 text-xs font-medium text-slate-900 placeholder-slate-400 focus:border-[#008751] focus:outline-none sm:text-[13px] dark:border-white/[0.09] dark:bg-[#161922] dark:text-white dark:placeholder-slate-500"
+                className="max-h-32 min-h-[36px] flex-1 resize-none bg-transparent py-1.5 text-[13.5px] text-slate-950 placeholder:text-slate-400 focus:outline-none dark:text-white"
               />
               <button
                 type="submit"
-                disabled={isThinking || !input.trim()}
-                className="touch-press inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-[#008751] px-4 text-xs font-bold text-white shadow-md shadow-emerald-950/30 transition hover:bg-[#006b3f] disabled:opacity-50 dark:bg-gradient-to-r dark:from-[#00a862] dark:to-[#007a47]"
+                disabled={!input.trim() || isSending}
+                aria-label="Send message"
+                className="touch-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#008751] text-white transition hover:bg-[#006b3f] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <Send className="h-4 w-4" />
-                <span className="hidden sm:inline">{uiIsHausa ? 'Aika' : 'Send'}</span>
+                <ArrowUp className="h-4.5 w-4.5" />
               </button>
+            </div>
+            <div className="mt-1.5 flex items-center justify-center gap-1.5 text-[10.5px] text-slate-400 dark:text-slate-500">
+              <ShieldCheck className="h-3 w-3 text-[#008751] dark:text-emerald-400" />
+              <span>
+                Non-partisan civic AI · Grounded in 25 verified public sources (SRC-01 to SRC-25) · Works even without Gemini API key
+              </span>
             </div>
           </form>
-        </section>
+        </div>
+      </section>
 
-        {/* RIGHT SIDEBAR: BROWSABLE VERIFIED OSINT KNOWLEDGE BASE */}
-        <aside
-          className={`civic-card flex flex-col rounded-3xl p-5 ${
-            mobilePane === 'kb' ? 'flex' : 'hidden xl:flex'
-          }`}
+      {/* MOBILE / TABLET SLIDE-UP 114+ PROMPTS SHEET */}
+      {mobilePromptsOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pre-built prompts library"
+          className="fixed inset-0 z-50 flex items-end bg-black/65 backdrop-blur-xs xl:hidden"
+          onClick={() => setMobilePromptsOpen(false)}
         >
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#008751] dark:text-emerald-400">
-                <Database className="h-3.5 w-3.5" />
-                Verified RAG Knowledge Base
-              </div>
-              <h2 className="font-editorial mt-0.5 text-lg font-extrabold text-slate-900 dark:text-white">
-                {uiIsHausa ? `Takardun Bincike (${filteredKb.length})` : `Indexed Records (${filteredKb.length})`}
-              </h2>
-            </div>
+          <div
+            className="animate-sheet-up flex h-[84vh] w-full flex-col rounded-t-3xl border-t border-slate-200 bg-white px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl dark:border-white/10 dark:bg-[#111318]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-2.5 h-1.5 w-11 rounded-full bg-slate-300 dark:bg-white/20" />
+            {renderPromptLibrary(true)}
           </div>
-
-          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-            {uiIsHausa
-              ? 'Bincika kowace ƙaramar hukuma 34, kasafi, ko aiki sannan danna "Tambayi AI" kai-tsaye.'
-              : 'Browse every indexed LGA, annual budget, project, and audit dossier — tap "Ask AI" on any record.'}
-          </p>
-
-          {/* KB Search */}
-          <div className="relative mt-3">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-slate-400" />
-            <input
-              type="text"
-              value={kbSearch}
-              onChange={(e) => setKbSearch(e.target.value)}
-              placeholder={uiIsHausa ? 'Nemo LGA, aiki, ko shekara...' : 'Search 34 LGAs, projects, TSA, 2025...'}
-              className="w-full rounded-xl border border-emerald-200 bg-[#f8fcfa] py-2 pr-3 pl-9 text-xs text-slate-900 placeholder-slate-400 focus:border-[#008751] focus:outline-none dark:border-white/[0.09] dark:bg-[#161922] dark:text-white"
-            />
-          </div>
-
-          {/* KB Category Chips */}
-          <div className="no-scrollbar mt-2.5 flex items-center gap-1 overflow-x-auto pb-1">
-            {kbCategories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => {
-                  haptics.tap();
-                  setKbCategory(cat);
-                }}
-                className={`touch-press shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-bold transition ${
-                  kbCategory === cat
-                    ? 'bg-[#008751] text-white'
-                    : 'border border-emerald-200/80 bg-[#f8fcfa] text-slate-600 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-400'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          {/* KB List */}
-          <div className="mt-3 max-h-[650px] flex-1 space-y-2.5 overflow-y-auto pr-1">
-            {filteredKb.map((doc) => (
-              <div
-                key={doc.id}
-                className="rounded-2xl border border-emerald-200/80 bg-[#f8fcfa] p-3.5 transition hover:border-[#008751] dark:border-white/[0.09] dark:bg-[#161922] dark:hover:border-white/25"
-              >
-                <div className="flex items-center justify-between gap-2 text-[10px]">
-                  <span className="font-mono-num font-bold text-[#006b3f] dark:text-emerald-300">{doc.id}</span>
-                  <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-semibold text-slate-600 dark:text-slate-400">
-                    {doc.category}
-                  </span>
-                </div>
-
-                <div className="mt-1.5 text-xs font-extrabold leading-snug text-slate-900 dark:text-white">
-                  {uiIsHausa ? doc.titleHa : doc.titleEn}
-                </div>
-
-                <p className="mt-1 line-clamp-3 text-[11px] leading-snug text-slate-600 dark:text-slate-200">
-                  {uiIsHausa ? doc.contentHa : doc.contentEn}
-                </p>
-
-                <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-emerald-200/60 pt-2 dark:border-white/[0.09]">
-                  <SourcePills ids={doc.sourceIds.slice(0, 2)} compact />
-                  <button
-                    type="button"
-                    disabled={isThinking}
-                    onClick={() => {
-                      const prompt = uiIsHausa
-                        ? `Yi min cikakken bayani a Hausa kan: ${doc.titleHa}`
-                        : `Give me a clear verified breakdown and key open questions on: ${doc.titleEn}`;
-                      void sendMessage(prompt, uiIsHausa ? 'ha' : language);
-                    }}
-                    className="touch-press inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#008751] px-2.5 py-1 text-[10.5px] font-bold text-white hover:bg-[#006b3f]"
-                  >
-                    <Sparkles className="h-2.5 w-2.5" />
-                    <span>{uiIsHausa ? 'Tambayi AI' : 'Ask AI'}</span>
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </aside>
-      </div>
+        </div>
+      )}
     </div>
   );
 };

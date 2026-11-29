@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import type { EChartsCoreOption } from 'echarts/core';
 import { LEDGER_DATA } from '../data/ledgerData';
+import { SITE_VISUALS } from '../data/projectVisuals';
 import { type CurrencyMode, downloadTextFile } from '../utils/format';
 import { useTheme } from '../components/ThemeContext';
 import { getChartTokens } from '../utils/chartTheme';
@@ -432,32 +433,39 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
   return (
     <div className="animate-tab-in space-y-6">
       {/* HERO RADAR COMMAND BANNER */}
-      <section className="civic-card relative overflow-hidden rounded-3xl p-5 sm:p-6">
-        <div className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl dark:bg-white/[0.03]" />
+      <section className="relative overflow-hidden rounded-3xl border border-emerald-500/30 bg-[#041d15] p-5 text-white shadow-lg sm:p-6">
+        <img
+          src={SITE_VISUALS.transparencyBg}
+          alt="Emerald civic telemetry and live open-data radar backdrop"
+          loading="lazy"
+          decoding="async"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-50"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#03150e]/92 via-[#042117]/82 to-[#062d20]/88" />
 
-        <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+        <div className="relative z-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
           <div className="space-y-2.5">
             <div className="inline-flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-3 py-1 text-[11px] font-bold tracking-wide text-[#006b3f] dark:text-emerald-300">
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-3 py-1 text-[11px] font-bold tracking-wide text-emerald-200">
                 <span className="relative flex h-2.5 w-2.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
                 </span>
                 LIVE PUBLIC OSINT RADAR
               </span>
-              <span className="rounded-full border border-slate-200 bg-slate-100/80 px-2.5 py-1 font-mono-num text-[10.5px] font-semibold text-slate-600 dark:border-white/[0.09] dark:bg-[#161922] dark:text-slate-400">
+              <span className="rounded-full border border-white/15 bg-black/40 px-2.5 py-1 font-mono-num text-[10.5px] font-semibold text-emerald-100/90 backdrop-blur-sm">
                 @ElonJet-Style Automated Public Bot
               </span>
             </div>
 
-            <h1 className="font-editorial text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-              Real-Time Katsina Spending Odometer & Live Public Feed Scraper
+            <h1 className="font-editorial text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+              Real-Time Katsina Spending Odometer &amp; Live Public Feed Scraper
             </h1>
 
-            <p className="max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-200">
+            <p className="max-w-3xl text-xs leading-relaxed text-emerald-50/85 sm:text-sm">
               Inspired by automated open-source trackers that monitor public telemetry in real time, this radar combines{' '}
-              <strong className="text-slate-900 dark:text-white">live per-second spending run-rates</strong> (derived mathematically from audited Katsina BPR actuals) with an{' '}
-              <strong className="text-slate-900 dark:text-white">automated public RSS & portal scraper</strong> scanning official briefings, SolaceBase audits, FAAC alerts, and national press dispatches.
+              <strong className="text-white">live per-second spending run-rates</strong> (derived mathematically from audited Katsina BPR actuals) with an{' '}
+              <strong className="text-white">automated public RSS &amp; portal scraper</strong> scanning official briefings, SolaceBase audits, FAAC alerts, and national press dispatches.
             </p>
           </div>
 

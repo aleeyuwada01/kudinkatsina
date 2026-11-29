@@ -26,6 +26,7 @@ import {
   renderShareCardToBlob,
   type PosterTheme,
 } from '../utils/posterCanvas';
+import { SITE_VISUALS } from '../data/projectVisuals';
 import { SourcePills } from '../components/SourcePills';
 import { haptics } from '../utils/haptics';
 
@@ -211,28 +212,35 @@ export const ShareCardsTab: React.FC = () => {
   return (
     <div className="animate-tab-in space-y-6">
       {/* VIRAL CIVIC SHARE CARDS HERO STUDIO */}
-      <section className="civic-card relative overflow-hidden rounded-3xl p-5 sm:p-7">
-        <div className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl dark:bg-white/[0.03]" />
+      <section className="relative overflow-hidden rounded-3xl border border-emerald-500/30 bg-[#041d14] p-5 text-white shadow-lg sm:p-7">
+        <img
+          src={SITE_VISUALS.shareCardsBg}
+          alt="Deep emerald and gold geometric civic poster studio backdrop"
+          loading="lazy"
+          decoding="async"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#03160f]/92 via-[#042318]/80 to-[#063222]/85" />
 
-        <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+        <div className="relative z-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-[#005c37] dark:text-emerald-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-200">
                 <Puzzle className="h-3.5 w-3.5" />
                 {allCards.length} VERIFIED “DID YOU KNOW?” PUZZLE CARDS
               </span>
-              <span className="font-mono-num rounded-full border border-amber-500/35 bg-amber-500/12 px-3 py-1 text-[11px] font-bold text-amber-800 dark:text-amber-300">
+              <span className="font-mono-num rounded-full border border-amber-400/35 bg-amber-500/20 px-3 py-1 text-[11px] font-bold text-amber-200">
                 1080×1350 HD PNG · {SITE_DISPLAY_URL}
               </span>
             </div>
 
-            <h1 className="font-editorial text-2xl font-bold tracking-tight text-slate-950 sm:text-4xl dark:text-white">
+            <h1 className="font-editorial text-2xl font-bold tracking-tight text-white sm:text-4xl">
               {isHa
                 ? 'Katunan Wayar Da Kai (111+) — Sauke, Raba & Tambayi Gaskiya'
                 : 'Civic Know-How Puzzle Cards (111+) — Download & Share to Spark Reasoning'}
             </h1>
 
-            <p className="max-w-3xl text-sm font-medium leading-relaxed text-slate-700 dark:text-slate-200">
+            <p className="max-w-3xl text-sm font-medium leading-relaxed text-emerald-50/90">
               {isHa
                 ? 'Kowane kati yana nuna ainihin alkaluman kashe kuɗi da ke da tambaya (?), tare da kwatanta ainihin ci gaban da za a samu idan aka kashe kuɗin da gaskiya — a shirye don WhatsApp, X, Instagram da Facebook.'
                 : 'Every card spotlights a verified spending item, disclosure gap, or LGA inflow that feels off — paired with what true transformation that exact money could deliver instead. Download crisp 1080×1350 PNG posters stamped with www.kudinkasina.com.ng and share everywhere.'}

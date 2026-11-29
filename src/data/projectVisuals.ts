@@ -34,6 +34,10 @@ export const SITE_VISUALS = {
   grassroots: '/images/grassroots-wards.webp',
   economy: '/images/economy-solar.webp',
   social: '/images/social-relief.webp',
+  dailyDecideBg: '/images/daily-decide-bg.webp',
+  shareCardsBg: '/images/share-cards-bg.webp',
+  executiveOverheadsBg: '/images/executive-overheads-bg.webp',
+  transparencyBg: '/images/transparency-open-data-bg.webp',
 } as const;
 
 export const SECTOR_VISUALS: Record<string, SectorVisualMeta> = {

@@ -2,7 +2,9 @@ import React, { useMemo, useState } from 'react';
 import type { EChartsOption } from 'echarts';
 import { AlertTriangle, CheckCircle2, Download, ExternalLink, FileJson, FileSpreadsheet, ShieldCheck } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
+import { SITE_VISUALS } from '../data/projectVisuals';
 import { EChartBox } from '../components/EChartBox';
+import { SectionVisualBanner } from '../components/SectionVisualBanner';
 import { SourcePills } from '../components/SourcePills';
 import { useTheme } from '../components/ThemeContext';
 import { getChartTokens } from '../utils/chartTheme';
@@ -73,6 +75,19 @@ export const TransparencySourcesTab: React.FC = () => {
 
   return (
     <div className="animate-tab-in space-y-6">
+      <SectionVisualBanner
+        image={SITE_VISUALS.transparencyBg}
+        alt="Editorial open data and public finance transparency archive backdrop"
+        eyebrow="Open Data, BudgIT SFTL & Evidentiary Standard"
+        title="25 Verified Primary Sources & Legal Charter"
+        subtitle="Audit Katsina's 81% BudgIT SFTL score (5/11 on e-Procurement), download raw JSON/CSV ledgers, and verify every primary source citation."
+        icon={<ShieldCheck className="h-3.5 w-3.5" />}
+        metricLabel="Verified Sources"
+        metricValue="25 Primary Records"
+        sourceIds={['SRC-02', 'SRC-11']}
+        accentColor="emerald"
+      />
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="civic-card rounded-2xl p-4 sm:p-5 lg:col-span-7">
           <div className="flex flex-wrap items-start justify-between gap-2">

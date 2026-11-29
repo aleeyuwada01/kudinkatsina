@@ -2,7 +2,9 @@ import React, { useMemo, useState } from 'react';
 import type { EChartsOption } from 'echarts';
 import { Building, Car, Plane, Scale, Utensils } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
+import { SITE_VISUALS } from '../data/projectVisuals';
 import { EChartBox } from '../components/EChartBox';
+import { SectionVisualBanner } from '../components/SectionVisualBanner';
 import { SourcePills } from '../components/SourcePills';
 import { useTheme } from '../components/ThemeContext';
 import { getChartTokens } from '../utils/chartTheme';
@@ -108,6 +110,19 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
 
   return (
     <div className="animate-tab-in space-y-6">
+      <SectionVisualBanner
+        image={SITE_VISUALS.executiveOverheadsBg}
+        alt="Illustrative Northern Nigerian civic government plaza and official avenue"
+        eyebrow="Executive Travel, Catering, Vehicles & Overheads"
+        title="Government House Overheads vs. Social Delivery"
+        subtitle="Audit BPR actuals for Governor's travel (₦1.69B 9M 2025; ₦3.00B FY26 budget), FY24 catering (₦1.80B), vehicles/lodges (₦9.39B), and total overheads."
+        icon={<Plane className="h-3.5 w-3.5" />}
+        metricLabel="FY 2025 Overheads"
+        metricValue={formatMoneyBn(76.15, currencyMode, fxRate)}
+        sourceIds={['SRC-22', 'SRC-05', 'SRC-03']}
+        accentColor="amber"
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/75 px-4 py-3 text-xs text-slate-700 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-100">
         <div className="max-w-4xl leading-relaxed">
           <strong className="text-[#006b3f] dark:text-emerald-300">Statutory NCOA Classification:</strong> {exec.ncoa_context}

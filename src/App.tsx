@@ -622,7 +622,10 @@ const Shell: React.FC = () => {
       {/* Prophetic Hadith Opening Screen (Always Shown First Before Welcome Popup) */}
       <HadithOpeningModal
         open={hadithOpen}
-        onContinue={() => setHadithOpen(false)}
+        onContinue={() => {
+          setHadithOpen(false);
+          setPurposeOpen(true);
+        }}
       />
 
       {/* Mission & Legal Welcome Popup (Appears After Hadith Screen) */}

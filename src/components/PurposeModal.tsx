@@ -20,7 +20,7 @@ interface PurposeModalProps {
   onNavigateTab: (tab: string) => void;
 }
 
-export const PURPOSE_SEEN_KEY = 'kudinkatsina-purpose-seen-v1';
+export const PURPOSE_SEEN_KEY = 'kudinkatsina-purpose-seen-v2';
 
 export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNavigateTab }) => {
   const [lang, setLang] = useState<'en' | 'ha'>('en');

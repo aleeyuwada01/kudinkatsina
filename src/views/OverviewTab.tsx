@@ -13,7 +13,9 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
+import { SITE_VISUALS } from '../data/projectVisuals';
 import { EChartBox } from '../components/EChartBox';
+import { SectionVisualBanner } from '../components/SectionVisualBanner';
 import { SourcePills } from '../components/SourcePills';
 import { TreemapInspectorPanel, type TreemapSelection } from '../components/TreemapInspectorPanel';
 import { useTheme } from '../components/ThemeContext';
@@ -279,6 +281,19 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
   return (
     <div className="animate-tab-in space-y-5">
+      <SectionVisualBanner
+        image={SITE_VISUALS.katsinaHero}
+        alt="Illustrative Katsina State civic skyline and Gobarau Minaret at golden hour"
+        eyebrow="Interactive Public Money Flow & Treemap"
+        title="Follow Every Naira Across Katsina State"
+        subtitle="Trace ₦2.10 Trillion from Federal FAAC, IGR, and capital receipts through State & LGA outlays into disclosed capital projects and open gaps (?)."
+        icon={<TrendingUp className="h-3.5 w-3.5" />}
+        metricLabel="Combined Inflow Envelope"
+        metricValue={formatMoneyBn(k.combined_inflow_envelope_bn, currencyMode, fxRate)}
+        sourceIds={['SRC-03', 'SRC-25', 'SRC-21']}
+        accentColor="emerald"
+      />
+
       {/* Quick Plain-English Shortcut Banner */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#008751]/25 bg-emerald-50/80 px-4 py-3 text-xs text-emerald-950 dark:border-white/[0.12] dark:bg-[#161922] dark:text-slate-100">
         <div className="flex items-center gap-2">

@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import type { EChartsOption } from 'echarts';
-import { Calculator, Info, RotateCcw, Sliders } from 'lucide-react';
+import { Calculator, Info, RotateCcw, Route, Sliders } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
+import { SITE_VISUALS } from '../data/projectVisuals';
 import { EChartBox } from '../components/EChartBox';
+import { SectionVisualBanner } from '../components/SectionVisualBanner';
 import { SourcePills } from '../components/SourcePills';
 import { useTheme } from '../components/ThemeContext';
 import { getChartTokens } from '../utils/chartTheme';
@@ -145,6 +147,19 @@ export const BenchmarkTab: React.FC<BenchmarkTabProps> = ({ currencyMode, fxRate
 
   return (
     <div className="animate-tab-in space-y-6">
+      <SectionVisualBanner
+        image={SITE_VISUALS.roads}
+        alt="Illustrative Northern Nigerian asphalt dual carriageway with lined drainage and solar street lights"
+        eyebrow="Unit-Cost Comparator & High-Cost Stress Test"
+        title="Road ₦/km & Capital Envelope Simulator"
+        subtitle="Compare all 7 disclosed Katsina road contracts (₦0.53B/km to ₦2.17B/km) against Nigerian benchmarks and stress-test the capital disclosure gap."
+        icon={<Route className="h-3.5 w-3.5" />}
+        metricLabel="Disclosed Road Range"
+        metricValue="₦0.53B – ₦2.17B/km"
+        sourceIds={['SRC-12', 'SRC-16']}
+        accentColor="amber"
+      />
+
       <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950 dark:border-amber-800/50 dark:bg-amber-950/25 dark:text-amber-100">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-bold text-amber-900 dark:text-amber-300">

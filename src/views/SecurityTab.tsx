@@ -2,7 +2,9 @@ import React, { useMemo, useState } from 'react';
 import type { EChartsOption } from 'echarts';
 import { AlertTriangle, CheckCircle2, RotateCcw, Shield, ShieldAlert, Sliders } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
+import { SITE_VISUALS } from '../data/projectVisuals';
 import { EChartBox } from '../components/EChartBox';
+import { SectionVisualBanner } from '../components/SectionVisualBanner';
 import { SourcePills } from '../components/SourcePills';
 import { useTheme } from '../components/ThemeContext';
 import { getChartTokens } from '../utils/chartTheme';
@@ -114,6 +116,19 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ currencyMode, fxRate }
 
   return (
     <div className="animate-tab-in space-y-6">
+      <SectionVisualBanner
+        image={SITE_VISUALS.security}
+        alt="Illustrative frontline community safety outpost and patrol pickups in Northern Nigeria"
+        eyebrow="Security Ledger & Frontline Audit"
+        title="Security Architecture vs. Frontline Outcomes"
+        subtitle="Track ₦36.85B in disclosed state & LGA security spending, Community Watch Corps fleet assets, and independent ACLED/SBM frontline data."
+        icon={<ShieldAlert className="h-3.5 w-3.5" />}
+        metricLabel="Disclosed Security Spend"
+        metricValue={formatMoneyBn(sec.cumulative_disclosed_bn, currencyMode, fxRate)}
+        sourceIds={['SRC-09', 'SRC-10']}
+        accentColor="rose"
+      />
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="civic-card flex flex-col justify-between rounded-2xl border-rose-200 p-4 dark:border-rose-800/50">
           <div>

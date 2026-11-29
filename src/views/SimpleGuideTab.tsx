@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
 import { INEC_2027_ELECTIONS } from '../data/dailyDecideCards';
+import { getSectorVisual, SITE_VISUALS } from '../data/projectVisuals';
 import { useInecCountdown } from '../hooks/useInecCountdown';
 import { useMyLga } from '../hooks/useMyLga';
 import { KatsinaGlobe3D } from '../components/KatsinaGlobe3D';
@@ -712,54 +713,173 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
         </div>
       </div>
 
-      {/* 4 Plain-English Quick Story Cards */}
+      {/* Visual Sector Projects Gallery (Horizontal Native Swipe on Mobile, 4-Col Grid on Desktop) */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#008751] dark:text-emerald-400">
+              Visual Sector Explorer
+            </div>
+            <h3 className="font-editorial text-lg font-bold text-slate-900 sm:text-xl dark:text-white">
+              Where Public Projects &amp; Open Questions Sit
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              haptics.select();
+              onNavigateTab('projects');
+            }}
+            className="touch-press inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-[#006b3f] hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+          >
+            <span>Open All 26 Projects</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <div className="no-scrollbar -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+          {[
+            'Works & Roads',
+            'Agriculture & Food Security',
+            'Security & Home Affairs',
+            'Water & Sanitation',
+            'Health',
+            'Grassroots & LGA Dev',
+            'Economy & Energy',
+            'Education',
+          ].map((sectorName) => {
+            const vis = getSectorVisual(sectorName);
+            const Icon = vis.icon;
+            const sectorProjects = LEDGER_DATA.projects.filter((p) => p.sector === sectorName);
+            const sectorSum = sectorProjects.reduce((acc, p) => acc + (p.disclosed_cost_bn ?? 0), 0);
+            const openQs = sectorProjects.reduce((acc, p) => acc + p.open_questions.length, 0);
+            return (
+              <button
+                key={sectorName}
+                type="button"
+                onClick={() => {
+                  haptics.select();
+                  onNavigateTab('projects');
+                }}
+                className="civic-card civic-card-interactive touch-press group relative w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl text-left sm:w-auto"
+              >
+                <div className="relative h-28 w-full overflow-hidden bg-slate-900">
+                  <img
+                    src={vis.image}
+                    alt={vis.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+                  <div className="absolute top-2.5 left-2.5">
+                    <span className={`flex h-7 w-7 items-center justify-center rounded-lg shadow-sm ${vis.iconBgClass}`}>
+                      <Icon className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+                  <div className="absolute right-2.5 bottom-2 left-2.5 flex items-end justify-between gap-2">
+                    <span className="font-editorial text-sm font-bold text-white">
+                      {vis.shortLabel}
+                    </span>
+                    <span className="font-mono-num rounded bg-black/55 px-1.5 py-0.5 text-[10.5px] font-bold text-emerald-300 backdrop-blur-sm">
+                      {sectorSum > 0 ? formatMoneyBn(sectorSum, currencyMode, fxRate) : `${sectorProjects.length} prog.`}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between px-3 py-2.5 text-[11px]">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    {sectorProjects.length} program{sectorProjects.length === 1 ? '' : 's'}
+                  </span>
+                  <span className="font-semibold text-amber-700 dark:text-amber-300">
+                    {openQs} question{openQs === 1 ? '' : 's'} (?)
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4 Plain-English Quick Story Cards with Editorial Photography */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="civic-card rounded-2xl p-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#008751] dark:text-emerald-400">
-              <BookOpenCheck className="h-4 w-4" /> Story 1 · The &ldquo;One Account&rdquo; (TSA) Promise
-            </span>
-            <SourcePills ids={['SRC-11', 'SRC-02']} compact />
+        <div className="civic-card overflow-hidden rounded-2xl">
+          <div className="relative h-28 w-full overflow-hidden bg-slate-900">
+            <img src={SITE_VISUALS.katsinaHero} alt="Illustrative Katsina civic skyline" loading="lazy" decoding="async" className="h-full w-full object-cover object-center" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+            <div className="absolute right-3 bottom-2.5 left-3 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-200">
+                <BookOpenCheck className="h-4 w-4" /> Story 1 · The &ldquo;One Account&rdquo; (TSA) Promise
+              </span>
+            </div>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-            <strong>What happened?</strong> Governor Radda DID sign a Treasury Single Account (TSA) directive on July 3, 2023 and banned cash tax collection — helping Katsina&apos;s tax collection (IGR) climb to <strong>₦64.29B in 2025</strong> (NBS). <strong>What is missing?</strong> The TSA is only an internal government bank pool; everyday citizens cannot view payments live, and BudgIT scored Katsina&apos;s contract portal just <strong>5/11</strong>.
-          </p>
+          <div className="p-4">
+            <div className="mb-2">
+              <SourcePills ids={['SRC-11', 'SRC-02']} compact />
+            </div>
+            <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+              <strong>What happened?</strong> Governor Radda DID sign a Treasury Single Account (TSA) directive on July 3, 2023 and banned cash tax collection — helping Katsina&apos;s tax collection (IGR) climb to <strong>₦64.29B in 2025</strong> (NBS). <strong>What is missing?</strong> The TSA is only an internal government bank pool; everyday citizens cannot view payments live, and BudgIT scored Katsina&apos;s contract portal just <strong>5/11</strong>.
+            </p>
+          </div>
         </div>
 
-        <div className="civic-card rounded-2xl p-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 dark:text-rose-400">
-              <ShieldAlert className="h-4 w-4" /> Story 2 · Security Money vs. Village Safety
-            </span>
-            <SourcePills ids={['SRC-09', 'SRC-10']} compact />
+        <div className="civic-card overflow-hidden rounded-2xl">
+          <div className="relative h-28 w-full overflow-hidden bg-slate-900">
+            <img src={SITE_VISUALS.security} alt="Illustrative frontline community safety outpost" loading="lazy" decoding="async" className="h-full w-full object-cover object-center" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+            <div className="absolute right-3 bottom-2.5 left-3 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-200">
+                <ShieldAlert className="h-4 w-4" /> Story 2 · Security Money vs. Village Safety
+              </span>
+            </div>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-            <strong>What was spent?</strong> State officials say <strong>₦36.8B+</strong> (State + 34 LGAs) bought 10 APCs, 65–70 Hilux pickups, 700+ motorcycles, and trained 2,000+ Community Watch Corps operatives. <strong>What are the open questions?</strong> Independent trackers (ACLED, SBM) still log deadly raids and ambushes killing Watch Corps fighters across the 8 frontline LGAs, and no public receipt splits hardware vs. security votes.
-          </p>
+          <div className="p-4">
+            <div className="mb-2">
+              <SourcePills ids={['SRC-09', 'SRC-10']} compact />
+            </div>
+            <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+              <strong>What was spent?</strong> State officials say <strong>₦36.8B+</strong> (State + 34 LGAs) bought 10 APCs, 65–70 Hilux pickups, 700+ motorcycles, and trained 2,000+ Community Watch Corps operatives. <strong>What are the open questions?</strong> Independent trackers (ACLED, SBM) still log deadly raids and ambushes killing Watch Corps fighters across the 8 frontline LGAs, and no public receipt splits hardware vs. security votes.
+            </p>
+          </div>
         </div>
 
-        <div className="civic-card rounded-2xl p-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-400">
-              <Plane className="h-4 w-4" /> Story 3 · Travels, Cars &amp; Catering vs. Water &amp; Clinics
-            </span>
-            <SourcePills ids={['SRC-22', 'SRC-05', 'SRC-04']} compact />
+        <div className="civic-card overflow-hidden rounded-2xl">
+          <div className="relative h-28 w-full overflow-hidden bg-slate-900">
+            <img src={SITE_VISUALS.water} alt="Illustrative community water supply station" loading="lazy" decoding="async" className="h-full w-full object-cover object-center" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+            <div className="absolute right-3 bottom-2.5 left-3 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-200">
+                <Plane className="h-4 w-4" /> Story 3 · Travels, Cars &amp; Catering vs. Water &amp; Clinics
+              </span>
+            </div>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-            <strong>What do official reports show?</strong> SolaceBase and WikkiTimes audits of Katsina&apos;s own BPRs show <strong>₦1.69B</strong> spent on Governor&apos;s travel in 9 months of 2025 (₦3B budgeted for 2026), <strong>₦1.80B</strong> on foodstuffs/catering in 2024 (4.6× the rural water agency&apos;s ₦390M capital), and <strong>₦9.39B</strong> budgeted in 2025 for vehicles &amp; lodges — while Health, Education &amp; Water capital lagged below 25% in H1 2025.
-          </p>
+          <div className="p-4">
+            <div className="mb-2">
+              <SourcePills ids={['SRC-22', 'SRC-05', 'SRC-04']} compact />
+            </div>
+            <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+              <strong>What do official reports show?</strong> SolaceBase and WikkiTimes audits of Katsina&apos;s own BPRs show <strong>₦1.69B</strong> spent on Governor&apos;s travel in 9 months of 2025 (₦3B budgeted for 2026), <strong>₦1.80B</strong> on foodstuffs/catering in 2024 (4.6× the rural water agency&apos;s ₦390M capital), and <strong>₦9.39B</strong> budgeted in 2025 for vehicles &amp; lodges — while Health, Education &amp; Water capital lagged below 25% in H1 2025.
+            </p>
+          </div>
         </div>
 
-        <div className="civic-card rounded-2xl p-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 dark:text-sky-400">
-              <HelpCircle className="h-4 w-4" /> Story 4 · Why Do Road Prices Differ So Much?
-            </span>
-            <SourcePills ids={['SRC-12', 'SRC-16']} compact />
+        <div className="civic-card overflow-hidden rounded-2xl">
+          <div className="relative h-28 w-full overflow-hidden bg-slate-900">
+            <img src={SITE_VISUALS.roads} alt="Illustrative asphalt dual carriageway road in Northern Nigeria" loading="lazy" decoding="async" className="h-full w-full object-cover object-center" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+            <div className="absolute right-3 bottom-2.5 left-3 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-200">
+                <HelpCircle className="h-4 w-4" /> Story 4 · Why Do Road Prices Differ So Much?
+              </span>
+            </div>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-            In Funtua, Tsohuwar Kasuwa road cost <strong>₦0.53B per km</strong> (matching standard state asphalt), while the nearby 5.9 km Funtua–Sokoto dualization cost <strong>₦2.17B per km</strong> and Mashi–Daura cost <strong>₦1.80B per km</strong>. Dual lanes, drainage, streetlights, and demolition payouts raise costs — but without published Bills of Quantities (BOQs), citizens cannot verify why.
-          </p>
+          <div className="p-4">
+            <div className="mb-2">
+              <SourcePills ids={['SRC-12', 'SRC-16']} compact />
+            </div>
+            <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+              In Funtua, Tsohuwar Kasuwa road cost <strong>₦0.53B per km</strong> (matching standard state asphalt), while the nearby 5.9 km Funtua–Sokoto dualization cost <strong>₦2.17B per km</strong> and Mashi–Daura cost <strong>₦1.80B per km</strong>. Dual lanes, drainage, streetlights, and demolition payouts raise costs — but without published Bills of Quantities (BOQs), citizens cannot verify why.
+            </p>
+          </div>
         </div>
       </div>
 

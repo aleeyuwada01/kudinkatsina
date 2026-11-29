@@ -2,7 +2,9 @@ import React, { useMemo, useState } from 'react';
 import type { EChartsOption } from 'echarts';
 import { AlertCircle, ArrowDownRight, ArrowUpRight, Calendar, Download, Scale } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
+import { SITE_VISUALS } from '../data/projectVisuals';
 import { EChartBox } from '../components/EChartBox';
+import { SectionVisualBanner } from '../components/SectionVisualBanner';
 import { SourcePills } from '../components/SourcePills';
 import { useTheme } from '../components/ThemeContext';
 import { getChartTokens } from '../utils/chartTheme';
@@ -146,6 +148,19 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
 
   return (
     <div className="animate-tab-in space-y-6">
+      <SectionVisualBanner
+        image={SITE_VISUALS.grassroots}
+        alt="Illustrative Katsina ward civic square and modern community market stalls"
+        eyebrow="Annual Budgets, Monthly FAAC & Debt Service"
+        title="FY 2023 – FY 2026 Budgets & Monthly Abuja FAAC"
+        subtitle="Compare approved Capital vs. Recurrent targets against actual budget execution, 31-month FAAC disbursements, and 2025–2026 debt servicing."
+        icon={<Scale className="h-3.5 w-3.5" />}
+        metricLabel="State + LGA Inflows"
+        metricValue={formatMoneyBn(LEDGER_DATA.summary_kpis.combined_inflow_envelope_bn, currencyMode, fxRate)}
+        sourceIds={['SRC-03', 'SRC-01', 'SRC-04']}
+        accentColor="sky"
+      />
+
       {/* SECTION 1: EACH YEAR'S BUDGET (2023, 2024, 2025, 2026) VISUAL CARDS */}
       <div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

@@ -21,6 +21,7 @@ import { MoneyJourney3D } from '../components/MoneyJourney3D';
 import { SourcePills } from '../components/SourcePills';
 import { useTheme } from '../components/ThemeContext';
 import { haptics } from '../utils/haptics';
+import { trackEvent } from '../utils/tracker';
 
 interface FeynmanGameTabProps {
   onNavigateTab?: (tab: string) => void;
@@ -57,6 +58,7 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     if (optIdx === station.quiz.correctIndex) {
       haptics.success();
       setCompletedIds((prev) => (prev.includes(station.id) ? prev : [...prev, station.id]));
+      trackEvent('feynman_quiz', 'learn', `Solved ${station.id} (${station.letters})`);
     } else {
       haptics.tap();
     }

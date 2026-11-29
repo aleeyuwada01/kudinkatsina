@@ -314,6 +314,43 @@ function liveOsintDevApi(): Plugin {
   };
 }
 
+function eagleEyeDevApi(env: Record<string, string>): Plugin {
+  return {
+    name: 'kudinkatsina-eagle-eye-dev-api',
+    configureServer(server) {
+      for (const key of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'ADMIN_DASHBOARD_SECRET']) {
+        if (env[key] && !process.env[key]) process.env[key] = env[key];
+      }
+      const mount = (route: string, modPath: string) => {
+        server.middlewares.use(route, async (req, res) => {
+          let raw = '';
+          for await (const chunk of req) raw += chunk;
+          const mod = await import(modPath);
+          const apiRes = {
+            status(code: number) {
+              res.statusCode = code;
+              return apiRes;
+            },
+            setHeader(n: string, v: string) {
+              res.setHeader(n, v);
+            },
+            json(payload: unknown) {
+              res.setHeader('Content-Type', 'application/json; charset=utf-8');
+              res.end(JSON.stringify(payload));
+            },
+            end() {
+              res.end();
+            },
+          };
+          await mod.default({ method: req.method, headers: req.headers, body: raw }, apiRes);
+        });
+      };
+      mount('/api/track', './api/track.ts');
+      mount('/api/analytics-admin', './api/analytics-admin.ts');
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
@@ -322,6 +359,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       liveOsintDevApi(),
       geminiChatDevApi(env.GEMINI_API_KEY || '', env.GEMINI_MODEL || ''),
+      eagleEyeDevApi(env),
     ],
     optimizeDeps: {
       exclude: ['maplibre-gl'],

@@ -18,6 +18,7 @@ import { SectionVisualBanner } from '../components/SectionVisualBanner';
 import { SourcePills } from '../components/SourcePills';
 import { type CurrencyMode, formatMoneyBn } from '../utils/format';
 import { haptics } from '../utils/haptics';
+import { trackEvent } from '../utils/tracker';
 
 type ProjectItem = (typeof LEDGER_DATA.projects)[number];
 
@@ -110,6 +111,7 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({
   const handleSelectProject = (p: ProjectItem) => {
     haptics.select();
     setSelected(p);
+    trackEvent('project_inspect', 'projects', `${p.id}: ${p.name.slice(0, 60)}`);
     if (typeof window !== 'undefined' && window.innerWidth < 1280) {
       setMobileSheetOpen(true);
     }

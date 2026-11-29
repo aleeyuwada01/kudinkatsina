@@ -28,6 +28,7 @@ import { ThemeProvider, useTheme } from './components/ThemeContext';
 import { SourceProvider } from './components/SourceContext';
 import { PurposeModal, PURPOSE_SEEN_KEY } from './components/PurposeModal';
 import { haptics } from './utils/haptics';
+import { trackEvent } from './utils/tracker';
 import { SimpleGuideTab } from './views/SimpleGuideTab';
 import { DailyDecideTab } from './views/DailyDecideTab';
 import { ShareCardsTab } from './views/ShareCardsTab';
@@ -43,6 +44,7 @@ import { BenchmarkTab } from './views/BenchmarkTab';
 import { TransparencySourcesTab } from './views/TransparencySourcesTab';
 
 const FeynmanGameTab = React.lazy(() => import('./views/FeynmanGameTab'));
+const AdminAnalyticsView = React.lazy(() => import('./views/AdminAnalyticsView'));
 
 type TabId =
   | 'simple'
@@ -92,6 +94,13 @@ const Shell: React.FC = () => {
   const [fxRate, setFxRate] = useState<number>(LEDGER_DATA.metadata.default_fx_ngn_per_usd);
   const [projectSearchSeed, setProjectSearchSeed] = useState('');
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
+  const [isEagleEyeRoute, setIsEagleEyeRoute] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.location.pathname.startsWith('/eagle-eye') ||
+      new URLSearchParams(window.location.search).get('admin') === 'eagle-eye'
+    );
+  });
   const [purposeOpen, setPurposeOpen] = useState<boolean>(() => {
     try {
       return localStorage.getItem(PURPOSE_SEEN_KEY) !== '1';
@@ -111,6 +120,13 @@ const Shell: React.FC = () => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [moreSheetOpen]);
+
+  // Track initial landing page view (skip hidden admin route)
+  useEffect(() => {
+    if (isEagleEyeRoute) return;
+    const fromUrl = lgaFromUrl();
+    trackEvent('page_view', 'simple', fromUrl ? `LGA deep-link: ${fromUrl.name}` : 'Home landing');
+  }, [isEagleEyeRoute]);
 
   // Handle direct LGA deep links (/lga/:slug or ?lga=:slug)
   useEffect(() => {
@@ -150,6 +166,7 @@ const Shell: React.FC = () => {
     haptics.tap();
     setActiveTab(tab);
     setMoreSheetOpen(false);
+    trackEvent('tab_switch', tab, tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -167,6 +184,26 @@ const Shell: React.FC = () => {
   const activeTabMeta = allTabs.find((t) => t.id === activeTab)!;
   const primaryTabs = allTabs.filter((t) => t.group === 'primary');
   const auditTabs = allTabs.filter((t) => t.group === 'audits');
+
+  // Hidden Eagle Eye Real-Time Visitor Analytics Route (/eagle-eye)
+  if (isEagleEyeRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div className="bg-naija-canvas flex min-h-screen items-center justify-center text-xs font-semibold text-slate-500">
+            Loading Eagle Eye Telemetry...
+          </div>
+        }
+      >
+        <AdminAnalyticsView
+          onExit={() => {
+            window.history.pushState({}, '', '/');
+            setIsEagleEyeRoute(false);
+          }}
+        />
+      </Suspense>
+    );
+  }
 
   return (
     <div className="bg-naija-canvas min-h-screen text-slate-900 dark:text-slate-100">

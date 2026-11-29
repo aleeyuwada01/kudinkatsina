@@ -12,6 +12,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Square,
   X,
 } from 'lucide-react';
 import {
@@ -32,6 +33,7 @@ import {
 import { SITE_VISUALS } from '../data/projectVisuals';
 import { SourcePills } from '../components/SourcePills';
 import { haptics } from '../utils/haptics';
+import { trackEvent } from '../utils/tracker';
 
 interface ChatMessage {
   id: string;
@@ -51,7 +53,10 @@ const PROMPT_BATCH_SIZE = 12;
 /**
  * Safe lightweight Markdown renderer (zero dangerouslySetInnerHTML)
  */
-const SafeMarkdown: React.FC<{ text: string }> = ({ text }) => {
+const SafeMarkdown: React.FC<{ text: string; isStreaming?: boolean }> = ({
+  text,
+  isStreaming = false,
+}) => {
   const renderInline = (line: string) => {
     const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`|\[SRC-\d{2}\])/g);
     return parts.map((part, idx) => {
@@ -143,8 +148,18 @@ const SafeMarkdown: React.FC<{ text: string }> = ({ text }) => {
           );
         }
 
-        return <p key={i}>{renderInline(line)}</p>;
+        return (
+          <p key={i}>
+            {renderInline(line)}
+            {isStreaming && i === lines.length - 1 && (
+              <span className="animate-cursor-blink ml-0.5 inline-block h-3.5 w-2 rounded-xs bg-[#008751] align-middle dark:bg-emerald-400" />
+            )}
+          </p>
+        );
       })}
+      {isStreaming && lines.length > 0 && !lines[lines.length - 1].trim() && (
+        <span className="animate-cursor-blink inline-block h-3.5 w-2 rounded-xs bg-[#008751] align-middle dark:bg-emerald-400" />
+      )}
     </div>
   );
 };
@@ -155,6 +170,8 @@ export const AiChatTab: React.FC = () => {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isSending, setIsSending] = useState(false);
+  const [streamingId, setStreamingId] = useState<string | null>(null);
+  const [streamedLen, setStreamedLen] = useState<number>(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Prompt library state (114+ pre-built prompts with Load More)
@@ -196,12 +213,40 @@ export const AiChatTab: React.FC = () => {
     };
   }, []);
 
-  // Scroll to bottom when new message arrives
+  // ChatGPT-style smooth typewriter streaming effect
+  useEffect(() => {
+    if (!streamingId) return;
+    const targetMsg = messages.find((m) => m.id === streamingId);
+    if (!targetMsg) {
+      setStreamingId(null);
+      return;
+    }
+    const fullLen = targetMsg.content.length;
+    if (streamedLen >= fullLen) {
+      setStreamingId(null);
+      return;
+    }
+    const step = fullLen > 600 ? 10 : fullLen > 280 ? 6 : 4;
+    const timer = window.setTimeout(() => {
+      setStreamedLen((prev) => Math.min(fullLen, prev + step));
+    }, 16);
+    return () => window.clearTimeout(timer);
+  }, [streamingId, streamedLen, messages]);
+
+  // Scroll to bottom when new message arrives or while streaming
   useEffect(() => {
     if (messages.length > 0) {
-      chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      chatEndRef.current?.scrollIntoView({ behavior: streamingId ? 'auto' : 'smooth', block: 'end' });
     }
-  }, [messages, isSending]);
+  }, [messages, isSending, streamedLen, streamingId]);
+
+  const stopStreaming = () => {
+    if (!streamingId) return;
+    const targetMsg = messages.find((m) => m.id === streamingId);
+    if (targetMsg) setStreamedLen(targetMsg.content.length);
+    setStreamingId(null);
+    haptics.tap();
+  };
 
   // Close mobile prompt sheet on Escape
   useEffect(() => {
@@ -251,6 +296,8 @@ export const AiChatTab: React.FC = () => {
 
       haptics.tap();
       setMobilePromptsOpen(false);
+      setStreamingId(null);
+      trackEvent('ai_chat', 'chat', text.slice(0, 80));
 
       const effectiveLang = overrideLang ?? lang;
       const nowLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -307,6 +354,8 @@ export const AiChatTab: React.FC = () => {
             followUps: smartOffline.followUps,
           };
           setMessages((prev) => [...prev, aiMsg]);
+          setStreamingId(aiMsg.id);
+          setStreamedLen(0);
           haptics.success();
           return;
         }
@@ -329,6 +378,8 @@ export const AiChatTab: React.FC = () => {
         followUps: smartOffline.followUps,
       };
       setMessages((prev) => [...prev, offlineMsg]);
+      setStreamingId(offlineMsg.id);
+      setStreamedLen(0);
       haptics.success();
     },
     [isSending, lang, kb, messages, sessionApiKey]
@@ -693,8 +744,13 @@ export const AiChatTab: React.FC = () => {
             </div>
           ) : (
             <div className="mx-auto max-w-3xl space-y-6">
-              {messages.map((msg, idx) => (
-                <div key={msg.id}>
+              {messages.map((msg, idx) => {
+                const isMsgStreaming = streamingId === msg.id;
+                const displayContent = isMsgStreaming
+                  ? msg.content.slice(0, streamedLen)
+                  : msg.content;
+                return (
+                <div key={msg.id} className="animate-msg-in">
                   {msg.role === 'user' ? (
                     <div className="flex justify-end">
                       <div className="max-w-[85%] rounded-3xl rounded-br-md bg-[#008751] px-4 py-2.5 text-[13.5px] font-medium leading-relaxed text-white shadow-xs sm:max-w-[75%]">
@@ -704,7 +760,7 @@ export const AiChatTab: React.FC = () => {
                   ) : (
                     <div className="flex items-start gap-3">
                       <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[#008751] ring-1 ring-emerald-500/30 dark:text-emerald-400">
-                        <Sparkles className="h-4 w-4" />
+                        <Sparkles className={`h-4 w-4 ${isMsgStreaming ? 'animate-pulse' : ''}`} />
                       </div>
                       <div className="min-w-0 flex-1 space-y-2.5">
                         <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
@@ -715,46 +771,48 @@ export const AiChatTab: React.FC = () => {
                           <span>{msg.timestamp}</span>
                         </div>
 
-                        <SafeMarkdown text={msg.content} />
+                        <SafeMarkdown text={displayContent} isStreaming={isMsgStreaming} />
 
-                        {msg.sourceIds && msg.sourceIds.length > 0 && (
-                          <div className="pt-1">
+                        {!isMsgStreaming && msg.sourceIds && msg.sourceIds.length > 0 && (
+                          <div className="animate-msg-in pt-1">
                             <SourcePills ids={msg.sourceIds} compact />
                           </div>
                         )}
 
                         {/* ChatGPT-style Subtle Action Row */}
-                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                          <button
-                            type="button"
-                            onClick={() => handleCopy(msg)}
-                            className="touch-press inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
-                          >
-                            {copiedId === msg.id ? (
-                              <>
-                                <Check className="h-3.5 w-3.5 text-emerald-500" />
-                                <span>Copied</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="h-3.5 w-3.5" />
-                                <span>Copy</span>
-                              </>
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleTranslateMessage(msg, idx)}
-                            className="touch-press inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
-                          >
-                            <Languages className="h-3.5 w-3.5" />
-                            <span>{msg.resolvedLang === 'ha' ? 'Translate to English' : 'Fassara zuwa Hausa'}</span>
-                          </button>
-                        </div>
+                        {!isMsgStreaming && (
+                          <div className="animate-msg-in flex flex-wrap items-center gap-2 pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(msg)}
+                              className="touch-press inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                            >
+                              {copiedId === msg.id ? (
+                                <>
+                                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                  <span>Copied</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="h-3.5 w-3.5" />
+                                  <span>Copy</span>
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleTranslateMessage(msg, idx)}
+                              className="touch-press inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                            >
+                              <Languages className="h-3.5 w-3.5" />
+                              <span>{msg.resolvedLang === 'ha' ? 'Translate to English' : 'Fassara zuwa Hausa'}</span>
+                            </button>
+                          </div>
+                        )}
 
                         {/* Follow-up Suggestions on latest assistant message */}
-                        {idx === messages.length - 1 && msg.followUps && msg.followUps.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 pt-2">
+                        {!isMsgStreaming && idx === messages.length - 1 && msg.followUps && msg.followUps.length > 0 && (
+                          <div className="animate-msg-in flex flex-wrap gap-1.5 pt-2">
                             {msg.followUps.map((fu) => (
                               <button
                                 key={fu}
@@ -771,15 +829,23 @@ export const AiChatTab: React.FC = () => {
                     </div>
                   )}
                 </div>
-              ))}
+                );
+              })}
 
               {isSending && (
-                <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[#008751] dark:text-emerald-400">
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                <div className="animate-msg-in flex items-center gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[#008751] ring-1 ring-emerald-500/30 dark:text-emerald-400">
+                    <Sparkles className="h-4 w-4 animate-pulse" />
                   </div>
-                  <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {isHausaUi ? 'Ana binciken bayanan KudinKatsina...' : 'Checking verified Katsina public records...'}
+                  <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-slate-50 px-3.5 py-2 dark:border-white/10 dark:bg-white/[0.04]">
+                    <div className="flex items-center gap-1">
+                      <span className="animate-typing-dot h-1.5 w-1.5 rounded-full bg-[#008751] dark:bg-emerald-400" style={{ animationDelay: '0ms' }} />
+                      <span className="animate-typing-dot h-1.5 w-1.5 rounded-full bg-[#008751] dark:bg-emerald-400" style={{ animationDelay: '160ms' }} />
+                      <span className="animate-typing-dot h-1.5 w-1.5 rounded-full bg-[#008751] dark:bg-emerald-400" style={{ animationDelay: '320ms' }} />
+                    </div>
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      {isHausaUi ? 'Ana binciken bayanan KudinKatsina...' : 'Analyzing verified Katsina ledger...'}
+                    </span>
                   </div>
                 </div>
               )}
@@ -817,14 +883,26 @@ export const AiChatTab: React.FC = () => {
                 }
                 className="max-h-32 min-h-[36px] flex-1 resize-none bg-transparent py-1.5 text-[13.5px] text-slate-950 placeholder:text-slate-400 focus:outline-none dark:text-white"
               />
-              <button
-                type="submit"
-                disabled={!input.trim() || isSending}
-                aria-label="Send message"
-                className="touch-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#008751] text-white transition hover:bg-[#006b3f] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ArrowUp className="h-4.5 w-4.5" />
-              </button>
+              {streamingId ? (
+                <button
+                  type="button"
+                  onClick={stopStreaming}
+                  aria-label="Stop generating"
+                  title="Stop generating"
+                  className="touch-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white transition hover:bg-slate-700 dark:bg-white dark:text-slate-950"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={!input.trim() || isSending}
+                  aria-label="Send message"
+                  className="touch-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#008751] text-white transition hover:bg-[#006b3f] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ArrowUp className="h-4.5 w-4.5" />
+                </button>
+              )}
             </div>
             <div className="mt-1.5 flex items-center justify-center gap-1.5 text-[10.5px] text-slate-400 dark:text-slate-500">
               <ShieldCheck className="h-3 w-3 text-[#008751] dark:text-emerald-400" />

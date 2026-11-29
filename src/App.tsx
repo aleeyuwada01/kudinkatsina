@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   Calculator,
   CalendarClock,
   Database,
   FileSearch,
+  Gamepad2,
   Info,
   Landmark,
   Map,
@@ -41,8 +42,11 @@ import { LgaExplorerTab } from './views/LgaExplorerTab';
 import { BenchmarkTab } from './views/BenchmarkTab';
 import { TransparencySourcesTab } from './views/TransparencySourcesTab';
 
+const FeynmanGameTab = React.lazy(() => import('./views/FeynmanGameTab'));
+
 type TabId =
   | 'simple'
+  | 'learn'
   | 'decide'
   | 'cards'
   | 'lgas'
@@ -69,13 +73,14 @@ interface TabMeta {
 
 const MOBILE_PRIMARY_TABS: TabId[] = ['simple', 'decide', 'lgas', 'chat'];
 const MOBILE_MORE_TABS: TabId[] = [
+  'learn',
   'cards',
+  'projects',
   'live',
   'overview',
   'fiscal',
   'travels',
   'security',
-  'projects',
   'benchmarks',
   'transparency',
 ];
@@ -124,6 +129,7 @@ const Shell: React.FC = () => {
   const allTabs: TabMeta[] = useMemo(
     () => [
       { id: 'simple', label: 'Overview', shortLabel: 'Home', desc: '3D globe, key statistics & plain ₦100 guide', group: 'primary', icon: Sparkles },
+      { id: 'learn', label: 'Learn A–Z (3D)', shortLabel: 'Learn 3D', desc: 'Interactive 3D Money Road game & Feynman A–Z guide', group: 'primary', icon: Gamepad2, badge: '3D' },
       { id: 'decide', label: 'Daily Decide', shortLabel: 'Decide', desc: `${daysToGov} daily INEC election countdown posters`, group: 'primary', icon: CalendarClock, badge: `${daysToGov}d` },
       { id: 'cards', label: 'Share Cards', shortLabel: 'Cards', desc: '111+ verified Did You Know PNG puzzle cards', group: 'primary', icon: Puzzle, badge: '111' },
       { id: 'lgas', label: '34-LGA Map', shortLabel: 'Map', desc: 'Real Katsina ADM1/ADM2 borders & 31-month FAAC', group: 'primary', icon: Map, badge: '34' },
@@ -466,6 +472,17 @@ const Shell: React.FC = () => {
 
             {activeTab === 'simple' && (
               <SimpleGuideTab currencyMode={currencyMode} fxRate={fxRate} onNavigateTab={(t) => selectTab(t as TabId)} />
+            )}
+            {activeTab === 'learn' && (
+              <Suspense
+                fallback={
+                  <div className="civic-card flex h-72 items-center justify-center rounded-2xl text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    Loading 3D Katsina Money Road Game...
+                  </div>
+                }
+              >
+                <FeynmanGameTab onNavigateTab={(t) => selectTab(t as TabId)} />
+              </Suspense>
             )}
             {activeTab === 'decide' && <DailyDecideTab />}
             {activeTab === 'cards' && <ShareCardsTab />}

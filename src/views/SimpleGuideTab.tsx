@@ -7,6 +7,7 @@ import {
   ChevronRight,
   ChevronUp,
   Coins,
+  Gamepad2,
   Globe,
   HelpCircle,
   Landmark,
@@ -279,6 +280,14 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               valueText="Download HD PNG"
               subtext="www.kudinkasina.com.ng · EN & Hausa"
               onClick={() => onNavigateTab('cards')}
+            />
+            <OrionIconStatTile
+              icon={<Gamepad2 className="h-4.5 w-4.5" />}
+              variant="cyan"
+              label="Learn A–Z (3D Game)"
+              valueText="Play 3D Money Road"
+              subtext="Feynman method · Kid-friendly EN & Hausa"
+              onClick={() => onNavigateTab('learn')}
             />
           </div>
         </div>

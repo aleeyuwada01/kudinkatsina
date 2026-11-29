@@ -336,6 +336,7 @@ export default defineConfig(({ mode }) => {
             'vendor-react': ['react', 'react-dom'],
             'vendor-echarts': ['echarts'],
             'vendor-maplibre': ['maplibre-gl'],
+            'vendor-three': ['three'],
             'vendor-icons': ['lucide-react'],
           },
         },

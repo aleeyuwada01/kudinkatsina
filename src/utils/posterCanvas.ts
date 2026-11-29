@@ -261,7 +261,7 @@ export async function renderShareCardToBlob(
 
   // 4. Main Poster Card Frame
   const frameY = 160;
-  const frameH = 1045;
+  const frameH = 1018;
   roundRect(ctx, padX, frameY, W - padX * 2, frameH, 34);
   ctx.fillStyle = p.cardSurface;
   ctx.fill();
@@ -382,32 +382,46 @@ export async function renderShareCardToBlob(
     frameY + frameH - 28
   );
 
-  // 6. Bold Footer Bar with www.kudinkasina.com.ng
-  const footerY = H - 110;
+  // 6. Bold Footer Bar with www.kudinkasina.com.ng + Prophetic Hadith Strip
+  const footerY = H - 148;
   ctx.fillStyle = p.footerBg;
-  ctx.fillRect(0, footerY, W, 110);
+  ctx.fillRect(0, footerY, W, 148);
 
   ctx.fillStyle = p.urlColor;
-  ctx.font = `700 32px ${fontMain}`;
-  ctx.fillText(SITE_DISPLAY_URL, padX, footerY + 46);
+  ctx.font = `700 30px ${fontMain}`;
+  ctx.fillText(SITE_DISPLAY_URL, padX, footerY + 34);
 
   ctx.fillStyle = p.footerText;
-  ctx.font = `600 18px ${fontMain}`;
+  ctx.font = `600 16px ${fontMain}`;
   ctx.fillText(
     isHa ? 'Bibiya kowace Naira · Raba wannan kati don wayar da kai' : 'Follow Every Naira · Download & Share to Demand Sensible Spending',
     padX,
-    footerY + 82
+    footerY + 62
   );
 
   // Right callout tag in footer
   const tag = 'VERIFY & SHARE ↗';
-  ctx.font = `700 20px ${fontMono}`;
+  ctx.font = `700 19px ${fontMono}`;
   const tagW = ctx.measureText(tag).width + 32;
-  roundRect(ctx, W - padX - tagW, footerY + 32, tagW, 46, 12);
+  roundRect(ctx, W - padX - tagW, footerY + 20, tagW, 44, 12);
   ctx.fillStyle = '#008751';
   ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.fillText(tag, W - padX - tagW + 16, footerY + 56);
+  ctx.fillText(tag, W - padX - tagW + 16, footerY + 42);
+
+  // Subtle gold hairline + Prophet Muhammad (ﷺ) Hadith in smaller refined text at the bottom
+  ctx.fillStyle = 'rgba(251, 191, 36, 0.32)';
+  ctx.fillRect(padX, footerY + 80, W - padX * 2, 1);
+
+  const hadithText = isHa
+    ? '“Duk wanda ya ga abin ƙi a cikinku, to ya canza shi da hannunsa; idan bai iya ba, da harshensa; idan bai iya ba, da zuciyarsa — kuma wannan shi ne mafi raunin imani.” — Annabi Muhammad (ﷺ), Sahih Muslim 49'
+    : '“Whoever among you sees an evil, let him change it with his hand; and if he is not able to do so, then with his tongue; and if he is not able to do so, then with his heart — and that is the weakest of faith.” — Prophet Muhammad (ﷺ), Sahih Muslim 49';
+  ctx.fillStyle = '#fde68a';
+  ctx.font = `italic 500 14.5px ${fontMain}`;
+  const hadithLines = wrapText(ctx, hadithText, W - padX * 2, 2);
+  hadithLines.forEach((line, idx) => {
+    ctx.fillText(line, padX, footerY + 102 + idx * 22);
+  });
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {

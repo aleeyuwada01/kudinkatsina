@@ -149,7 +149,7 @@ export async function renderLgaPosterToBlob(
 
   // Main card
   const cardY = 418;
-  const cardH = 790;
+  const cardH = 758;
   roundRect(ctx, pad, cardY, W - pad * 2, cardH, 30);
   ctx.fillStyle = p.card;
   ctx.fill();
@@ -241,7 +241,7 @@ export async function renderLgaPosterToBlob(
   projLines.forEach((line, i) => ctx.fillText(fitText(ctx, line, iw), ix, projTop + 40 + i * 40));
 
   // Ask-your-council box
-  const askY = cardY + 488;
+  const askY = cardY + 472;
   roundRect(ctx, ix, askY, iw, 92, 20);
   ctx.fillStyle = p.askBg;
   ctx.globalAlpha = 0.96;
@@ -277,28 +277,42 @@ export async function renderLgaPosterToBlob(
   ctx.fillStyle = p.muted;
   ctx.fillText(srcText, ix, cardY + cardH - 38);
 
-  // Footer with the LGA's own shareable link
-  const fY = H - 108;
+  // Footer with the LGA's own shareable link + Prophetic Hadith Strip
+  const fY = H - 148;
   ctx.fillStyle = p.footer;
-  ctx.fillRect(0, fY, W, 108);
+  ctx.fillRect(0, fY, W, 148);
   drawKenteStrip(ctx, 0, fY - 14, W, 14);
   ctx.fillStyle = '#ffffff';
-  ctx.font = `700 30px ${fontMain}`;
-  ctx.fillText(`${SITE_HOST}/lga/${lgaSlug(lga.name)}`, pad, fY + 42);
-  ctx.font = `500 18px ${fontMain}`;
+  ctx.font = `700 28px ${fontMain}`;
+  ctx.fillText(`${SITE_HOST}/lga/${lgaSlug(lga.name)}`, pad, fY + 32);
+  ctx.font = `500 16px ${fontMain}`;
   ctx.globalAlpha = 0.85;
   ctx.fillText(
     isHa ? 'Haɗin kai ƙarfinmu ne · Katsina ɗaya · Najeriya ɗaya · Afirka ɗaya' : 'United we decide · One Katsina · One Nigeria · One Africa',
     pad,
-    fY + 78
+    fY + 60
   );
   ctx.globalAlpha = 1;
-  roundRect(ctx, W - pad - 210, fY + 28, 210, 52, 14);
+  roundRect(ctx, W - pad - 210, fY + 18, 210, 46, 14);
   ctx.fillStyle = '#008751';
   ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.font = `700 22px ${fontMono}`;
-  ctx.fillText(isHa ? 'KA BINCIKA ↗' : 'CHECK YOURS ↗', W - pad - 190, fY + 55);
+  ctx.font = `700 20px ${fontMono}`;
+  ctx.fillText(isHa ? 'KA BINCIKA ↗' : 'CHECK YOURS ↗', W - pad - 190, fY + 42);
+
+  // Subtle gold hairline + Prophet Muhammad (ﷺ) Hadith in smaller refined text at the bottom
+  ctx.fillStyle = 'rgba(251, 191, 36, 0.32)';
+  ctx.fillRect(pad, fY + 78, W - pad * 2, 1);
+
+  const hadithText = isHa
+    ? '“Duk wanda ya ga abin ƙi a cikinku, to ya canza shi da hannunsa; idan bai iya ba, da harshensa; idan bai iya ba, da zuciyarsa — kuma wannan shi ne mafi raunin imani.” — Annabi Muhammad (ﷺ), Sahih Muslim 49'
+    : '“Whoever among you sees an evil, let him change it with his hand; and if he is not able to do so, then with his tongue; and if he is not able to do so, then with his heart — and that is the weakest of faith.” — Prophet Muhammad (ﷺ), Sahih Muslim 49';
+  ctx.fillStyle = '#fde68a';
+  ctx.font = `italic 500 14.5px ${fontMain}`;
+  const hadithLines = wrapText(ctx, hadithText, W - pad * 2, 2);
+  hadithLines.forEach((line, idx) => {
+    ctx.fillText(line, pad, fY + 100 + idx * 22);
+  });
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG export failed'))), 'image/png');

@@ -583,7 +583,7 @@ export async function renderDecidePosterToBlob(
 
   // Main Content Card
   const cardY = 334;
-  const cardH = 874;
+  const cardH = 842;
   roundRect(ctx, pad, cardY, W - pad * 2, cardH, 30);
   ctx.fillStyle = p.cardBg;
   ctx.fill();
@@ -681,30 +681,44 @@ export async function renderDecidePosterToBlob(
   ctx.fillStyle = p.muted;
   ctx.fillText(srcText, ix, cardY + cardH - 38);
 
-  // Footer Bar with www.kudinkasina.com.ng & DECIDE stamp
-  const fY = H - 108;
+  // Footer Bar with www.kudinkasina.com.ng, DECIDE stamp & Prophetic Hadith Strip
+  const fY = H - 148;
   ctx.fillStyle = p.footerBg;
-  ctx.fillRect(0, fY, W, 108);
+  ctx.fillRect(0, fY, W, 148);
   drawKenteStrip(ctx, 0, fY - 14, W, 14);
 
   ctx.fillStyle = p.footerInk;
-  ctx.font = `700 32px ${fontMain}`;
-  ctx.fillText(SITE_DISPLAY_URL, pad, fY + 42);
-  ctx.font = `500 18px ${fontMain}`;
+  ctx.font = `700 30px ${fontMain}`;
+  ctx.fillText(SITE_DISPLAY_URL, pad, fY + 32);
+  ctx.font = `500 16px ${fontMain}`;
   ctx.globalAlpha = 0.82;
   ctx.fillText(
     isHa ? 'Haɗin kai ƙarfinmu ne · Katsina ɗaya · Najeriya ɗaya · Afirka ɗaya' : 'United we decide · One Katsina · One Nigeria · One Africa',
     pad,
-    fY + 78
+    fY + 60
   );
   ctx.globalAlpha = 1;
 
-  roundRect(ctx, W - pad - 210, fY + 28, 210, 52, 14);
+  roundRect(ctx, W - pad - 210, fY + 18, 210, 46, 14);
   ctx.fillStyle = '#008751';
   ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.font = `700 22px ${fontMono}`;
-  ctx.fillText(isHa ? 'YI SHAWARA ↗' : 'DECIDE 2027 ↗', W - pad - 186, fY + 55);
+  ctx.font = `700 20px ${fontMono}`;
+  ctx.fillText(isHa ? 'YI SHAWARA ↗' : 'DECIDE 2027 ↗', W - pad - 186, fY + 42);
+
+  // Subtle gold hairline + Prophet Muhammad (ﷺ) Hadith in smaller refined text at the bottom
+  ctx.fillStyle = 'rgba(251, 191, 36, 0.32)';
+  ctx.fillRect(pad, fY + 78, W - pad * 2, 1);
+
+  const hadithText = isHa
+    ? '“Duk wanda ya ga abin ƙi a cikinku, to ya canza shi da hannunsa; idan bai iya ba, da harshensa; idan bai iya ba, da zuciyarsa — kuma wannan shi ne mafi raunin imani.” — Annabi Muhammad (ﷺ), Sahih Muslim 49'
+    : '“Whoever among you sees an evil, let him change it with his hand; and if he is not able to do so, then with his tongue; and if he is not able to do so, then with his heart — and that is the weakest of faith.” — Prophet Muhammad (ﷺ), Sahih Muslim 49';
+  ctx.fillStyle = '#fde68a';
+  ctx.font = `italic 500 14.5px ${fontMain}`;
+  const hadithLines = wrapText(ctx, hadithText, W - pad * 2, 2);
+  hadithLines.forEach((line, idx) => {
+    ctx.fillText(line, pad, fY + 100 + idx * 22);
+  });
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG export failed'))), 'image/png');

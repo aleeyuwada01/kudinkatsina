@@ -112,11 +112,47 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   focusGateT = null,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const [webglError, setWebglError] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const [perfMode, setPerfMode] = useState<'auto' | 'eco'>('auto');
   const [camMode, setCamMode] = useState<'truck' | 'gobarau'>('truck');
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [activeTierLabel, setActiveTierLabel] = useState<string>('Auto 3D');
+
+  useEffect(() => {
+    const onFsChange = () => {
+      if (!document.fullscreenElement) {
+        setIsFullscreen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isFullscreen) {
+        setIsFullscreen(false);
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => undefined);
+        }
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isFullscreen]);
+
+  const toggleFullscreen = () => {
+    if (!isFullscreen) {
+      setIsFullscreen(true);
+      wrapperRef.current?.requestFullscreen?.().catch(() => undefined);
+    } else {
+      setIsFullscreen(false);
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => undefined);
+      }
+    }
+  };
 
   const targetIndexRef = useRef(activeIndex);
   const focusGateTRef = useRef<number | null>(focusGateT);
@@ -1053,8 +1089,22 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-amber-600/30 bg-[#0d1714] shadow-md">
-      <div ref={mountRef} className="h-[250px] w-full cursor-grab active:cursor-grabbing sm:h-[360px]" />
+    <div
+      ref={wrapperRef}
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[85] flex flex-col overflow-hidden bg-[#0d1714]'
+          : 'relative overflow-hidden rounded-2xl border border-amber-600/30 bg-[#0d1714] shadow-md'
+      }
+    >
+      <div
+        ref={mountRef}
+        className={
+          isFullscreen
+            ? 'h-full w-full flex-1 cursor-grab active:cursor-grabbing'
+            : 'h-[250px] w-full cursor-grab active:cursor-grabbing sm:h-[360px]'
+        }
+      />
 
       {/* Smooth 3D WebGL Boot Shimmer Overlay (fades out on first rendered frame) */}
       <div
@@ -1070,12 +1120,12 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       </div>
 
       {/* Top-Left: Landmark Culture Tag */}
-      <div className="pointer-events-none absolute top-2.5 left-2.5 flex max-w-[62%] items-center gap-1.5 rounded-full border border-amber-400/30 bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-amber-100 backdrop-blur-md">
+      <div className="pointer-events-none absolute top-2.5 left-2.5 flex max-w-[56%] items-center gap-1.5 rounded-full border border-amber-400/30 bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-amber-100 backdrop-blur-md">
         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
         <span className="truncate">{landmarkLabel || 'Gobarau Minaret · Katsina 3D'}</span>
       </div>
 
-      {/* Top-Right: Camera View + Eco Mode Controls */}
+      {/* Top-Right: Camera View + Eco Mode + Desktop Fullscreen Toggle */}
       <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
         <button
           type="button"
@@ -1094,11 +1144,45 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
         >
           ⚡ {activeTierLabel}
         </button>
+
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          title={isFullscreen ? 'Exit Full Screen (Esc)' : 'Expand 3D Game to Full Screen'}
+          className="touch-press hidden items-center gap-1 rounded-full border border-white/20 bg-black/70 px-2.5 py-1 text-[9.5px] font-bold text-white backdrop-blur-md hover:bg-black/90 sm:inline-flex"
+        >
+          <span>{isFullscreen ? '✕ Exit' : '⛶ Full Screen'}</span>
+        </button>
       </div>
+
+      {/* Fullscreen Bottom Floating Drive Bar */}
+      {isFullscreen && (
+        <div className="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-white/15 bg-black/75 px-3 py-2 backdrop-blur-md">
+          <button
+            type="button"
+            disabled={activeIndex === 0}
+            onClick={() => onSelectStation(Math.max(0, activeIndex - 1))}
+            className="touch-press rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20 disabled:opacity-35"
+          >
+            ← Prev Stop
+          </button>
+          <span className="font-mono-num px-2 text-xs font-bold text-amber-300">
+            Stop {activeIndex + 1} / {stations.length}
+          </span>
+          <button
+            type="button"
+            disabled={activeIndex === stations.length - 1}
+            onClick={() => onSelectStation(Math.min(stations.length - 1, activeIndex + 1))}
+            className="touch-press rounded-xl bg-[#008751] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#006b3f] disabled:opacity-35"
+          >
+            Next Stop →
+          </button>
+        </div>
+      )}
 
       {/* Bottom-Left subtle gesture hint */}
       <div className="pointer-events-none absolute bottom-2 left-2.5 rounded-full bg-black/45 px-2.5 py-0.5 text-[9.5px] font-medium text-white/80 backdrop-blur-xs">
-        Drag to Orbit · Tap Any Landmark
+        Drag to Orbit · Tap Any Landmark{isFullscreen ? ' · Esc to Exit' : ''}
       </div>
     </div>
   );

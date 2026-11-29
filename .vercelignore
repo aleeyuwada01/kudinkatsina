@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-ssr
+.git
+.env
+.env.*
+!.env.example
+scripts
+*.tsbuildinfo
+*.log
+KudinKatsina_Viral_Launch_Kit.pdf
+KudinKatsina_Viral_Launch_Kit.txt

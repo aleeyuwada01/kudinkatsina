@@ -4,12 +4,14 @@ import {
   CheckCircle2,
   Eye,
   Languages,
+  MapPin,
   MessageSquareText,
   Scale,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
+import { useMyLga } from '../hooks/useMyLga';
 import { haptics } from '../utils/haptics';
 
 interface PurposeModalProps {
@@ -23,6 +25,7 @@ export const PURPOSE_SEEN_KEY = 'kudinkatsina-purpose-seen-v1';
 export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNavigateTab }) => {
   const [lang, setLang] = useState<'en' | 'ha'>('en');
   const [dontShowAgain, setDontShowAgain] = useState(true);
+  const { lga: myLga, setMyLga } = useMyLga();
 
   useEffect(() => {
     if (!open) return;
@@ -146,6 +149,54 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
               </>
             )}
           </p>
+
+          {/* Interactive LGA Quick-Check Strip in Welcome Modal */}
+          <div className="rounded-2xl border-2 border-[#008751]/30 bg-emerald-50/80 p-3.5 sm:p-4 dark:border-white/10 dark:bg-[#161a23]">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-1.5">
+                <MapPin className="h-4 w-4 text-[#008751] dark:text-emerald-400" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white">
+                  {isHa ? "Zaɓi Ƙaramar Hukumarka Don Duba Kuɗinta:" : "Check Your Local Council's Federal Allocation:"}
+                </span>
+              </div>
+              <select
+                value={myLga.name}
+                onChange={(e) => {
+                  haptics.select();
+                  setMyLga(e.target.value);
+                }}
+                className="rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 focus:border-[#008751] focus:outline-none dark:border-white/15 dark:bg-[#111318] dark:text-white"
+              >
+                {[...LEDGER_DATA.lgas]
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map((l) => (
+                    <option key={l.name} value={l.name}>
+                      {l.name} LGA ({l.zone} · ₦{l.cum_38m_net_bn.toFixed(2)}B)
+                    </option>
+                  ))}
+              </select>
+            </div>
+
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200/60 pt-2 text-xs dark:border-white/[0.07]">
+              <div className="flex flex-wrap items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                <span>{isHa ? "An tura wa " : "Abuja sent "}<strong>{myLga.name}</strong></span>
+                <span className="font-mono-num font-extrabold text-[#006b3f] dark:text-emerald-300">
+                  ₦{myLga.cum_38m_net_bn.toFixed(2)} Billion
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  ({myLga.wards} {isHa ? "gundumomi" : "wards"} · ~₦{myLga.avg_monthly_25_26_m}M/mo)
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleJump('simple')}
+                className="touch-press inline-flex items-center gap-1 rounded-lg bg-[#008751] px-2.5 py-1 text-[11px] font-bold text-white shadow-xs hover:bg-[#006b3f]"
+              >
+                <span>{isHa ? 'Duba Ayyukan ' + myLga.name : 'View ' + myLga.name + ' Projects'}</span>
+                <ArrowRight className="h-3 w-3" />
+              </button>
+            </div>
+          </div>
 
           {/* 3 Civic Mission Pillars */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

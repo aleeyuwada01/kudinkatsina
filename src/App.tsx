@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   Calculator,
@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { LEDGER_DATA } from './data/ledgerData';
 import { useInecCountdown } from './hooks/useInecCountdown';
+import { lgaFromUrl, setMyLgaName } from './hooks/useMyLga';
 import { type CurrencyMode, formatMoneyBn } from './utils/format';
 import { ThemeProvider, useTheme } from './components/ThemeContext';
 import { SourceProvider } from './components/SourceContext';
@@ -95,6 +96,20 @@ const Shell: React.FC = () => {
   });
 
   const daysToGov = useInecCountdown('governorship', 60_000).totalDaysLeft;
+
+  // Handle direct LGA deep links (/lga/:slug or ?lga=:slug)
+  useEffect(() => {
+    const fromUrl = lgaFromUrl();
+    if (fromUrl) {
+      setMyLgaName(fromUrl.name);
+      setActiveTab('simple');
+      setPurposeOpen(false);
+      setTimeout(() => {
+        const el = document.getElementById('check-my-lga');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 350);
+    }
+  }, []);
 
   const allTabs: TabMeta[] = useMemo(
     () => [

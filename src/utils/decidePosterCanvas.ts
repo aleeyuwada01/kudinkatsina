@@ -87,7 +87,7 @@ const PALETTES: Record<DecidePosterTheme, DecidePalette> = {
   },
 };
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.lineTo(x + w - r, y);
@@ -101,7 +101,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-function wrapText(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLines = 6): string[] {
+export function wrapText(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLines = 6): string[] {
   const words = text.split(/\s+/);
   const lines: string[] = [];
   let cur = '';
@@ -123,7 +123,7 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxW: number, max
  * Draws a crisp custom Katsina State Heritage Emblem (heraldic green shield +
  * historic Gobarau Minaret tower silhouette + rising sun + gold border).
  */
-function drawKatsinaEmblem(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number) {
+export function drawKatsinaEmblem(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number) {
   ctx.save();
   // Outer golden seal circle
   ctx.beginPath();
@@ -174,7 +174,7 @@ function drawKatsinaEmblem(ctx: CanvasRenderingContext2D, cx: number, cy: number
 /**
  * Draws a crisp official Nigerian Flag (Green · White · Green) framed badge.
  */
-function drawNigerianFlag(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+export function drawNigerianFlag(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
   ctx.save();
   roundRect(ctx, x, y, w, h, 10);
   ctx.clip();
@@ -215,13 +215,13 @@ const UNITY_CROWD: Array<{ h: number; skin: number; outfit: number; accent: numb
   { h: 170, skin: 0, outfit: 8, accent: 5, gear: 'gele' },
 ];
 
-const UNITY_PATTERN_COLOR: Record<DecidePosterTheme, string> = {
+export const UNITY_PATTERN_COLOR: Record<DecidePosterTheme, string> = {
   carbon: 'rgba(251, 191, 36, 0.075)',
   naija: 'rgba(255, 255, 255, 0.08)',
   paper: 'rgba(0, 135, 81, 0.08)',
 };
 
-const UNITY_CROWD_ALPHA: Record<DecidePosterTheme, number> = {
+export const UNITY_CROWD_ALPHA: Record<DecidePosterTheme, number> = {
   carbon: 0.58,
   naija: 0.62,
   paper: 0.66,
@@ -362,7 +362,7 @@ function drawUnityPerson(ctx: CanvasRenderingContext2D, cx: number, baseY: numbe
  * Nine Africans of every shade, headwrap and cap standing shoulder-to-shoulder with linked
  * arms and the two outer people waving — a universal symbol of unity.
  */
-function drawUnityCrowd(ctx: CanvasRenderingContext2D, x: number, baseY: number, width: number) {
+export function drawUnityCrowd(ctx: CanvasRenderingContext2D, x: number, baseY: number, width: number) {
   const n = UNITY_CROWD.length;
   const step = width / (n - 1);
   const pts = UNITY_CROWD.map((spec, i) => {
@@ -433,7 +433,7 @@ function drawUnityCrowd(ctx: CanvasRenderingContext2D, x: number, baseY: number,
 }
 
 /** Repeating Ankara-style concentric-circle print, drawn at low opacity as a card texture. */
-function drawAnkaraPattern(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string) {
+export function drawAnkaraPattern(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string) {
   ctx.save();
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
@@ -455,7 +455,7 @@ function drawAnkaraPattern(ctx: CanvasRenderingContext2D, x: number, y: number, 
 }
 
 /** Woven Kente-inspired strip (gold · red · green · black · orange · blue diamonds). */
-function drawKenteStrip(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+export function drawKenteStrip(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
   const cols = ['#fbbf24', '#e11d48', '#008751', '#111827', '#f97316', '#2563eb'];
   ctx.save();
   for (let i = 0; i * h < w; i++) {

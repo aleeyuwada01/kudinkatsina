@@ -21,8 +21,10 @@ import {
 import { LEDGER_DATA } from '../data/ledgerData';
 import { INEC_2027_ELECTIONS } from '../data/dailyDecideCards';
 import { useInecCountdown } from '../hooks/useInecCountdown';
+import { useMyLga } from '../hooks/useMyLga';
 import { KatsinaGlobe3D } from '../components/KatsinaGlobe3D';
 import { KatsinaMapboxMap } from '../components/KatsinaMapboxMap';
+import { ProminentLgaChecker } from '../components/ProminentLgaChecker';
 import {
   OrionActivityBar,
   OrionDonutRingCard,
@@ -98,7 +100,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
   onNavigateTab,
 }) => {
   const [familyMode, setFamilyMode] = useState<'person' | 'household'>('household');
-  const [myLgaName, setMyLgaName] = useState('Katsina');
+  const { lga: myLga, setMyLga: setMyLgaName } = useMyLga();
   const [heroVisual, setHeroVisual] = useState<'globe' | 'map'>('globe');
   const [heroMapMode, setHeroMapMode] = useState<'faac' | 'security' | 'zone' | 'projects'>('faac');
   const [openJargon, setOpenJargon] = useState<number | null>(0);
@@ -111,11 +113,6 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
     () => LEDGER_DATA.lgas.reduce((acc, l) => acc + l.pop_proj, 0),
     []
   ); // ~10.36M projected residents across 34 LGAs
-
-  const myLga = useMemo(
-    () => LEDGER_DATA.lgas.find((l) => l.name === myLgaName) ?? LEDGER_DATA.lgas[0],
-    [myLgaName]
-  );
 
   // Per person & per household of 6 across ~10.36M projected residents
   const totalNaira = k.combined_inflow_envelope_bn * 1e9;
@@ -211,6 +208,13 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
           <ArrowRight className="h-3.5 w-3.5" />
         </button>
       </div>
+
+      {/* PROMINENT 34-LGA SPENDING & ACCOUNTABILITY CHECKER (AT THE TOP) */}
+      <ProminentLgaChecker
+        currencyMode={currencyMode}
+        fxRate={fxRate}
+        onNavigateTab={onNavigateTab}
+      />
 
       {/* EDITORIAL GENERAL STATISTICS + INTERACTIVE 3D GLOBE / KATSINA BORDERS HERO */}
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-12">
@@ -652,66 +656,57 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
           </div>
         </div>
 
-        {/* Check My Local Government Card */}
+        {/* Grassroots Civic Action & Local Council Accountability Card */}
         <div className="civic-card flex flex-col justify-between rounded-2xl p-5">
           <div>
             <div className="flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-[#008751] dark:text-emerald-400" />
+              <Landmark className="h-5 w-5 text-[#008751] dark:text-emerald-400" />
               <h3 className="font-editorial text-lg font-bold text-slate-900 dark:text-white">
-                Check Your Own Local Government&apos;s Money
+                Demand Accountability in Your Local Council
               </h3>
             </div>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-              Pick your LGA below to see how much Federal FAAC money Abuja sent for your council since mid-2023:
+              Between mid-2023 and Q3 2026, <strong>₦574.2 Billion</strong> in federal allocations went to Katsina&apos;s 34 Local Government Councils. Yet <strong>0 out of 34 councils publish quarterly budgets online</strong>.
             </p>
 
-            <select
-              value={myLgaName}
-              onChange={(e) => {
-                haptics.select();
-                setMyLgaName(e.target.value);
-              }}
-              className="mt-3 w-full rounded-xl border-2 border-[#008751]/40 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:border-[#008751] focus:outline-none dark:border-white/[0.12] dark:bg-[#161922] dark:text-white"
-            >
-              {[...LEDGER_DATA.lgas]
-                .sort((a, b) => a.name.localeCompare(b.name))
-                .map((l) => (
-                  <option key={l.name} value={l.name}>
-                    {l.name} LGA ({l.zone} · {l.wards} wards)
-                  </option>
-                ))}
-            </select>
-
-            <div className="mt-3 grid grid-cols-2 gap-3 rounded-2xl border border-emerald-100 bg-[#f7fbf8] p-3.5 dark:border-white/[0.08] dark:bg-[#161922]">
-              <div>
-                <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">38-Month Abuja Inflow</div>
-                <div className="font-mono-num mt-0.5 text-xl font-extrabold text-[#006b3f] dark:text-emerald-300">
-                  {formatMoneyBn(myLga.cum_38m_net_bn, currencyMode, fxRate)}
-                </div>
+            <div className="mt-3 space-y-2 rounded-2xl border border-emerald-100 bg-[#f7fbf8] p-3.5 text-xs text-slate-700 dark:border-white/[0.08] dark:bg-[#161922] dark:text-slate-300">
+              <div className="flex items-start gap-2">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#008751] text-[10px] font-bold text-white">1</span>
+                <span><strong>Check your council&apos;s numbers:</strong> Use the prominent tracker at the top to see inflows and projects in your LGA.</span>
               </div>
-              <div>
-                <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Recent Monthly Avg (25–26)</div>
-                <div className="font-mono-num mt-0.5 text-xl font-extrabold text-slate-900 dark:text-white">
-                  ₦{myLga.avg_monthly_25_26_m}M<span className="text-xs font-normal text-slate-500">/mo</span>
-                </div>
+              <div className="flex items-start gap-2">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#008751] text-[10px] font-bold text-white">2</span>
+                <span><strong>Share with neighbors:</strong> Copy your council&apos;s direct link on WhatsApp and social media.</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#008751] text-[10px] font-bold text-white">3</span>
+                <span><strong>Submit an FOI request:</strong> Under Nigeria&apos;s FOI Act 2011, your council has 7 days to provide records of contracts awarded in your ward.</span>
               </div>
             </div>
-
-            <p className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-              <strong>{myLga.name} LGA</strong> ({myLga.wards} wards) also got a floor of <strong>₦{myLga.cdp_phase1_m}M</strong> in Phase 1 Ward CDP grants. Tracked projects here: <em>{myLga.key_projects.slice(0, 3).join(', ')}</em>.
-            </p>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-100 pt-2.5 dark:border-white/[0.08]">
-            <SourcePills ids={myLga.source_ids.slice(0, 2)} compact />
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-100 pt-3 dark:border-white/[0.08]">
             <button
+              type="button"
+              onClick={() => {
+                haptics.tap();
+                const el = document.getElementById('check-my-lga');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="touch-press inline-flex items-center gap-1.5 rounded-xl bg-[#008751] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#006b3f]"
+            >
+              <span>Check {myLga.name} Inflows &amp; Projects</span>
+              <ChevronUp className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 haptics.select();
                 onNavigateTab('lgas');
               }}
               className="touch-press inline-flex items-center gap-1 text-xs font-bold text-[#008751] hover:underline dark:text-emerald-300"
             >
-              See all 31 months for {myLga.name} <ArrowRight className="h-3.5 w-3.5" />
+              <span>Explore all 34 LGAs</span> <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>

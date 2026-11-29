@@ -3,6 +3,8 @@
  * Fires non-blocking events to /api/track (backed by EagleEye Supabase).
  */
 
+import { getCachedPreciseGeo } from './geoPrecision';
+
 const SESSION_STORAGE_KEY = 'kudinkatsina-visitor-sid';
 
 function getSessionId(): string {
@@ -58,6 +60,8 @@ export function trackEvent(
     tz = '';
   }
 
+  const preciseGeo = getCachedPreciseGeo();
+
   const payload = {
     session_id: getSessionId(),
     event_type: eventType,
@@ -67,6 +71,15 @@ export function trackEvent(
     referrer: (document.referrer || '').slice(0, 200),
     viewport: `${window.innerWidth}x${window.innerHeight}`,
     timezone: tz.slice(0, 64),
+    precise_geo: preciseGeo
+      ? {
+          city: preciseGeo.city,
+          region: preciseGeo.region,
+          country: preciseGeo.country,
+          lat: preciseGeo.lat,
+          lng: preciseGeo.lng,
+        }
+      : undefined,
   };
 
   try {

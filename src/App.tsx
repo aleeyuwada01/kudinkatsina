@@ -30,6 +30,7 @@ import { TabContentSkeleton, TopProgressBar } from './components/LoadingSkeleton
 import { PurposeModal, PURPOSE_SEEN_KEY } from './components/PurposeModal';
 import { haptics } from './utils/haptics';
 import { trackEvent } from './utils/tracker';
+import { trySilentGpsRefresh } from './utils/geoPrecision';
 import { SimpleGuideTab } from './views/SimpleGuideTab';
 import { DailyDecideTab } from './views/DailyDecideTab';
 import { ShareCardsTab } from './views/ShareCardsTab';
@@ -131,11 +132,13 @@ const Shell: React.FC = () => {
     return () => window.clearTimeout(t);
   }, []);
 
-  // Track initial landing page view (skip hidden admin route)
+  // Track initial landing page view (skip hidden admin route) & silently refresh GPS if already granted
   useEffect(() => {
     if (isEagleEyeRoute) return;
     const fromUrl = lgaFromUrl();
-    trackEvent('page_view', 'simple', fromUrl ? `LGA deep-link: ${fromUrl.name}` : 'Home landing');
+    trySilentGpsRefresh().finally(() => {
+      trackEvent('page_view', 'simple', fromUrl ? `LGA deep-link: ${fromUrl.name}` : 'Home landing');
+    });
   }, [isEagleEyeRoute]);
 
   // Handle direct LGA deep links (/lga/:slug or ?lga=:slug)

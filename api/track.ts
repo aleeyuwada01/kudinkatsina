@@ -21,9 +21,23 @@ interface GeoResult {
   city: string;
   lat: number | null;
   lng: number | null;
+  precision: 'gps' | 'ip_specific' | 'isp_gateway' | 'fallback';
 }
 
-// Warm-instance in-memory IP geo cache (zero latency on repeat events from same visitor)
+// Known Nigerian mobile carrier CGNAT hubs (MTN/Airtel/Glo/9mobile route Katsina SIMs here)
+const NG_CARRIER_HUBS = new Set([
+  'lagos',
+  'ikeja',
+  'victoria island',
+  'lekki',
+  'abuja',
+  'garki',
+  'wuse',
+  'unknown',
+  '',
+]);
+
+// Warm-instance in-memory IP geo cache (0ms latency on repeat events from same visitor)
 const geoCache = new Map<string, GeoResult>();
 
 function getHeader(req: ApiRequest, name: string): string {
@@ -63,64 +77,157 @@ function isPrivateIp(ip: string): boolean {
   return false;
 }
 
-async function resolveGeo(req: ApiRequest, ip: string, tzHint: string): Promise<GeoResult> {
-  // 1. Primary: Vercel Edge & Cloudflare native geolocation headers (0ms)
+async function fetchJsonWithTimeout(url: string, timeoutMs = 1300): Promise<Record<string, unknown> | null> {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    const resp = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!resp.ok) return null;
+    return (await resp.json()) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveGeo(
+  req: ApiRequest,
+  ip: string,
+  tzHint: string,
+  preciseGeoBody: unknown
+): Promise<GeoResult> {
+  // 1. GOLD STANDARD: Client GPS coordinates (exact to ~15m, bypasses MTN/Airtel Lagos/Abuja NAT!)
+  if (preciseGeoBody && typeof preciseGeoBody === 'object') {
+    const pg = preciseGeoBody as Record<string, unknown>;
+    const lat = Number(pg.lat);
+    const lng = Number(pg.lng);
+    if (
+      Number.isFinite(lat) &&
+      Number.isFinite(lng) &&
+      lat >= -90 &&
+      lat <= 90 &&
+      lng >= -180 &&
+      lng <= 180
+    ) {
+      const rawRegion = String(pg.region || 'Katsina State').trim();
+      const region = rawRegion.includes('(GPS)') ? rawRegion : `${rawRegion} (GPS)`;
+      return {
+        country: String(pg.country || 'NG').trim() || 'NG',
+        region,
+        city: String(pg.city || 'GPS Pin').trim() || 'GPS Pin',
+        lat,
+        lng,
+        precision: 'gps',
+      };
+    }
+  }
+
+  // 2. Edge Headers (Vercel / Cloudflare)
   const hdrCountry = (getHeader(req, 'x-vercel-ip-country') || getHeader(req, 'cf-ipcountry') || '').trim();
   const hdrRegion = safeDecode(getHeader(req, 'x-vercel-ip-country-region') || getHeader(req, 'cf-region') || '');
   const hdrCity = safeDecode(getHeader(req, 'x-vercel-ip-city') || getHeader(req, 'cf-ipcity') || '');
   const hdrLat = parseFloat(getHeader(req, 'x-vercel-ip-latitude') || getHeader(req, 'cf-iplatitude'));
   const hdrLng = parseFloat(getHeader(req, 'x-vercel-ip-longitude') || getHeader(req, 'cf-iplongitude'));
 
-  if (hdrCountry && hdrCity) {
+  const isNgHub =
+    (!hdrCountry || hdrCountry.toUpperCase() === 'NG') &&
+    NG_CARRIER_HUBS.has(hdrCity.toLowerCase());
+
+  // If Edge already gave a specific non-carrier-hub city, return immediately (0ms)
+  if (hdrCountry && hdrCity && !isNgHub) {
     return {
       country: hdrCountry,
       region: hdrRegion,
       city: hdrCity,
       lat: Number.isFinite(hdrLat) ? hdrLat : null,
       lng: Number.isFinite(hdrLng) ? hdrLng : null,
+      precision: 'ip_specific',
     };
   }
 
-  // 2. Fallback: Fast cached GeoJS lookup for public IPs missing city/coords
+  // 3. Multi-Provider IP Consensus for Nigerian carrier-hub IPs or missing cities
   if (!isPrivateIp(ip)) {
     const cached = geoCache.get(ip);
     if (cached) return cached;
 
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 1400);
-      const r = await fetch(`https://get.geojs.io/v1/ip/geo/${encodeURIComponent(ip)}.json`, {
-        signal: ctrl.signal,
-      });
-      clearTimeout(timer);
-      if (r.ok) {
-        const g = (await r.json()) as Record<string, string>;
-        const lat = parseFloat(g.latitude || '');
-        const lng = parseFloat(g.longitude || '');
-        const resolved: GeoResult = {
-          country: (g.country_code || hdrCountry || 'Unknown').trim(),
-          region: (g.region || hdrRegion || '').trim(),
-          city: (g.city || hdrCity || 'Unknown').trim(),
-          lat: Number.isFinite(lat) ? lat : Number.isFinite(hdrLat) ? hdrLat : null,
-          lng: Number.isFinite(lng) ? lng : Number.isFinite(hdrLng) ? hdrLng : null,
-        };
-        if (geoCache.size > 500) geoCache.clear();
-        geoCache.set(ip, resolved);
-        return resolved;
+    const [ipwho, geojs] = await Promise.all([
+      fetchJsonWithTimeout(`https://ipwho.is/${encodeURIComponent(ip)}`),
+      fetchJsonWithTimeout(`https://get.geojs.io/v1/ip/geo/${encodeURIComponent(ip)}.json`),
+    ]);
+
+    const candidates: GeoResult[] = [];
+    if (ipwho && ipwho.success !== false) {
+      const cCity = String(ipwho.city || '').trim();
+      const cCountry = String(ipwho.country_code || hdrCountry || '').trim();
+      const cRegion = String(ipwho.region || '').trim();
+      const cLat = Number(ipwho.latitude);
+      const cLng = Number(ipwho.longitude);
+      if (cCity) {
+        candidates.push({
+          country: cCountry || 'NG',
+          region: cRegion,
+          city: cCity,
+          lat: Number.isFinite(cLat) ? cLat : null,
+          lng: Number.isFinite(cLng) ? cLng : null,
+          precision: NG_CARRIER_HUBS.has(cCity.toLowerCase()) ? 'isp_gateway' : 'ip_specific',
+        });
       }
-    } catch {
-      // Ignore geo fallback timeout
+    }
+    if (geojs) {
+      const cCity = String(geojs.city || '').trim();
+      const cCountry = String(geojs.country_code || hdrCountry || '').trim();
+      const cRegion = String(geojs.region || '').trim();
+      const cLat = parseFloat(String(geojs.latitude || ''));
+      const cLng = parseFloat(String(geojs.longitude || ''));
+      if (cCity) {
+        candidates.push({
+          country: cCountry || 'NG',
+          region: cRegion,
+          city: cCity,
+          lat: Number.isFinite(cLat) ? cLat : null,
+          lng: Number.isFinite(cLng) ? cLng : null,
+          precision: NG_CARRIER_HUBS.has(cCity.toLowerCase()) ? 'isp_gateway' : 'ip_specific',
+        });
+      }
+    }
+
+    // Prefer any specific non-carrier-hub city (e.g. Katsina / Kano / Kaduna over Lagos/Abuja)
+    const specific = candidates.find((c) => c.precision === 'ip_specific');
+    const chosen = specific || candidates[0];
+    if (chosen) {
+      const finalGeo: GeoResult =
+        chosen.precision === 'isp_gateway'
+          ? {
+              ...chosen,
+              region: chosen.region ? `${chosen.region} (ISP Gateway)` : 'ISP Gateway',
+            }
+          : chosen;
+      if (geoCache.size > 500) geoCache.clear();
+      geoCache.set(ip, finalGeo);
+      return finalGeo;
     }
   }
 
-  // 3. Graceful fallback using any available header or timezone clue
-  const fallbackCity = hdrCity || (tzHint.includes('/') ? tzHint.split('/').pop()?.replace(/_/g, ' ') || 'Unknown' : 'Unknown');
+  // 4. Fallback to edge header (explicitly tagged if NG carrier hub) or timezone clue
+  if (hdrCountry && hdrCity) {
+    return {
+      country: hdrCountry,
+      region: isNgHub ? `${hdrRegion || hdrCity} (ISP Gateway)` : hdrRegion,
+      city: hdrCity,
+      lat: Number.isFinite(hdrLat) ? hdrLat : null,
+      lng: Number.isFinite(hdrLng) ? hdrLng : null,
+      precision: isNgHub ? 'isp_gateway' : 'ip_specific',
+    };
+  }
+
+  const fallbackCity = tzHint.includes('/') ? tzHint.split('/').pop()?.replace(/_/g, ' ') || 'Unknown' : 'Unknown';
   return {
     country: hdrCountry || (tzHint === 'Africa/Lagos' ? 'NG' : 'Unknown'),
-    region: hdrRegion || '',
+    region: tzHint === 'Africa/Lagos' ? 'ISP Gateway' : hdrRegion,
     city: fallbackCity,
     lat: Number.isFinite(hdrLat) ? hdrLat : null,
     lng: Number.isFinite(hdrLng) ? hdrLng : null,
+    precision: 'fallback',
   };
 }
 
@@ -146,7 +253,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   try {
     if (typeof req.body === 'string') {
       body = JSON.parse(req.body || '{}');
-    } else if (req.body && typeof (req.body as { toString?: unknown }).toString === 'function' && !('session_id' in (req.body as object)) && !('event_type' in (req.body as object))) {
+    } else if (
+      req.body &&
+      typeof (req.body as { toString?: unknown }).toString === 'function' &&
+      !('session_id' in (req.body as object)) &&
+      !('event_type' in (req.body as object))
+    ) {
       const asStr = String(req.body);
       body = asStr.startsWith('{') ? JSON.parse(asStr) : ((req.body as Record<string, unknown>) || {});
     } else {
@@ -165,7 +277,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     .digest('hex')
     .slice(0, 16);
 
-  const geo = await resolveGeo(req, forwarded, String(body.timezone || ''));
+  const geo = await resolveGeo(req, forwarded, String(body.timezone || ''), body.precise_geo);
 
   const row = {
     session_id: String(body.session_id || 'anon').slice(0, 64),
@@ -202,7 +314,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       return;
     }
 
-    res.status(200).json({ ok: true, stored: true, geo: { city: row.city, region: row.region, country: row.country } });
+    res.status(200).json({
+      ok: true,
+      stored: true,
+      geo: { city: row.city, region: row.region, country: row.country, precision: geo.precision },
+    });
   } catch {
     res.status(200).json({ ok: false, stored: false });
   }

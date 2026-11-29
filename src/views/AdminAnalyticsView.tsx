@@ -719,7 +719,7 @@ export const AdminAnalyticsView: React.FC<{ onExit: () => void }> = ({ onExit })
                   Top Visitor Cities (Geo)
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Real-time geolocation captured via Vercel Edge + GeoJS fallback
+                  Exact GPS (34 Katsina LGAs) + Multi-Provider IP Consensus (flags Lagos/Abuja ISP Gateways)
                 </p>
               </div>
               <Globe2 className="h-4 w-4 text-amber-500" />
@@ -744,14 +744,27 @@ export const AdminAnalyticsView: React.FC<{ onExit: () => void }> = ({ onExit })
               {(data?.topLocations || []).length === 0 ? (
                 <div className="py-8 text-center text-xs text-slate-500">No cities yet.</div>
               ) : (
-                (data?.topLocations || []).slice(0, 10).map((loc) => (
+                (data?.topLocations || []).slice(0, 10).map((loc) => {
+                  const isGps = (loc.region || '').includes('(GPS)');
+                  const isGateway = (loc.region || '').includes('ISP Gateway');
+                  return (
                   <div
                     key={`${loc.country}-${loc.city}`}
                     className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50/70 px-3 py-2 text-xs dark:border-white/[0.07] dark:bg-white/[0.03]"
                   >
                     <div className="min-w-0">
-                      <div className="truncate font-bold text-slate-900 dark:text-white">
-                        {loc.city}, {loc.country}
+                      <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-900 dark:text-white">
+                        <span className="truncate">{loc.city}, {loc.country}</span>
+                        {isGps && (
+                          <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9.5px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                            GPS Exact
+                          </span>
+                        )}
+                        {isGateway && (
+                          <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-800 dark:text-amber-300">
+                            ISP Gateway
+                          </span>
+                        )}
                       </div>
                       <div className="text-[10.5px] text-slate-500">
                         {loc.region || 'Region N/A'}
@@ -775,7 +788,8 @@ export const AdminAnalyticsView: React.FC<{ onExit: () => void }> = ({ onExit })
                       {loc.count}
                     </span>
                   </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>

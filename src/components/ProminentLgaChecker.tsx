@@ -38,6 +38,7 @@ import { SourcePills } from './SourcePills';
 import { type CurrencyMode, formatMoneyBn } from '../utils/format';
 import { haptics } from '../utils/haptics';
 import { trackEvent } from '../utils/tracker';
+import { requestPreciseGpsLocation } from '../utils/geoPrecision';
 
 interface ProminentLgaCheckerProps {
   currencyMode: CurrencyMode;
@@ -72,6 +73,30 @@ export const ProminentLgaChecker: React.FC<ProminentLgaCheckerProps> = ({
   const [showFoiDraft, setShowFoiDraft] = useState(false);
   const [posterDownloading, setPosterDownloading] = useState(false);
   const [posterTheme, setPosterTheme] = useState<LgaPosterTheme>('carbon');
+  const [gpsBusy, setGpsBusy] = useState(false);
+  const [gpsStatus, setGpsStatus] = useState<string | null>(null);
+
+  const handlePinExactLga = async () => {
+    haptics.tap();
+    setGpsBusy(true);
+    setGpsStatus(null);
+    try {
+      const geo = await requestPreciseGpsLocation();
+      if (geo.lgaName) {
+        setMyLga(geo.lgaName);
+        trackEvent('lga_check', 'lgas', `${geo.lgaName} (GPS Pin)`);
+        setGpsStatus(isHa ? `An gano: ${geo.lgaName} LGA (GPS)` : `Pinned: ${geo.lgaName} LGA (±${geo.accuracyMeters}m GPS)`);
+      } else {
+        trackEvent('lga_check', 'lgas', `GPS: ${geo.city}, ${geo.country}`);
+        setGpsStatus(isHa ? `Wurinka: ${geo.city}, ${geo.country}` : `Pinned: ${geo.city}, ${geo.country} (GPS)`);
+      }
+      haptics.success();
+    } catch {
+      setGpsStatus(isHa ? 'An ƙi izinin GPS — zaɓi LGA da hannu.' : 'Location permission declined — pick your LGA below.');
+    } finally {
+      setGpsBusy(false);
+    }
+  };
 
   const insight: LgaInsight = useMemo(() => buildLgaInsight(lga), [lga]);
   const isHa = lang === 'ha';
@@ -209,7 +234,24 @@ export const ProminentLgaChecker: React.FC<ProminentLgaCheckerProps> = ({
             </select>
             <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
           </div>
+          <button
+            type="button"
+            disabled={gpsBusy}
+            onClick={handlePinExactLga}
+            title="Use exact phone GPS to auto-detect your Katsina LGA"
+            className="touch-press inline-flex shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-[#008751]/40 bg-emerald-50 px-3.5 py-3 text-xs font-bold text-[#006b3f] hover:bg-emerald-100 disabled:opacity-60 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+          >
+            <MapPin className={`h-4 w-4 ${gpsBusy ? 'animate-bounce' : ''}`} />
+            <span>{gpsBusy ? (isHa ? 'Ana bincike...' : 'Locating...') : isHa ? 'Gano LGA Ta (GPS)' : 'Pin My Exact LGA'}</span>
+          </button>
         </div>
+
+        {gpsStatus && (
+          <div className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/12 px-2.5 py-1 text-[11px] font-semibold text-[#006b3f] dark:text-emerald-300">
+            <MapPin className="h-3 w-3" />
+            <span>{gpsStatus}</span>
+          </div>
+        )}
 
         {/* Quick Click Pills for Popular / Key LGAs */}
         <div className="flex flex-wrap items-center gap-1.5 pt-1">

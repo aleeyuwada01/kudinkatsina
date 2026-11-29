@@ -6,8 +6,10 @@ import {
   CheckCircle2,
   Coins,
   Compass,
+  Flame,
   Gamepad2,
   HelpCircle,
+  Landmark,
   Lightbulb,
   RotateCcw,
   Sparkles,
@@ -27,6 +29,80 @@ interface FeynmanGameTabProps {
   onNavigateTab?: (tab: string) => void;
 }
 
+const BUCKET_SLICES = [
+  {
+    id: 'state-faac',
+    naira: '₦40',
+    pct: 40,
+    color: 'bg-[#008751]',
+    labelEn: 'State FAAC (Abuja)',
+    labelHa: 'FAAC na Jiha (Abuja)',
+    tipEn: '₦851.77B from Abuja federation sharing — the biggest pipe into Katsina State.',
+    tipHa: '₦851.77B daga asusun tarayya na Abuja — babban bututun kuɗin Jihar Katsina.',
+  },
+  {
+    id: 'lga-faac',
+    naira: '₦27',
+    pct: 27,
+    color: 'bg-emerald-500',
+    labelEn: '34-LGA FAAC',
+    labelHa: 'FAAC na LGAs 34',
+    tipEn: '₦574.16B meant for Katsina’s 34 Local Governments (0/34 publish quarterly budgets online yet).',
+    tipHa: '₦574.16B na Ƙananan Hukumomi 34 (amma 0/34 ne ke wallafa kasafi a yanar gizo).',
+  },
+  {
+    id: 'grants',
+    naira: '₦25',
+    pct: 25,
+    color: 'bg-sky-500',
+    labelEn: 'Grants & Balances',
+    labelHa: 'Tallafi & Ragowa',
+    tipEn: '₦518.15B from development grants, loans, and opening cash balances.',
+    tipHa: '₦518.15B daga tallafi, lamuni, da ragowar kuɗin asusun shekarar baya.',
+  },
+  {
+    id: 'igr',
+    naira: '₦8',
+    pct: 8,
+    color: 'bg-amber-500',
+    labelEn: 'Katsina IGR',
+    labelHa: 'Harajin IGR',
+    tipEn: '₦160.52B raised inside Katsina from local taxes & markets (tripled under cashless reform!).',
+    tipHa: '₦160.52B harajin cikin gida (ya ninka sau uku saboda tsarin biyan kuɗi na zamani!).',
+  },
+];
+
+function getKatsinaRank(solvedCount: number, isHa: boolean) {
+  if (solvedCount >= 8) {
+    return {
+      title: isHa ? 'Sarkin Gaskiya 🏆' : 'Sarkin Gaskiya · Master Auditor 🏆',
+      badge: 'bg-amber-500/20 text-amber-800 border-amber-400/50 dark:text-amber-300',
+    };
+  }
+  if (solvedCount >= 6) {
+    return {
+      title: isHa ? 'Wakilin Mazaba' : 'Wakilin Mazaba · Ward Champion',
+      badge: 'bg-emerald-500/20 text-[#006b3f] border-emerald-500/40 dark:text-emerald-300',
+    };
+  }
+  if (solvedCount >= 4) {
+    return {
+      title: isHa ? 'Gwarzon Gobarau' : 'Gwarzon Gobarau · Watchkeeper',
+      badge: 'bg-sky-500/15 text-sky-800 border-sky-400/40 dark:text-sky-300',
+    };
+  }
+  if (solvedCount >= 2) {
+    return {
+      title: isHa ? 'Mai Bincike' : 'Mai Bincike · Kofar Soro Scout',
+      badge: 'bg-amber-500/15 text-amber-900 border-amber-500/30 dark:text-amber-200',
+    };
+  }
+  return {
+    title: isHa ? 'Ɗan Koyo' : 'Ɗan Koyo · Katsina Explorer',
+    badge: 'bg-slate-100 text-slate-700 border-slate-300/60 dark:bg-white/10 dark:text-slate-200 dark:border-white/15',
+  };
+}
+
 export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab }) => {
   const { isDark } = useTheme();
   const [lang, setLang] = useState<'en' | 'ha'>('en');
@@ -34,6 +110,9 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [activeLetter, setActiveLetter] = useState<string>('A');
+  const [streak, setStreak] = useState(0);
+  const [celebrateTick, setCelebrateTick] = useState(0);
+  const [activeSliceId, setActiveSliceId] = useState<string>('state-faac');
 
   const isHa = lang === 'ha';
   const station = FEYNMAN_STATIONS[activeIndex];
@@ -41,6 +120,12 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
   const isCorrect = chosenOpt === station.quiz.correctIndex;
   const totalCoins = completedIds.length * 100;
   const allComplete = completedIds.length === FEYNMAN_STATIONS.length;
+  const rank = getKatsinaRank(completedIds.length, isHa);
+
+  const activeSlice = useMemo(
+    () => BUCKET_SLICES.find((s) => s.id === activeSliceId) ?? BUCKET_SLICES[0],
+    [activeSliceId]
+  );
 
   const activeAz = useMemo(
     () => FEYNMAN_AZ_GLOSSARY.find((item) => item.letter === activeLetter) ?? FEYNMAN_AZ_GLOSSARY[0],
@@ -54,13 +139,19 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
   };
 
   const handleAnswer = (optIdx: number) => {
+    const alreadySolved = completedIds.includes(station.id);
     setSelectedAnswers((prev) => ({ ...prev, [station.id]: optIdx }));
     if (optIdx === station.quiz.correctIndex) {
       haptics.success();
-      setCompletedIds((prev) => (prev.includes(station.id) ? prev : [...prev, station.id]));
+      if (!alreadySolved) {
+        setCompletedIds((prev) => [...prev, station.id]);
+        setStreak((s) => s + 1);
+        setCelebrateTick((t) => t + 1);
+      }
       trackEvent('feynman_quiz', 'learn', `Solved ${station.id} (${station.letters})`);
     } else {
       haptics.tap();
+      if (!alreadySolved) setStreak(0);
     }
   };
 
@@ -69,38 +160,61 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     setActiveIndex(0);
     setCompletedIds([]);
     setSelectedAnswers({});
+    setStreak(0);
   };
 
   return (
     <div className="animate-tab-in space-y-5">
-      {/* GAME HEADER & SCOREBOARD HUD (Compact for 320px+) */}
-      <section className="civic-card rounded-2xl p-4 sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* KATSINA HERITAGE GAME HEADER & SCOREBOARD HUD */}
+      <section className="civic-card relative overflow-hidden rounded-2xl p-4 sm:p-5">
+        {/* Subtle Hausa Terracotta-Gold-Emerald Cultural Top Ribbon */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#b45309] via-[#fbbf24] to-[#008751]"
+        />
+
+        <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10.5px] font-bold text-[#006b3f] dark:text-emerald-300">
-              <Gamepad2 className="h-3.5 w-3.5" />
-              <span>{isHa ? 'Wasan Koyo A–Z (Hanyar Feynman)' : 'Interactive 3D Feynman Method · A to Z'}</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10.5px] font-bold text-amber-800 dark:text-amber-300">
+                <Landmark className="h-3.5 w-3.5" />
+                <span>{isHa ? 'Al’adar Katsina · Hasumiyar Gobarau' : 'Katsina Heritage · Gobarau Minaret 3D'}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10.5px] font-bold text-[#006b3f] dark:text-emerald-300">
+                <Gamepad2 className="h-3 w-3" />
+                <span>{isHa ? 'Hanyar Feynman A–Z' : 'Feynman A–Z'}</span>
+              </span>
             </div>
+
             <h1 className="font-editorial mt-1.5 text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl dark:text-white">
               {isHa
-                ? 'Tafiyar Naira 3D — Fahimci Tiriliyan ₦2.10 Cikin Sauƙi'
-                : 'The 3D Katsina Money Road — Understand ₦2.10T Like a Game'}
+                ? 'Tafiyar Gobarau 3D — Fahimci Kuɗin Katsina (₦2.10T)'
+                : 'The Gobarau Money Road — Play & Master Katsina’s ₦2.10T'}
             </h1>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
               {isHa
-                ? 'Tuƙa motar Naira ta 3D daga Abuja har zuwa mazabarka. Kowane tasha yana bayani a sauƙaƙe kamar ga yaro ɗan shekara 10.'
-                : 'Drive the 3D Naira Explorer Truck from Abuja all the way to your street. Every stop uses the Feynman Method — simple everyday analogies anyone (even a 10-year-old) can grasp in 60 seconds.'}
+                ? 'Tuƙa motar Naira ta wuce Kofar Soro, Gidajen Tubali, da Hasumiyar Gobarau (1348). Kowane tasha yana bayani a sauƙaƙe kamar ga yaro.'
+                : 'Drive past Kofar Soro Gate, Hausa Tubali homes, Durbar flags & the 1348 Gobarau Minaret. Every stop breaks down public money with kid-simple analogies and coins.'}
             </p>
           </div>
 
-          {/* Right HUD Controls */}
+          {/* Right HUD: Rank + Coins + Streak + Language */}
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/12 px-3 py-1.5">
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/15 px-2.5 py-1.5">
               <Coins className="h-4 w-4 text-amber-500" />
-              <span className="font-mono-num text-xs font-extrabold text-amber-800 dark:text-amber-300">
-                {totalCoins} / 800
+              <span className="font-mono-num text-xs font-extrabold text-amber-900 dark:text-amber-300">
+                {totalCoins}/800
               </span>
             </div>
+
+            {streak > 0 && (
+              <div className="inline-flex items-center gap-1 rounded-xl border border-orange-400/40 bg-orange-500/15 px-2.5 py-1.5">
+                <Flame className="h-3.5 w-3.5 text-orange-500" />
+                <span className="font-mono-num text-xs font-extrabold text-orange-800 dark:text-orange-300">
+                  x{streak}
+                </span>
+              </div>
+            )}
 
             <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-0.5 text-[11px] dark:border-white/10 dark:bg-white/[0.05]">
               <button
@@ -115,7 +229,7 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
                     : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
-                English
+                EN
               </button>
               <button
                 type="button"
@@ -146,28 +260,31 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
           </div>
         </div>
 
-        {/* Road Progress Bar */}
-        <div className="mt-3.5">
-          <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-            <span>
-              {isHa ? `Tasha ${activeIndex + 1} cikin 8 (${station.letters})` : `Stop ${activeIndex + 1} of 8 (${station.letters})`}
+        {/* Katsina Citizen Rank & Road Progress */}
+        <div className="mt-3.5 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold">
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold ${rank.badge}`}>
+              <Award className="h-3 w-3" />
+              {rank.title}
             </span>
-            <span className="text-[#008751] dark:text-emerald-400">
-              {completedIds.length}/8 {isHa ? 'An Kammala' : 'Badges Unlocked'}
+            <span className="text-slate-500 dark:text-slate-400">
+              {isHa ? `Tasha ${activeIndex + 1}/8` : `Landmark ${activeIndex + 1}/8`} ·{' '}
+              <strong className="text-[#008751] dark:text-emerald-400">{completedIds.length}/8</strong>
             </span>
           </div>
+
           <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#008751] to-emerald-400 transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-[#b45309] via-[#fbbf24] to-[#008751] transition-all duration-500"
               style={{ width: `${((activeIndex + 1) / FEYNMAN_STATIONS.length) * 100}%` }}
             />
           </div>
         </div>
       </section>
 
-      {/* MAIN 3D GAME VIEWPORT + ACTIVE STATION FEYNMAN CARD */}
+      {/* MAIN 3D KATSINA HERITAGE VIEWPORT + STATION FEYNMAN CARD */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left/Top: Three.js 3D Road Canvas + Drive Controls */}
+        {/* Left/Top: 3D Katsina World + Drive Controls + Interactive ₦100 Bucket */}
         <div className="space-y-3 lg:col-span-7">
           <MoneyJourney3D
             stations={FEYNMAN_STATIONS}
@@ -175,6 +292,8 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
             completedIds={completedIds}
             onSelectStation={handleSelectStation}
             isDark={isDark}
+            celebrateTick={celebrateTick}
+            landmarkLabel={isHa ? station.heritageTagHa : station.heritageTagEn}
           />
 
           {/* Tactile Drive Controls */}
@@ -186,14 +305,14 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
               className="touch-press inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 disabled:opacity-40 dark:border-white/10 dark:bg-[#111318] dark:text-slate-200"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>{isHa ? 'Tashar Baya' : 'Previous Stop'}</span>
+              <span>{isHa ? 'Tashar Baya' : 'Previous'}</span>
             </button>
 
             <button
               type="button"
               disabled={activeIndex === FEYNMAN_STATIONS.length - 1}
               onClick={() => handleSelectStation(activeIndex + 1)}
-              className="touch-press inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#008751] px-3 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#006b3f] disabled:opacity-40"
+              className="touch-press inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#008751] to-emerald-600 px-3 py-2.5 text-xs font-bold text-white shadow-xs hover:brightness-105 disabled:opacity-40"
             >
               <span>{isHa ? 'Tuƙa Gaba' : 'Drive Next Stop'}</span>
               <ArrowRight className="h-4 w-4" />
@@ -212,7 +331,7 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
                   onClick={() => handleSelectStation(idx)}
                   className={`touch-press inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${
                     isAct
-                      ? 'border-[#008751] bg-[#008751] text-white'
+                      ? 'border-amber-500 bg-amber-500 text-slate-950 shadow-xs'
                       : isDone
                         ? 'border-emerald-500/40 bg-emerald-500/12 text-[#006b3f] dark:text-emerald-300'
                         : 'border-slate-200 bg-white text-slate-600 dark:border-white/10 dark:bg-[#111318] dark:text-slate-300'
@@ -228,16 +347,59 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
               );
             })}
           </div>
+
+          {/* Interactive Mini-Toy: Katsina's ₦2.10T Shrunk to a ₦100 Note */}
+          <div className="civic-card rounded-2xl p-3.5">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold text-slate-800 dark:text-slate-100">
+                {isHa ? 'Danna Ka Ga Yadda ₦2.10T Ya Zama ₦100:' : 'Tap to Split Katsina’s ₦2.10T into One ₦100 Note:'}
+              </span>
+              <span className="font-mono-num text-[10.5px] font-bold text-amber-700 dark:text-amber-300">
+                {activeSlice.naira} / ₦100
+              </span>
+            </div>
+
+            <div className="flex h-8 w-full overflow-hidden rounded-xl border border-slate-200/80 dark:border-white/10">
+              {BUCKET_SLICES.map((sl) => {
+                const isSelected = sl.id === activeSlice.id;
+                return (
+                  <button
+                    key={sl.id}
+                    type="button"
+                    onClick={() => {
+                      haptics.tap();
+                      setActiveSliceId(sl.id);
+                    }}
+                    style={{ width: `${sl.pct}%` }}
+                    className={`${sl.color} flex items-center justify-center font-mono-num text-[10.5px] font-extrabold text-white transition ${
+                      isSelected ? 'ring-2 ring-inset ring-white brightness-110' : 'opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    {sl.naira}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-2 rounded-lg bg-slate-50 px-2.5 py-2 text-[11.5px] text-slate-700 dark:bg-white/[0.04] dark:text-slate-200">
+              <strong className="text-slate-950 dark:text-white">
+                {isHa ? activeSlice.labelHa : activeSlice.labelEn} ({activeSlice.naira}):
+              </strong>{' '}
+              {isHa ? activeSlice.tipHa : activeSlice.tipEn}
+            </div>
+          </div>
         </div>
 
         {/* Right/Bottom: Active Station Feynman Explanation & Mini-Quiz */}
         <div className="civic-card flex flex-col justify-between space-y-4 rounded-2xl p-4 sm:p-5 lg:col-span-5">
           <div className="space-y-3.5">
+            {/* Cultural Landmark + Stat Header */}
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono-num rounded-lg bg-emerald-500/15 px-2.5 py-1 text-[10.5px] font-bold text-[#006b3f] dark:text-emerald-300">
-                {station.badgeText} · {station.letters}
+              <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2.5 py-1 text-[10.5px] font-bold text-amber-900 dark:text-amber-300">
+                <Landmark className="h-3 w-3" />
+                <span>{isHa ? station.heritageTagHa : station.heritageTagEn}</span>
               </span>
-              <span className="font-mono-num text-xs font-extrabold text-slate-900 dark:text-emerald-300">
+              <span className="font-mono-num text-xs font-extrabold text-[#006b3f] dark:text-emerald-300">
                 {station.headlineStat}
               </span>
             </div>
@@ -247,7 +409,7 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
             </h2>
 
             {/* Step 1: Feynman Everyday Analogy */}
-            <div className="rounded-xl border border-emerald-500/25 bg-emerald-50/70 p-3.5 dark:bg-emerald-500/10">
+            <div className="rounded-xl border border-emerald-500/25 bg-emerald-50/75 p-3.5 dark:bg-emerald-500/10">
               <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[#006b3f] dark:text-emerald-300">
                 <Lightbulb className="h-3.5 w-3.5" />
                 <span>{isHa ? 'Bayani Mai Sauƙi (Kamar Ga Yaro)' : 'Feynman Simple Analogy'}</span>
@@ -277,15 +439,15 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
             </div>
 
             {/* Step 4: Quick Coin Mini-Quiz */}
-            <div className="rounded-xl border border-amber-500/30 bg-amber-50/70 p-3.5 dark:bg-amber-950/20">
+            <div className="rounded-xl border border-amber-500/35 bg-amber-50/75 p-3.5 dark:bg-amber-950/20">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-800 dark:text-amber-300">
                   <HelpCircle className="h-3.5 w-3.5" />
-                  <span>{isHa ? 'Tambayar Wasa (+100 Coins)' : 'Quick Check (+100 Coins)'}</span>
+                  <span>{isHa ? 'Tambayar Wasa (+100 Coins)' : 'Landmark Challenge (+100 Coins)'}</span>
                 </span>
                 {completedIds.includes(station.id) && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                    <CheckCircle2 className="h-3 w-3" /> Unlocked
+                    <CheckCircle2 className="h-3 w-3" /> +100
                   </span>
                 )}
               </div>
@@ -300,7 +462,7 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
                   const isRightOpt = oIdx === station.quiz.correctIndex;
                   const btnClass =
                     chosenOpt === undefined
-                      ? 'border-slate-200 bg-white text-slate-800 hover:border-[#008751] dark:border-white/10 dark:bg-[#111318] dark:text-slate-100'
+                      ? 'border-slate-200 bg-white text-slate-800 hover:border-amber-500 dark:border-white/10 dark:bg-[#111318] dark:text-slate-100'
                       : isPicked && isRightOpt
                         ? 'border-emerald-500 bg-emerald-500/20 text-emerald-950 dark:text-emerald-200'
                         : isPicked && !isRightOpt
@@ -327,19 +489,31 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
 
               {chosenOpt !== undefined && (
                 <div
-                  className={`mt-2.5 rounded-lg px-2.5 py-2 text-[11.5px] font-semibold ${
+                  className={`mt-2.5 space-y-2 rounded-xl px-3 py-2.5 text-[11.5px] font-semibold ${
                     isCorrect
                       ? 'bg-emerald-500/15 text-emerald-900 dark:text-emerald-200'
                       : 'bg-rose-500/15 text-rose-900 dark:text-rose-200'
                   }`}
                 >
-                  {isCorrect
-                    ? isHa
-                      ? station.quiz.feedbackCorrectHa
-                      : station.quiz.feedbackCorrectEn
-                    : isHa
-                      ? station.quiz.feedbackWrongHa
-                      : station.quiz.feedbackWrongEn}
+                  <div>
+                    {isCorrect
+                      ? isHa
+                        ? station.quiz.feedbackCorrectHa
+                        : station.quiz.feedbackCorrectEn
+                      : isHa
+                        ? station.quiz.feedbackWrongHa
+                        : station.quiz.feedbackWrongEn}
+                  </div>
+                  {isCorrect && activeIndex < FEYNMAN_STATIONS.length - 1 && (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectStation(activeIndex + 1)}
+                      className="touch-press inline-flex items-center gap-1.5 rounded-lg bg-[#008751] px-3 py-1.5 text-[11px] font-bold text-white shadow-xs"
+                    >
+                      <span>{isHa ? 'Tuƙa Zuwa Tasha Ta Gaba' : 'Drive to Next Katsina Landmark'}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -347,17 +521,17 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
 
           {/* All 8 Stations Celebration Card */}
           {allComplete && (
-            <div className="rounded-2xl border border-emerald-400/50 bg-gradient-to-r from-[#008751] to-emerald-600 p-4 text-white shadow-md">
+            <div className="rounded-2xl border border-amber-400/50 bg-gradient-to-r from-[#008751] via-emerald-700 to-[#b45309] p-4 text-white shadow-md">
               <div className="flex items-center gap-2.5">
                 <Trophy className="h-6 w-6 shrink-0 text-amber-300" />
                 <div>
                   <div className="font-editorial text-sm font-extrabold">
-                    {isHa ? 'Gwarzon Binciken Kuɗin Katsina (800/800)!' : 'Certified Katsina Citizen Auditor (800/800)!'}
+                    {isHa ? 'Sarkin Gaskiya · Gwarzon Gobarau (800/800)!' : 'Sarkin Gaskiya · Katsina Master Auditor (800/800)!'}
                   </div>
-                  <div className="text-[11px] text-emerald-50">
+                  <div className="text-[11px] text-amber-50">
                     {isHa
-                      ? 'Yanzu za ka iya duba ƙaramar hukumarka ko tattauna da KudinKatsina AI.'
-                      : 'You mastered Katsina’s ₦2.10T public ledger from A to Z!'}
+                      ? 'Ka kammala dukkan tashoshin al’adar Katsina daga Kofar Soro zuwa Hasumiyar Gobarau!'
+                      : 'You conquered every Katsina landmark from Kofar Soro to Gobarau Minaret!'}
                   </div>
                 </div>
               </div>
@@ -401,10 +575,10 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
           </span>
         </div>
 
-        {/* 26 Alphabet Pills */}
+        {/* 26 Letter Tiles Grid */}
         <div className="mt-3.5 grid grid-cols-7 gap-1.5 sm:grid-cols-13">
           {FEYNMAN_AZ_GLOSSARY.map((item) => {
-            const active = item.letter === activeLetter;
+            const isSel = item.letter === activeAz.letter;
             return (
               <button
                 key={item.letter}
@@ -413,10 +587,10 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
                   haptics.tap();
                   setActiveLetter(item.letter);
                 }}
-                className={`touch-press flex h-9 items-center justify-center rounded-xl font-mono-num text-xs font-extrabold transition ${
-                  active
-                    ? 'bg-[#008751] text-white shadow-sm'
-                    : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#008751]/50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200'
+                className={`touch-press flex h-9 items-center justify-center rounded-xl border font-mono-num text-xs font-extrabold transition ${
+                  isSel
+                    ? 'border-[#008751] bg-[#008751] text-white shadow-xs'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-amber-500/60 dark:border-white/10 dark:bg-[#111318] dark:text-slate-200'
                 }`}
               >
                 {item.letter}
@@ -426,30 +600,30 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
         </div>
 
         {/* Active Letter Detail Card */}
-        <div className="mt-4 rounded-2xl border border-emerald-500/25 bg-[#f7fbf8] p-4 dark:border-white/10 dark:bg-[#161922]">
+        <div className="mt-4 rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-50/80 via-white to-amber-50/40 p-4 dark:from-emerald-950/25 dark:via-[#111318] dark:to-[#111318]">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#008751] font-editorial text-xl font-extrabold text-white shadow-xs">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#008751] to-[#b45309] font-mono-num text-xl font-black text-white shadow-xs">
               {activeAz.letter}
             </div>
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="font-editorial text-base font-bold text-slate-950 sm:text-lg dark:text-white">
-                  {activeAz.letter} is for {isHa ? activeAz.termHa : activeAz.termEn}
-                </h4>
-                <SourcePills ids={activeAz.sourceIds} compact />
-              </div>
-              <p className="text-xs leading-relaxed text-slate-700 sm:text-[13px] dark:text-slate-200">
+            <div className="min-w-0 flex-1">
+              <h4 className="font-editorial text-base font-extrabold text-slate-950 dark:text-white">
+                {isHa ? activeAz.termHa : activeAz.termEn}
+              </h4>
+              <p className="mt-1 text-xs leading-relaxed text-slate-700 sm:text-[13px] dark:text-slate-200">
                 <strong className="text-[#006b3f] dark:text-emerald-300">
-                  {isHa ? 'Misali Mai Sauƙi: ' : 'Simple Analogy: '}
-                </strong>
+                  {isHa ? 'Misali Mai Sauƙi:' : 'Simple Analogy:'}
+                </strong>{' '}
                 {isHa ? activeAz.analogyHa : activeAz.analogyEn}
               </p>
-              <p className="text-xs font-semibold text-slate-900 dark:text-emerald-200">
-                <strong className="text-amber-700 dark:text-amber-300">
-                  {isHa ? 'Gaskiyar Katsina: ' : 'Real Katsina Number: '}
-                </strong>
+              <p className="mt-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                <strong className="text-slate-900 dark:text-white">
+                  {isHa ? 'A Katsina:' : 'Verified Katsina Fact:'}
+                </strong>{' '}
                 {isHa ? activeAz.factHa : activeAz.factEn}
               </p>
+              <div className="mt-2.5">
+                <SourcePills ids={activeAz.sourceIds} compact />
+              </div>
             </div>
           </div>
         </div>

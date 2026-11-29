@@ -8,6 +8,10 @@ interface MoneyJourney3DProps {
   completedIds: string[];
   onSelectStation: (index: number) => void;
   isDark: boolean;
+  /** Increment whenever a quiz is solved to trigger a 3D golden coin burst */
+  celebrateTick?: number;
+  /** Current landmark label shown subtly in the 3D HUD */
+  landmarkLabel?: string;
 }
 
 type PerfTier = 'eco' | 'balanced' | 'high';
@@ -88,13 +92,11 @@ function detectDeviceProfile(overrideMode: 'auto' | 'eco'): DeviceProfile {
 }
 
 /**
- * High-Performance Interactive Three.js 3D "Money Road" Game World
- * Optimized with:
- * - Adaptive Mobile GPU Governor (closed-loop dynamic DPR scaling on FPS drops)
- * - InstancedMesh draw-call batching (56 road dashes -> 1 draw call; 26 tree parts -> 2 draw calls)
- * - Zero-allocation render loop (pre-allocated scratch Vector3/Color objects -> zero GC stutter)
- * - Fast Lambert shading & baked contact shadows on low-end Android devices
- * - Delta-time frame-rate-independent physics & IntersectionObserver off-screen sleep
+ * Katsina Cultural 3D "Money Road" World (Gobarau Minaret, Kofar Soro, Hausa Tubali & Durbar Flags)
+ * Optimized for smooth mobile play on low-end Android devices:
+ * - Closed-loop Adaptive DPR Governor (downscales DPR automatically if frame time > 34ms)
+ * - InstancedMesh draw-call batching (56 road dashes, 13 acacia trees, 12 Durbar flags, 18 burst coins)
+ * - Zero-allocation render loop & IntersectionObserver off-screen sleep
  */
 export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   stations,
@@ -102,17 +104,21 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   completedIds,
   onSelectStation,
   isDark,
+  celebrateTick = 0,
+  landmarkLabel,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglError, setWebglError] = useState(false);
   const [perfMode, setPerfMode] = useState<'auto' | 'eco'>('auto');
+  const [camMode, setCamMode] = useState<'truck' | 'gobarau'>('truck');
   const [activeTierLabel, setActiveTierLabel] = useState<string>('Auto 3D');
 
-  // Refs synced into animation loop without rebuilding the WebGL scene
   const targetIndexRef = useRef(activeIndex);
   const completedRef = useRef<Set<string>>(new Set(completedIds));
   const onSelectRef = useRef(onSelectStation);
   const isDarkRef = useRef(isDark);
+  const camModeRef = useRef(camMode);
+  const burstTriggerRef = useRef(0);
 
   useEffect(() => {
     targetIndexRef.current = activeIndex;
@@ -129,6 +135,16 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   useEffect(() => {
     isDarkRef.current = isDark;
   }, [isDark]);
+
+  useEffect(() => {
+    camModeRef.current = camMode;
+  }, [camMode]);
+
+  useEffect(() => {
+    if (celebrateTick > 0) {
+      burstTriggerRef.current = 1;
+    }
+  }, [celebrateTick]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -150,9 +166,9 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     }
 
     const scene = new THREE.Scene();
-    const initialSkyHex = isDarkRef.current ? 0x0b1613 : 0xdff5ec;
+    const initialSkyHex = isDarkRef.current ? 0x0d1714 : 0xf4ede1;
     scene.background = new THREE.Color(initialSkyHex);
-    scene.fog = new THREE.Fog(initialSkyHex, 26, 66);
+    scene.fog = new THREE.Fog(initialSkyHex, 28, 72);
 
     let viewW = container.clientWidth || 320;
     let viewH = container.clientHeight || 250;
@@ -169,10 +185,13 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    const camera = new THREE.PerspectiveCamera(42, viewW / viewH, 0.2, 110);
+    const camera = new THREE.PerspectiveCamera(42, viewW / viewH, 0.2, 120);
 
-    // Helper: fast Lambert material on low-end Android, Standard PBR on desktop
-    const makeMat = (color: number, opts?: { emissive?: number; emissiveIntensity?: number; roughness?: number; metalness?: number; side?: THREE.Side }) => {
+    // Fast Lambert material on low-end Android, Standard PBR on desktop
+    const makeMat = (
+      color: number,
+      opts?: { emissive?: number; emissiveIntensity?: number; roughness?: number; metalness?: number; side?: THREE.Side }
+    ) => {
       if (profile.tier === 'eco') {
         return new THREE.MeshLambertMaterial({
           color,
@@ -185,23 +204,23 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
         color,
         emissive: opts?.emissive ?? 0x000000,
         emissiveIntensity: opts?.emissiveIntensity ?? 1,
-        roughness: opts?.roughness ?? 0.65,
-        metalness: opts?.metalness ?? 0.08,
+        roughness: opts?.roughness ?? 0.68,
+        metalness: opts?.metalness ?? 0.06,
         side: opts?.side ?? THREE.FrontSide,
       });
     };
 
-    // Lighting
-    const hemiLight = new THREE.HemisphereLight(0xfef9c3, 0x064e3b, 1.1);
+    // Warm Sahel Harmattan Sunlight
+    const hemiLight = new THREE.HemisphereLight(0xfff7ed, 0x14532d, 1.15);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.2);
-    dirLight.position.set(14, 24, 16);
+    const dirLight = new THREE.DirectionalLight(0xffedd5, 1.25);
+    dirLight.position.set(16, 26, 14);
     if (profile.shadows) {
       dirLight.castShadow = true;
       dirLight.shadow.mapSize.set(1024, 1024);
       dirLight.shadow.camera.near = 2;
-      dirLight.shadow.camera.far = 70;
+      dirLight.shadow.camera.far = 75;
       const d = 28;
       dirLight.shadow.camera.left = -d;
       dirLight.shadow.camera.right = d;
@@ -210,30 +229,122 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     }
     scene.add(dirLight);
 
-    // Floating Savannah Island Base
+    // Katsina Sahel Island: lush green savannah top + warm terracotta laterite earth cliff
     const ground = new THREE.Mesh(
-      new THREE.CylinderGeometry(28, 25, 2.2, profile.radialSegments),
-      makeMat(isDarkRef.current ? 0x0f2e24 : 0x6ee7b7, { roughness: 0.92 })
+      new THREE.CylinderGeometry(28.5, 25.5, 2.2, profile.radialSegments),
+      makeMat(isDarkRef.current ? 0x113227 : 0x86efac, { roughness: 0.92 })
     );
     ground.position.set(0, -1.12, 0);
     ground.receiveShadow = profile.shadows;
     scene.add(ground);
 
-    const rim = new THREE.Mesh(
-      new THREE.CylinderGeometry(25, 21, 1.4, profile.radialSegments),
-      makeMat(0x92400e, { roughness: 0.95 })
+    const lateriteRim = new THREE.Mesh(
+      new THREE.CylinderGeometry(25.5, 21.5, 1.6, profile.radialSegments),
+      makeMat(0xb45309, { roughness: 0.95 })
     );
-    rim.position.set(0, -2.9, 0);
-    scene.add(rim);
+    lateriteRim.position.set(0, -2.95, 0);
+    scene.add(lateriteRim);
 
-    // Winding 3D Money Road Curve
+    // Subtle sandy Sahel dust ring around Gobarau Hill
+    const sandPlinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(6.8, 7.6, 0.28, profile.radialSegments),
+      makeMat(0xe7c89b, { roughness: 0.95 })
+    );
+    sandPlinth.position.set(-0.5, 0.08, -11.2);
+    scene.add(sandPlinth);
+
+    // =========================================================================
+    // HERO CULTURAL MONUMENT: GOBARAU MINARET (HASUMIYAR GOBARAU, EST. 1348)
+    // =========================================================================
+    const gobarauGroup = new THREE.Group();
+    gobarauGroup.position.set(-0.5, 0.2, -11.2);
+
+    const tubaliClay = makeMat(0xc88a55, { roughness: 0.92 });
+    const tubaliDark = makeMat(0xa36838, { roughness: 0.94 });
+    const azaraWood = makeMat(0x5c3a21, { roughness: 0.95 });
+    const zankoCream = makeMat(0xfef3c7, { roughness: 0.8 });
+    const goldMat = makeMat(0xfbbf24, { metalness: 0.6, emissive: 0x92400e, emissiveIntensity: 0.22 });
+
+    // Courtyard perimeter low mud wall with corner zanko pinnacles
+    const wallH = 0.65;
+    const cw = 4.6;
+    const wallF = new THREE.Mesh(new THREE.BoxGeometry(cw, wallH, 0.26), tubaliDark);
+    wallF.position.set(0, wallH / 2, cw / 2);
+    const wallB = wallF.clone();
+    wallB.position.z = -cw / 2;
+    const wallL = new THREE.Mesh(new THREE.BoxGeometry(0.26, wallH, cw), tubaliDark);
+    wallL.position.set(-cw / 2, wallH / 2, 0);
+    const wallR = wallL.clone();
+    wallR.position.x = cw / 2;
+    gobarauGroup.add(wallF, wallB, wallL, wallR);
+
+    // 4 Corner Zanko pinnacles on the courtyard wall
+    const zankoGeo = new THREE.ConeGeometry(0.24, 0.58, 4);
+    [
+      [-cw / 2, cw / 2],
+      [cw / 2, cw / 2],
+      [-cw / 2, -cw / 2],
+      [cw / 2, -cw / 2],
+    ].forEach(([zx, zz]) => {
+      const z = new THREE.Mesh(zankoGeo, zankoCream);
+      z.position.set(zx, wallH + 0.24, zz);
+      z.rotation.y = Math.PI / 4;
+      gobarauGroup.add(z);
+    });
+
+    // Iconic Tapered 3-Tier Mud-Brick Gobarau Minaret Tower (15m cultural icon!)
+    const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.85, 2.7, 4), tubaliClay);
+    tier1.position.y = 1.35;
+    tier1.rotation.y = Math.PI / 4;
+    tier1.castShadow = profile.shadows;
+
+    const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.32, 2.5, 4), tubaliClay);
+    tier2.position.y = 3.85;
+    tier2.rotation.y = Math.PI / 4;
+    tier2.castShadow = profile.shadows;
+
+    const tier3 = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.92, 2.0, 4), tubaliDark);
+    tier3.position.y = 6.0;
+    tier3.rotation.y = Math.PI / 4;
+    tier3.castShadow = profile.shadows;
+
+    const minaretCrown = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.35, 4), zankoCream);
+    minaretCrown.position.y = 7.62;
+    minaretCrown.rotation.y = Math.PI / 4;
+
+    // Golden finial spire at the summit of Gobarau
+    const finial = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), goldMat);
+    finial.position.y = 8.48;
+
+    // Protruding traditional Azara palm-wood scaffolding beams (signature Sahel minaret look)
+    const beamGeo = new THREE.BoxGeometry(2.65, 0.12, 0.12);
+    [1.4, 2.2, 3.4, 4.3, 5.4, 6.2].forEach((by, i) => {
+      const s = 1 - i * 0.1;
+      const b1 = new THREE.Mesh(beamGeo, azaraWood);
+      b1.position.y = by;
+      b1.scale.set(s, 1, 1);
+      const b2 = b1.clone();
+      b2.rotation.y = Math.PI / 2;
+      gobarauGroup.add(b1, b2);
+    });
+
+    // Dark recessed Hausa arched doorway at the base of Gobarau
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.05, 0.16), makeMat(0x29170b));
+    door.position.set(0, 0.55, 1.26);
+
+    gobarauGroup.add(tier1, tier2, tier3, minaretCrown, finial, door);
+    scene.add(gobarauGroup);
+
+    // =========================================================================
+    // WINDING KATSINA MONEY ROAD SPLINE
+    // =========================================================================
     const curvePoints = [
       new THREE.Vector3(-18, 0.08, 10),
       new THREE.Vector3(-13, 0.08, 2),
       new THREE.Vector3(-6, 0.08, 6),
-      new THREE.Vector3(0, 0.08, -2),
+      new THREE.Vector3(0, 0.08, -1.5),
       new THREE.Vector3(6, 0.08, 4),
-      new THREE.Vector3(11, 0.08, -5),
+      new THREE.Vector3(11, 0.08, -4.5),
       new THREE.Vector3(15, 0.08, 2),
       new THREE.Vector3(18, 0.08, -8),
     ];
@@ -241,7 +352,7 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
 
     // Asphalt Ribbon Geometry
     const roadSegs = profile.roadSegments;
-    const roadHalfWidth = 1.05;
+    const roadHalfWidth = 1.08;
     const roadVerts: number[] = [];
     const roadIndices: number[] = [];
     for (let i = 0; i <= roadSegs; i++) {
@@ -268,7 +379,7 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     roadMesh.receiveShadow = profile.shadows;
     scene.add(roadMesh);
 
-    // BATCHED InstancedMesh for ALL 56 Golden Road Dashes (1 single draw call!)
+    // BATCHED InstancedMesh: 56 Golden Road Dashes (1 draw call)
     const dashCount = 56;
     const dashInst = new THREE.InstancedMesh(
       new THREE.BoxGeometry(0.14, 0.03, 0.52),
@@ -289,30 +400,66 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     dashInst.instanceMatrix.needsUpdate = true;
     scene.add(dashInst);
 
-    // BATCHED InstancedMesh for ALL 13 Katsina Acacia Trees (2 draw calls total!)
+    // BATCHED InstancedMesh: 12 Katsina Durbar Royal Flags along the road (2 draw calls)
+    const flagCount = 12;
+    const poleInst = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.04, 0.05, 2.2, 6),
+      makeMat(0xd97706),
+      flagCount
+    );
+    const pennantInst = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(0.7, 0.36, 0.04),
+      makeMat(0x008751, { emissive: 0x064e3b, emissiveIntensity: 0.25 }),
+      flagCount
+    );
+    const flagColors = [new THREE.Color(0x008751), new THREE.Color(0xfbbf24), new THREE.Color(0xdc2626)];
+    for (let i = 0; i < flagCount; i++) {
+      const t = 0.07 + (i / flagCount) * 0.86;
+      const pt = roadCurve.getPointAt(t);
+      const tan = roadCurve.getTangentAt(t).normalize();
+      const side = i % 2 === 0 ? -1 : 1;
+      const fx = pt.x - tan.z * 1.55 * side;
+      const fz = pt.z + tan.x * 1.55 * side;
+      dummy.position.set(fx, 1.1, fz);
+      dummy.rotation.set(0, Math.atan2(tan.x, tan.z), 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      poleInst.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(fx + 0.32 * side, 1.92, fz);
+      dummy.updateMatrix();
+      pennantInst.setMatrixAt(i, dummy.matrix);
+      pennantInst.setColorAt(i, flagColors[i % flagColors.length]);
+    }
+    poleInst.instanceMatrix.needsUpdate = true;
+    pennantInst.instanceMatrix.needsUpdate = true;
+    if (pennantInst.instanceColor) pennantInst.instanceColor.needsUpdate = true;
+    scene.add(poleInst, pennantInst);
+
+    // BATCHED InstancedMesh: 13 Katsina Sahel Acacia / Baobab Trees (2 draw calls)
     const treeCoords: [number, number][] = [
-      [-20, -4], [-17, -11], [-10, -10], [-3, -12], [5, -13], [14, -14],
-      [-14, 15], [-4, 14], [4, 13], [12, 11], [20, 6], [-22, 4], [22, -2],
+      [-20, -4], [-17, -11], [-11, -13], [8, -14], [15, -14],
+      [-14, 15], [-4, 14], [4, 13], [12, 11], [20, 6], [-22, 4], [22, -2], [-9, -6],
     ];
     const trunkInst = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(0.14, 0.22, 1.3, 5),
+      new THREE.CylinderGeometry(0.16, 0.28, 1.35, 5),
       makeMat(0x78350f, { roughness: 0.9 }),
       treeCoords.length
     );
     const canopyInst = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(1.18, 0.55, 0.55, 7),
+      new THREE.CylinderGeometry(1.22, 0.56, 0.56, 7),
       makeMat(0x059669, { roughness: 0.85 }),
       treeCoords.length
     );
     treeCoords.forEach(([tx, tz], idx) => {
-      dummy.position.set(tx, 0.65, tz);
+      dummy.position.set(tx, 0.67, tz);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       trunkInst.setMatrixAt(idx, dummy.matrix);
 
-      const s = 0.9 + (idx % 3) * 0.14;
-      dummy.position.set(tx, 1.45, tz);
+      const s = 0.88 + (idx % 3) * 0.16;
+      dummy.position.set(tx, 1.5, tz);
       dummy.scale.set(s, 1, s);
       dummy.updateMatrix();
       canopyInst.setMatrixAt(idx, dummy.matrix);
@@ -321,8 +468,8 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     canopyInst.instanceMatrix.needsUpdate = true;
     scene.add(trunkInst, canopyInst);
 
-    // Shared baked contact-shadow disc material (zero-cost grounding on mobile!)
-    const contactShadowGeo = new THREE.CircleGeometry(1.85, 16);
+    // Shared baked contact-shadow disc (zero-cost grounding on mobile!)
+    const contactShadowGeo = new THREE.CircleGeometry(1.9, 16);
     const contactShadowMat = new THREE.MeshBasicMaterial({
       color: 0x020617,
       transparent: true,
@@ -330,7 +477,9 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       depthWrite: false,
     });
 
-    // 8 Interactive Station Landmarks
+    // =========================================================================
+    // 8 INTERACTIVE KATSINA CULTURAL STATION LANDMARKS
+    // =========================================================================
     const stationBeacons: THREE.Mesh[] = [];
     const floatingProps: { mesh: THREE.Object3D; baseY: number; speed: number; phase: number }[] = [];
     const clickableMeshes: THREE.Object3D[] = [];
@@ -341,7 +490,7 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       const tan = roadCurve.getTangentAt(st.roadT).normalize();
       const side = idx % 2 === 0 ? 1 : -1;
       const group = new THREE.Group();
-      group.position.set(pt.x - tan.z * 2.65 * side, 0, pt.z + tan.x * 2.65 * side);
+      group.position.set(pt.x - tan.z * 2.75 * side, 0, pt.z + tan.x * 2.75 * side);
 
       if (!profile.shadows) {
         const sh = new THREE.Mesh(contactShadowGeo, contactShadowMat);
@@ -351,10 +500,10 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       }
 
       const pad = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.55, 1.7, 0.22, padSegs),
-        makeMat(0xf8fafc, { roughness: 0.6 })
+        new THREE.CylinderGeometry(1.6, 1.78, 0.24, padSegs),
+        makeMat(0xfef3c7, { roughness: 0.72 })
       );
-      pad.position.y = 0.11;
+      pad.position.y = 0.12;
       pad.receiveShadow = profile.shadows;
       pad.userData = { stationIndex: idx };
       group.add(pad);
@@ -362,75 +511,114 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
 
       const accentColor = new THREE.Color(st.accentHex).getHex();
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(1.48, 0.08, 6, padSegs),
-        makeMat(accentColor, { emissive: accentColor, emissiveIntensity: 0.4 })
+        new THREE.TorusGeometry(1.52, 0.08, 6, padSegs),
+        makeMat(accentColor, { emissive: accentColor, emissiveIntensity: 0.42 })
       );
       ring.rotation.x = Math.PI / 2;
-      ring.position.y = 0.24;
+      ring.position.y = 0.26;
       group.add(ring);
 
       if (st.landmark === 'vault') {
-        const vault = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.3, 1.3), makeMat(0x065f46, { metalness: 0.3 }));
-        vault.position.y = 0.86;
-        vault.castShadow = profile.shadows;
-        vault.userData = { stationIndex: idx };
-        const coin = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.65, 0.65, 0.16, 16),
-          makeMat(0xfbbf24, { metalness: 0.6 })
-        );
+        // KOFAR SORO — Katsina Emir's Palace Arch Gate + Spinning Naira Coin
+        const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.5, 0.56), tubaliClay);
+        leftPillar.position.set(-0.62, 0.95, 0);
+        leftPillar.userData = { stationIndex: idx };
+        const rightPillar = leftPillar.clone();
+        rightPillar.position.x = 0.62;
+        rightPillar.userData = { stationIndex: idx };
+
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.42, 0.62), makeMat(0x008751));
+        lintel.position.y = 1.72;
+        lintel.userData = { stationIndex: idx };
+
+        // Twin Hausa Zanko roof horns on Kofar Soro
+        const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.5, 4), zankoCream);
+        hornL.position.set(-0.68, 2.15, 0);
+        const hornR = hornL.clone();
+        hornR.position.x = 0.68;
+
+        const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.14, 16), goldMat);
         coin.rotation.x = Math.PI / 2;
-        coin.position.y = 2.3;
-        group.add(vault, coin);
-        clickableMeshes.push(vault);
-        floatingProps.push({ mesh: coin, baseY: 2.3, speed: 2.0, phase: idx });
+        coin.position.y = 2.68;
+        group.add(leftPillar, rightPillar, lintel, hornL, hornR, coin);
+        clickableMeshes.push(leftPillar, rightPillar, lintel);
+        floatingProps.push({ mesh: coin, baseY: 2.68, speed: 2.0, phase: idx });
       } else if (st.landmark === 'pipes') {
-        const heights = [2.1, 1.5, 1.35, 0.65];
-        const colors = [0x008751, 0x10b981, 0x0ea5e9, 0xf59e0b];
+        // 4 Water-of-Wealth Towers (Abuja + Zobe Heritage Collars)
+        const heights = [2.15, 1.55, 1.38, 0.72];
+        const colors = [0x008751, 0x10b981, 0x0ea5e9, 0xd97706];
         heights.forEach((h, pIdx) => {
-          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, h, 10), makeMat(colors[pIdx]));
-          pipe.position.set(-0.75 + pIdx * 0.5, 0.22 + h / 2, 0);
+          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, h, 10), makeMat(colors[pIdx]));
+          pipe.position.set(-0.75 + pIdx * 0.5, 0.24 + h / 2, 0);
           pipe.userData = { stationIndex: idx };
-          group.add(pipe);
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.045, 5, 10), goldMat);
+          collar.rotation.x = Math.PI / 2;
+          collar.position.set(-0.75 + pIdx * 0.5, 0.24 + h - 0.15, 0);
+          group.add(pipe, collar);
           clickableMeshes.push(pipe);
         });
       } else if (st.landmark === 'home') {
-        const walls = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.0, 1.2), makeMat(0xfef3c7));
-        walls.position.y = 0.72;
+        // Authentic Hausa Tubali Family Compound with 4 Zanko Pinnacles + Rumbu Granary
+        const walls = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.98, 1.15), tubaliClay);
+        walls.position.set(-0.18, 0.72, 0);
         walls.userData = { stationIndex: idx };
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(1.18, 0.8, 4), makeMat(0x008751));
-        roof.position.y = 1.62;
-        roof.rotation.y = Math.PI / 4;
-        group.add(walls, roof);
+        const doorway = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.56, 0.12), zankoCream);
+        doorway.position.set(-0.18, 0.52, 0.55);
+        // 4 corner Zanko horns
+        [
+          [-0.74, 0.48],
+          [0.38, 0.48],
+          [-0.74, -0.48],
+          [0.38, -0.48],
+        ].forEach(([zx, zz]) => {
+          const z = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 4), zankoCream);
+          z.position.set(zx, 1.38, zz);
+          group.add(z);
+        });
+        // Traditional Rumbu (woven mud & thatch granary)
+        const rumbuBody = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.65, 10), tubaliDark);
+        rumbuBody.position.set(0.84, 0.56, 0.22);
+        const rumbuRoof = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.45, 10), makeMat(0xeab308));
+        rumbuRoof.position.set(0.84, 1.08, 0.22);
+        group.add(walls, doorway, rumbuBody, rumbuRoof);
         clickableMeshes.push(walls);
       } else if (st.landmark === 'councils') {
+        // 34-LGA Traditional Hausa Zaure Council Ring
         for (let r = 0; r < 6; r++) {
           const ang = (r / 6) * Math.PI * 2;
           const hut = new THREE.Mesh(
-            new THREE.BoxGeometry(0.42, 0.45 + (r % 2) * 0.2, 0.42),
-            makeMat(r % 2 === 0 ? 0x8b5cf6 : 0xa78bfa)
+            new THREE.CylinderGeometry(0.28, 0.32, 0.55 + (r % 2) * 0.16, 6),
+            r % 2 === 0 ? tubaliClay : makeMat(0x8b5cf6)
           );
-          hut.position.set(Math.cos(ang) * 0.75, 0.45, Math.sin(ang) * 0.75);
+          hut.position.set(Math.cos(ang) * 0.82, 0.52, Math.sin(ang) * 0.82);
           hut.userData = { stationIndex: idx };
-          group.add(hut);
+          const dome = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.32, 6), zankoCream);
+          dome.position.set(Math.cos(ang) * 0.82, 0.92 + (r % 2) * 0.08, Math.sin(ang) * 0.82);
+          group.add(hut, dome);
           clickableMeshes.push(hut);
         }
       } else if (st.landmark === 'builders') {
+        // Zobe Water Tower + Katsina Green Farm Tractor
         const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.2, 8), makeMat(0x64748b));
-        leg.position.set(-0.4, 0.8, 0);
-        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.75, 12), makeMat(0x0284c7));
-        tank.position.set(-0.4, 1.65, 0);
+        leg.position.set(-0.45, 0.82, 0);
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.72, 12), makeMat(0x0284c7));
+        tank.position.set(-0.45, 1.66, 0);
         tank.userData = { stationIndex: idx };
-        const tractor = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.5, 0.55), makeMat(0x16a34a));
+        const tractor = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.48, 0.55), makeMat(0x16a34a));
         tractor.position.set(0.6, 0.48, 0.3);
-        group.add(leg, tank, tractor);
-        clickableMeshes.push(tank);
+        tractor.userData = { stationIndex: idx };
+        const hood = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.32, 0.46), goldMat);
+        hood.position.set(0.65, 0.86, 0.3);
+        group.add(leg, tank, tractor, hood);
+        clickableMeshes.push(tank, tractor);
       } else if (st.landmark === 'fog') {
+        // Harmattan Golden Dust Cloud (?)
         const cloudGroup = new THREE.Group();
-        const cloudMat = makeMat(0xf59e0b, { emissive: 0x92400e, emissiveIntensity: 0.3 });
+        const cloudMat = makeMat(0xf59e0b, { emissive: 0x92400e, emissiveIntensity: 0.32 });
         [
-          [0, 1.5, 0, 0.62],
-          [-0.5, 1.35, 0.2, 0.45],
-          [0.52, 1.38, -0.15, 0.48],
+          [0, 1.5, 0, 0.64],
+          [-0.52, 1.36, 0.2, 0.46],
+          [0.54, 1.38, -0.15, 0.48],
         ].forEach(([cx, cy, cz, cr]) => {
           const puff = new THREE.Mesh(new THREE.SphereGeometry(cr, 10, 8), cloudMat);
           puff.position.set(cx, cy, cz);
@@ -441,28 +629,36 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
         group.add(cloudGroup);
         floatingProps.push({ mesh: cloudGroup, baseY: 0.15, speed: 1.7, phase: idx });
       } else if (st.landmark === 'detour') {
+        // Executive Travel Plane + SUV
         const plane = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.3, 8), makeMat(0xffffff));
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.32, 8), makeMat(0xffffff));
         body.rotation.z = Math.PI / 2;
-        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.06, 1.45), makeMat(0xf43f5e));
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.06, 1.48), makeMat(0xf43f5e));
         plane.add(body, wing);
-        plane.position.y = 1.9;
+        plane.position.y = 1.95;
         const suv = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.5, 0.55), makeMat(0x15803d));
         suv.position.y = 0.5;
         suv.userData = { stationIndex: idx };
         group.add(plane, suv);
         clickableMeshes.push(suv);
-        floatingProps.push({ mesh: plane, baseY: 1.9, speed: 2.2, phase: idx });
+        floatingProps.push({ mesh: plane, baseY: 1.95, speed: 2.2, phase: idx });
       } else {
-        const hall = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, 1.0, 8), makeMat(0x008751));
-        hall.position.y = 0.72;
+        // STOP 8 FINISH: Mini Gobarau Civic Crown + Kusugu Heritage Well
+        const hall = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.88, 1.05, 8), makeMat(0x008751));
+        hall.position.set(-0.22, 0.74, 0);
         hall.userData = { stationIndex: idx };
         const dome = new THREE.Mesh(
-          new THREE.SphereGeometry(0.82, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2),
-          makeMat(0xfbbf24, { metalness: 0.4 })
+          new THREE.SphereGeometry(0.74, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+          goldMat
         );
-        dome.position.y = 1.22;
-        group.add(hall, dome);
+        dome.position.set(-0.22, 1.26, 0);
+        // Kusugu Well curb beside the Civic Pavilion
+        const wellCurb = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.48, 10), tubaliClay);
+        wellCurb.position.set(0.86, 0.48, 0.25);
+        const wellWater = new THREE.Mesh(new THREE.CircleGeometry(0.3, 10), makeMat(0x0ea5e9, { emissive: 0x0369a1, emissiveIntensity: 0.4 }));
+        wellWater.rotation.x = -Math.PI / 2;
+        wellWater.position.set(0.86, 0.73, 0.25);
+        group.add(hall, dome, wellCurb, wellWater);
         clickableMeshes.push(hall);
       }
 
@@ -470,32 +666,33 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
         new THREE.OctahedronGeometry(0.28, 0),
         makeMat(0xfbbf24, { emissive: 0xd97706, emissiveIntensity: 0.45 })
       );
-      beacon.position.y = 2.95;
+      beacon.position.y = 3.05;
       group.add(beacon);
       stationBeacons.push(beacon);
 
       scene.add(group);
     });
 
-    // Cute 3D Emerald Naira Explorer Truck
+    // =========================================================================
+    // KATSINA ROYAL EMERALD & GOLD NAIRA EXPLORER TRUCK
+    // =========================================================================
     const truck = new THREE.Group();
     if (!profile.shadows) {
-      const truckShadow = new THREE.Mesh(new THREE.CircleGeometry(0.95, 12), contactShadowMat);
+      const truckShadow = new THREE.Mesh(new THREE.CircleGeometry(0.98, 12), contactShadowMat);
       truckShadow.rotation.x = -Math.PI / 2;
       truckShadow.position.y = 0.04;
       truck.add(truckShadow);
     }
-    const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.46, 1.55), makeMat(0x008751));
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.46, 1.58), makeMat(0x008751));
     chassis.position.y = 0.44;
     chassis.castShadow = profile.shadows;
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.42, 0.68), makeMat(0xffffff));
-    cab.position.set(0, 0.84, 0.28);
-    const cargoCoin = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.36, 0.36, 0.14, 14),
-      makeMat(0xfbbf24, { metalness: 0.65 })
-    );
+    const goldStripe = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.1, 1.52), goldMat);
+    goldStripe.position.y = 0.46;
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.44, 0.68), zankoCream);
+    cab.position.set(0, 0.85, 0.28);
+    const cargoCoin = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.14, 14), goldMat);
     cargoCoin.rotation.z = Math.PI / 2;
-    cargoCoin.position.set(0, 0.94, -0.35);
+    cargoCoin.position.set(0, 0.96, -0.35);
 
     const wheelGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.16, 10);
     const wheelMat = makeMat(0x0f172a);
@@ -512,12 +709,33 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       truck.add(w);
       wheels.push(w);
     });
-    truck.add(chassis, cab, cargoCoin);
+    truck.add(chassis, goldStripe, cab, cargoCoin);
     scene.add(truck);
 
-    // Interactive Drag Orbit + Tap Raycasting
+    // =========================================================================
+    // ZERO-ALLOCATION CELEBRATION COIN BURST (1 InstancedMesh = 1 draw call!)
+    // =========================================================================
+    const BURST_COUNT = 18;
+    const burstInst = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.22, 0.22, 0.08, 10),
+      goldMat,
+      BURST_COUNT
+    );
+    burstInst.visible = false;
+    scene.add(burstInst);
+    const burstVel = Array.from({ length: BURST_COUNT }, (_, i) => {
+      const ang = (i / BURST_COUNT) * Math.PI * 2;
+      const spd = 2.2 + (i % 3) * 0.9;
+      return { vx: Math.cos(ang) * spd, vy: 4.5 + (i % 4) * 0.8, vz: Math.sin(ang) * spd };
+    });
+    let burstAge = 99;
+    const burstOrigin = new THREE.Vector3();
+
+    // =========================================================================
+    // INTERACTIVE DRAG ORBIT + TAP RAYCASTING
+    // =========================================================================
     let orbitYaw = 0.42;
-    let orbitPitch = 0.56;
+    let orbitPitch = 0.54;
     let isDragging = false;
     let dragMoved = false;
     let lastX = 0;
@@ -537,7 +755,7 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       const dy = e.clientY - lastY;
       if (Math.abs(dx) + Math.abs(dy) > 5) dragMoved = true;
       orbitYaw -= dx * 0.0075;
-      orbitPitch = Math.max(0.28, Math.min(1.08, orbitPitch + dy * 0.005));
+      orbitPitch = Math.max(0.26, Math.min(1.12, orbitPitch + dy * 0.005));
       lastX = e.clientX;
       lastY = e.clientY;
     };
@@ -562,7 +780,7 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
 
-    // ResizeObserver + Off-screen IntersectionObserver Sleep (0% GPU when scrolled away!)
+    // Off-screen sleep & responsive resize
     let isVisible = true;
     const io = new IntersectionObserver(
       (entries) => {
@@ -582,10 +800,11 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     });
     ro.observe(container);
 
-    // Pre-allocated scratch objects (ZERO per-frame heap allocations -> zero GC jank!)
+    // Pre-allocated scratch objects (ZERO per-frame heap allocations)
     const _truckPos = new THREE.Vector3();
     const _aheadPos = new THREE.Vector3();
     const _camGoal = new THREE.Vector3();
+    const _lookGoal = new THREE.Vector3();
     const _lookTarget = new THREE.Vector3();
     const _skyTarget = new THREE.Color();
 
@@ -595,28 +814,26 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     let elapsed = 0;
     const minFrameIntervalMs = 1000 / profile.targetFps;
 
-    // Closed-Loop Adaptive DPR Governor state
+    // Closed-Loop Adaptive DPR Governor
     let emaFrameMs = 16.6;
     let frameSampleCount = 0;
 
     const animate = (nowTs: number) => {
       rafId = requestAnimationFrame(animate);
 
-      // Pause rendering when scrolled off-screen or browser tab is backgrounded
       if (!isVisible || document.hidden) {
         lastFrameTs = nowTs;
         return;
       }
 
       const rawDeltaMs = nowTs - lastFrameTs;
-      // Frame pacing on low-end Android prevents GPU thermal throttling & micro-stutter
       if (rawDeltaMs < minFrameIntervalMs - 1.5) return;
       lastFrameTs = nowTs;
 
       const dt = Math.min(0.05, Math.max(0.004, rawDeltaMs / 1000));
       elapsed += dt;
 
-      // Adaptive Dynamic Resolution Governor (measures frame time every 24 frames)
+      // Adaptive DPR Governor
       emaFrameMs = emaFrameMs * 0.88 + rawDeltaMs * 0.12;
       frameSampleCount += 1;
       if (frameSampleCount >= 24) {
@@ -632,12 +849,15 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
         }
       }
 
-      // Smooth sky color transition (zero allocation)
-      _skyTarget.setHex(isDarkRef.current ? 0x0b1613 : 0xdff5ec);
+      // Warm Katsina Sahel daytime sky / deep emerald night sky
+      _skyTarget.setHex(isDarkRef.current ? 0x0d1714 : 0xf4ede1);
       (scene.background as THREE.Color).lerp(_skyTarget, Math.min(1, dt * 5));
       if (scene.fog instanceof THREE.Fog) scene.fog.color.copy(scene.background as THREE.Color);
 
-      // Frame-rate-independent exponential smoothing for the driving truck
+      // Rotate Gobarau Golden Finial softly
+      finial.rotation.y = elapsed * 1.4;
+
+      // Frame-rate-independent truck driving
       const targetT = stations[targetIndexRef.current]?.roadT ?? 0.04;
       const diff = targetT - currentT;
       currentT += diff * (1 - Math.exp(-4.2 * dt));
@@ -650,7 +870,33 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
 
       const wheelSpin = Math.abs(diff) * 28 + dt * 1.1;
       for (let i = 0; i < wheels.length; i++) wheels[i].rotation.x += wheelSpin;
-      cargoCoin.rotation.y = elapsed * 2.1;
+      cargoCoin.rotation.y = elapsed * 2.2;
+
+      // Celebration Coin Burst update (zero allocations)
+      if (burstTriggerRef.current > 0) {
+        burstTriggerRef.current = 0;
+        burstAge = 0;
+        burstOrigin.set(_truckPos.x, 1.35, _truckPos.z);
+        burstInst.visible = true;
+      }
+      if (burstAge < 1.35) {
+        burstAge += dt;
+        const scale = Math.max(0.01, 1 - burstAge / 1.35);
+        for (let i = 0; i < BURST_COUNT; i++) {
+          const v = burstVel[i];
+          dummy.position.set(
+            burstOrigin.x + v.vx * burstAge,
+            Math.max(0.25, burstOrigin.y + v.vy * burstAge - 4.8 * burstAge * burstAge),
+            burstOrigin.z + v.vz * burstAge
+          );
+          dummy.rotation.set(Math.PI / 2, elapsed * 6 + i, 0);
+          dummy.scale.setScalar(scale);
+          dummy.updateMatrix();
+          burstInst.setMatrixAt(i, dummy.matrix);
+        }
+        burstInst.instanceMatrix.needsUpdate = true;
+        if (burstAge >= 1.35) burstInst.visible = false;
+      }
 
       for (let i = 0; i < floatingProps.length; i++) {
         const fp = floatingProps[i];
@@ -663,23 +909,35 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
         const done = completedRef.current.has(stations[i].id);
         const isCurrent = i === targetIndexRef.current;
         b.rotation.y = elapsed * (isCurrent ? 3.0 : 1.3);
-        b.position.y = 2.95 + Math.sin(elapsed * 2.4 + i) * 0.13;
+        b.position.y = 3.05 + Math.sin(elapsed * 2.4 + i) * 0.13;
         const mat = b.material as THREE.MeshLambertMaterial | THREE.MeshStandardMaterial;
         mat.color.setHex(done ? 0x10b981 : isCurrent ? 0xfbbf24 : 0x94a3b8);
         mat.emissive.setHex(done ? 0x059669 : isCurrent ? 0xd97706 : 0x334155);
-        b.scale.setScalar(isCurrent ? 1.22 : 0.9);
+        b.scale.setScalar(isCurrent ? 1.24 : 0.9);
       }
 
-      // Smooth Isometric Camera Orbit
-      const camDist = viewW < 480 ? 14.2 : 12.8;
-      _camGoal.set(
-        _truckPos.x + Math.sin(orbitYaw) * Math.cos(orbitPitch) * camDist,
-        Math.max(3.4, Math.sin(orbitPitch) * camDist + 1.4),
-        _truckPos.z + Math.cos(orbitYaw) * Math.cos(orbitPitch) * camDist
-      );
+      // Camera: Follow Naira Truck OR Panoramic Gobarau Minaret Overview
+      if (camModeRef.current === 'gobarau') {
+        const dist = viewW < 480 ? 25.5 : 22.5;
+        _camGoal.set(
+          Math.sin(orbitYaw) * Math.cos(orbitPitch * 0.85) * dist,
+          Math.max(7.5, Math.sin(orbitPitch) * dist * 0.75 + 4),
+          Math.cos(orbitYaw) * Math.cos(orbitPitch * 0.85) * dist - 2
+        );
+        _lookGoal.set(-0.5, 2.4, -5.5);
+      } else {
+        const camDist = viewW < 480 ? 14.0 : 12.6;
+        _camGoal.set(
+          _truckPos.x + Math.sin(orbitYaw) * Math.cos(orbitPitch) * camDist,
+          Math.max(3.4, Math.sin(orbitPitch) * camDist + 1.4),
+          _truckPos.z + Math.cos(orbitYaw) * Math.cos(orbitPitch) * camDist
+        );
+        _lookGoal.set(_truckPos.x, 1.15, _truckPos.z);
+      }
+
       const camAlpha = 1 - Math.exp(-5.0 * dt);
       camera.position.lerp(_camGoal, camAlpha);
-      _lookTarget.lerp(_truckPos.set(_truckPos.x, 1.05, _truckPos.z), camAlpha);
+      _lookTarget.lerp(_lookGoal, camAlpha);
       camera.lookAt(_lookTarget);
 
       renderer.render(scene, camera);
@@ -707,27 +965,47 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
 
   if (webglError) {
     return (
-      <div className="flex h-[240px] items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-950/60 p-4 text-center text-xs text-emerald-100">
-        3D WebGL is unavailable on this browser — use the interactive station buttons below to play the A–Z Money Journey!
+      <div className="flex h-[240px] items-center justify-center rounded-2xl border border-amber-500/30 bg-emerald-950/60 p-4 text-center text-xs text-emerald-100">
+        3D WebGL is unavailable on this browser — use the interactive Katsina landmark buttons below to play!
       </div>
     );
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-emerald-500/25 bg-[#0b1613] shadow-sm">
-      <div ref={mountRef} className="h-[240px] w-full cursor-grab active:cursor-grabbing sm:h-[340px]" />
-      <div className="pointer-events-none absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-emerald-200 backdrop-blur-md">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-        <span>Drag to Orbit · Tap Any Station</span>
+    <div className="relative overflow-hidden rounded-2xl border border-amber-600/30 bg-[#0d1714] shadow-md">
+      <div ref={mountRef} className="h-[250px] w-full cursor-grab active:cursor-grabbing sm:h-[360px]" />
+
+      {/* Top-Left: Landmark Culture Tag */}
+      <div className="pointer-events-none absolute top-2.5 left-2.5 flex max-w-[62%] items-center gap-1.5 rounded-full border border-amber-400/30 bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-amber-100 backdrop-blur-md">
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+        <span className="truncate">{landmarkLabel || 'Gobarau Minaret · Katsina 3D'}</span>
       </div>
-      <button
-        type="button"
-        onClick={() => setPerfMode((m) => (m === 'auto' ? 'eco' : 'auto'))}
-        title="Toggle Eco Smooth mode for small Android phones"
-        className="touch-press absolute top-2.5 right-2.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-1 font-mono-num text-[9.5px] font-bold text-emerald-200 backdrop-blur-md hover:bg-black/80"
-      >
-        ⚡ {activeTierLabel}
-      </button>
+
+      {/* Top-Right: Camera View + Eco Mode Controls */}
+      <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setCamMode((m) => (m === 'truck' ? 'gobarau' : 'truck'))}
+          title="Switch between Truck Chase and Gobarau Bird's-Eye View"
+          className="touch-press rounded-full border border-amber-400/35 bg-black/65 px-2.5 py-1 text-[9.5px] font-bold text-amber-200 backdrop-blur-md hover:bg-black/85"
+        >
+          {camMode === 'truck' ? '🕌 Gobarau View' : '🚚 Follow Truck'}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setPerfMode((m) => (m === 'auto' ? 'eco' : 'auto'))}
+          title="Toggle Eco Smooth mode for small Android phones"
+          className="touch-press rounded-full border border-emerald-400/30 bg-black/65 px-2 py-1 font-mono-num text-[9.5px] font-bold text-emerald-200 backdrop-blur-md hover:bg-black/85"
+        >
+          ⚡ {activeTierLabel}
+        </button>
+      </div>
+
+      {/* Bottom-Left subtle gesture hint */}
+      <div className="pointer-events-none absolute bottom-2 left-2.5 rounded-full bg-black/45 px-2.5 py-0.5 text-[9.5px] font-medium text-white/80 backdrop-blur-xs">
+        Drag to Orbit · Tap Any Landmark
+      </div>
     </div>
   );
 };

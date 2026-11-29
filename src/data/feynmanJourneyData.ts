@@ -17,6 +17,8 @@ export interface FeynmanStation {
   titleEn: string;
   titleHa: string;
   badgeText: string;
+  heritageTagEn: string;
+  heritageTagHa: string;
   headlineStat: string;
   accentHex: string;
   /** 3D scene landmark type rendered in Three.js */
@@ -52,6 +54,8 @@ export const FEYNMAN_STATIONS: FeynmanStation[] = [
     titleEn: 'Abuja Treasury Vault',
     titleHa: 'Ma’ajiyar Kuɗi ta Abuja',
     badgeText: 'Stop 1 · The Big Bucket',
+    heritageTagEn: 'Kofar Soro · Emir’s Palace Gate',
+    heritageTagHa: 'Kofar Soro · Ƙofar Gidan Sarki',
     headlineStat: '₦2.10 Trillion (₦2,104.60B)',
     accentHex: '#10b981',
     landmark: 'vault',
@@ -86,6 +90,8 @@ export const FEYNMAN_STATIONS: FeynmanStation[] = [
     titleEn: 'The 4 Money Pipes',
     titleHa: 'Bututun Kuɗi Huɗu (4)',
     badgeText: 'Stop 2 · Where ₦100 Came From',
+    heritageTagEn: 'Zobe Waters & Ancient City Gates',
+    heritageTagHa: 'Ruwan Zobe da Ƙofofin Katsina',
     headlineStat: '₦40 + ₦27 + ₦25 + ₦8 = ₦100',
     accentHex: '#0ea5e9',
     landmark: 'pipes',
@@ -120,6 +126,8 @@ export const FEYNMAN_STATIONS: FeynmanStation[] = [
     titleEn: 'Your Family’s Share',
     titleHa: 'Rabon Gidanku da Iyalinku',
     badgeText: 'Stop 3 · Human Scale',
+    heritageTagEn: 'Hausa Tubali Home & Rumbu Granary',
+    heritageTagHa: 'Gidan Tubali da Rumbun Katsina',
     headlineStat: '~₦203k / person · ~₦1.22M / family',
     accentHex: '#22c55e',
     landmark: 'home',
@@ -154,6 +162,8 @@ export const FEYNMAN_STATIONS: FeynmanStation[] = [
     titleEn: 'The 34 Local Council Fork',
     titleHa: 'Rarrabuwar Ƙananan Hukumomi 34',
     badgeText: 'Stop 4 · Your Own LGA',
+    heritageTagEn: '34-LGA Traditional Zaure Ring',
+    heritageTagHa: 'Zauren Ƙananan Hukumomi 34',
     headlineStat: '₦574.2B · 0/34 Publish Online',
     accentHex: '#8b5cf6',
     landmark: 'councils',
@@ -188,6 +198,8 @@ export const FEYNMAN_STATIONS: FeynmanStation[] = [
     titleEn: 'The Builders’ Yard',
     titleHa: 'Fagen Gina Ayyuka (26)',
     badgeText: 'Stop 5 · Visible Projects',
+    heritageTagEn: 'Katsina Farm Heartland & Zobe Works',
+    heritageTagHa: 'Noma da Aikin Ruwan Zobe',
     headlineStat: '₦352.74B · 26 Named Programs',
     accentHex: '#008751',
     landmark: 'builders',
@@ -230,6 +242,8 @@ export const FEYNMAN_STATIONS: FeynmanStation[] = [
     titleEn: 'The Mystery Receipt Cloud (?)',
     titleHa: 'Gajimaren Tambaya (?)',
     badgeText: 'Stop 6 · The Missing Receipts',
+    heritageTagEn: 'Harmattan Dust Cloud (?)',
+    heritageTagHa: 'Hazon Hunturu da Tambaya (?)',
     headlineStat: '₦595.64B Unitemized · BudgIT 5/11',
     accentHex: '#f59e0b',
     landmark: 'fog',
@@ -272,6 +286,8 @@ export const FEYNMAN_STATIONS: FeynmanStation[] = [
     titleEn: 'Planes, Pots & Patrols',
     titleHa: 'Tafiye-tafiye, Abinci da Tsaro',
     badgeText: 'Stop 7 · Priorities Check',
+    heritageTagEn: 'Durbar Route & Spending Choices',
+    heritageTagHa: 'Hanyar Hawan Sallah da Zaɓin Kuɗi',
     headlineStat: '₦1.80B Catering · ₦36.85B Security',
     accentHex: '#f43f5e',
     landmark: 'detour',
@@ -306,6 +322,8 @@ export const FEYNMAN_STATIONS: FeynmanStation[] = [
     titleEn: 'Citizen Power Hall (FOI & 2027)',
     titleHa: 'Ƙarfin Ɗan Ƙasa (FOI da 2027)',
     badgeText: 'Stop 8 · Finish Line!',
+    heritageTagEn: 'Gobarau Minaret (1348) & Kusugu Well',
+    heritageTagHa: 'Hasumiyar Gobarau (1348) da Rijiyar Kusugu',
     headlineStat: '7-Day FOI · Feb 6, 2027 Ballot',
     accentHex: '#10b981',
     landmark: 'ballot',

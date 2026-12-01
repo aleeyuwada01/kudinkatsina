@@ -15,7 +15,7 @@ const INFLOW_LANES: FlowLane[] = [
   {
     id: 'in-state-faac',
     label: 'State FAAC',
-    amount: '₦851.8B',
+    amount: '₦960.0B',
     color: '#008751',
     path: 'M 175 44 C 285 44, 305 148, 395 148',
     dur: '2.8s',
@@ -23,8 +23,8 @@ const INFLOW_LANES: FlowLane[] = [
   },
   {
     id: 'in-lga-faac',
-    label: '34-LGA FAAC',
-    amount: '₦574.2B',
+    label: '34-LGA Net FAAC',
+    amount: '₦555.7B',
     color: '#8b5cf6',
     path: 'M 175 114 C 280 114, 305 154, 395 154',
     dur: '3.1s',
@@ -32,8 +32,8 @@ const INFLOW_LANES: FlowLane[] = [
   },
   {
     id: 'in-grants',
-    label: 'Grants & Bal',
-    amount: '₦518.2B',
+    label: 'Grants & CDF',
+    amount: '₦435.9B',
     color: '#0ea5e9',
     path: 'M 175 184 C 280 184, 305 160, 395 160',
     dur: '3.4s',
@@ -41,8 +41,8 @@ const INFLOW_LANES: FlowLane[] = [
   },
   {
     id: 'in-igr',
-    label: 'Katsina IGR',
-    amount: '₦160.5B',
+    label: 'State IGR (BPR)',
+    amount: '₦138.2B',
     color: '#14b8a6',
     path: 'M 175 254 C 285 254, 305 166, 395 166',
     dur: '3.7s',
@@ -53,36 +53,36 @@ const INFLOW_LANES: FlowLane[] = [
 const OUTFLOW_LANES: FlowLane[] = [
   {
     id: 'out-projects',
-    label: 'Named Projects',
-    amount: '₦352.7B',
+    label: 'State Capital Cash',
+    amount: '₦913.3B',
     color: '#10b981',
     path: 'M 505 148 C 595 148, 615 44, 725 44',
     dur: '2.9s',
     delay: '0.2s',
   },
   {
-    id: 'out-unitemized',
-    label: 'Unitemized (?)',
-    amount: '₦595.6B',
-    color: '#f59e0b',
+    id: 'out-recurrent',
+    label: 'Recurrent & Debt',
+    amount: '₦410.5B',
+    color: '#64748b',
     path: 'M 505 154 C 595 154, 615 114, 725 114',
     dur: '3.2s',
     delay: '0.6s',
   },
   {
     id: 'out-lgas',
-    label: '34 LGAs (0/34)',
-    amount: '₦574.2B',
+    label: '34 LGAs (0/34 BPR)',
+    amount: '₦555.7B',
     color: '#a855f7',
     path: 'M 505 160 C 595 160, 615 184, 725 184',
     dur: '3.0s',
     delay: '0.9s',
   },
   {
-    id: 'out-recurrent',
-    label: 'Recurrent & Debt',
-    amount: '₦459.7B',
-    color: '#64748b',
+    id: 'out-balances',
+    label: 'Cash Bal / Var (?)',
+    amount: '₦210.3B',
+    color: '#f59e0b',
     path: 'M 505 166 C 595 166, 615 254, 725 254',
     dur: '3.5s',
     delay: '1.3s',
@@ -91,7 +91,7 @@ const OUTFLOW_LANES: FlowLane[] = [
 
 /**
  * Smooth GPU-composited Animated Money Flow River (SVG animateMotion + flowing dashes).
- * Shows Katsina's ₦2.10T flowing continuously from Abuja/IGR into projects, LGAs, and gaps.
+ * Shows Katsina's de-duplicated ₦2.09T post-inauguration public INFLOWS (H2 2023–Q3 2026) flowing into verified State Cash Expenditure (₦1.32T post-inaug; ₦1.25T FY24–Q3 26), unverified 34-LGA FAAC (₦555.7B), and cash balances/carryover variances (₦210.3B).
  */
 export const AnimatedMoneyFlow: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   return (
@@ -100,14 +100,14 @@ export const AnimatedMoneyFlow: React.FC<{ compact?: boolean }> = ({ compact = f
         <div>
           <div className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#008751] dark:text-emerald-400">
             <Sparkles className="h-3.5 w-3.5" />
-            <span>Live Animated Money Flow</span>
+            <span>Live Audited Money Flow (Excl. Opening Balances)</span>
           </div>
           <h3 className="font-editorial text-base font-extrabold text-slate-950 sm:text-lg dark:text-white">
-            Watch How Katsina’s ₦2.10 Trillion Flows (2023–2026)
+            How Katsina’s ₦2.09T De-Duplicated Inflows Map to ₦1.32T State Cash Spending (H2 2023–Q3 2026)
           </h3>
         </div>
         <span className="font-mono-num rounded-full bg-emerald-500/12 px-2.5 py-1 text-[10.5px] font-bold text-[#006b3f] dark:text-emerald-300">
-          Inflows → ₦2.10T Pool → Spending &amp; Gaps
+          ₦1.79T Verified + ₦303.4B Partial Inflows → ₦1.25T FY24–Q3 26 Cash Exp
         </span>
       </div>
 
@@ -116,7 +116,7 @@ export const AnimatedMoneyFlow: React.FC<{ compact?: boolean }> = ({ compact = f
           viewBox="0 0 900 300"
           className={`w-full min-w-[600px] ${compact ? 'max-h-[230px]' : 'max-h-[290px]'}`}
           role="img"
-          aria-label="Animated diagram showing ₦2.10 Trillion flowing from Federal FAAC, Grants, and Katsina IGR into Named Projects, Unitemized Capital, 34 LGAs, and Recurrent Spending"
+          aria-label="Animated diagram showing ₦2.09 Trillion in de-duplicated post-inauguration public inflows (State FAAC, 34-LGA Net FAAC, Grants & CDF, State IGR) mapping to State Capital Cash (₦913.3B), Recurrent & Debt (₦410.5B), unverified 34-LGA allocations (₦555.7B), and cash balances/carryover variances (₦210.3B)"
         >
           <defs>
             <filter id="nairaGlow" x="-40%" y="-40%" width="180%" height="180%">
@@ -204,7 +204,7 @@ export const AnimatedMoneyFlow: React.FC<{ compact?: boolean }> = ({ compact = f
             );
           })}
 
-          {/* Center Katsina ₦2.10T Envelope Hub */}
+          {/* Center Katsina ₦2.09T De-Duplicated Inflows Hub */}
           <g>
             <circle cx="450" cy="156" r="58" fill="#10b981" opacity="0.14">
               <animate attributeName="r" values="56;64;56" dur="3.2s" repeatCount="indefinite" />
@@ -220,14 +220,14 @@ export const AnimatedMoneyFlow: React.FC<{ compact?: boolean }> = ({ compact = f
               stroke="#fbbf24"
               strokeWidth="2.5"
             />
-            <text x="450" y="138" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fde68a" letterSpacing="0.8">
-              KATSINA POOL
+            <text x="450" y="138" textAnchor="middle" fontSize="10" fontWeight="700" fill="#fde68a" letterSpacing="0.6">
+              DE-DUP INFLOWS
             </text>
             <text x="450" y="166" textAnchor="middle" fontSize="22" fontWeight="900" fontFamily="IBM Plex Mono, monospace" fill="#ffffff">
-              ₦2.10T
+              ₦2.09T
             </text>
-            <text x="450" y="186" textAnchor="middle" fontSize="10" fontWeight="600" fill="#d1fae5">
-              State + 34 LGAs
+            <text x="450" y="186" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#d1fae5">
+              Not Total Spend!
             </text>
           </g>
 

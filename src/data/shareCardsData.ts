@@ -57,7 +57,6 @@ interface RawCardDraft {
  */
 export function buildCivicShareCards(): CivicShareCard[] {
   const k = LEDGER_DATA.summary_kpis;
-  const gapBn = k.state_capital_actual_2023_2026q3_bn - k.disclosed_projects_sum_bn;
 
   const drafts: RawCardDraft[] = [
     // =========================================================================
@@ -65,59 +64,59 @@ export function buildCivicShareCards(): CivicShareCard[] {
     // =========================================================================
     {
       sector: 'Travels & Overheads',
-      statHighlight: '₦1.688B in 9 Months = ₦6.18M / Day',
+      statHighlight: '₦6.86B H.E. Travel (33 Mos) = ₦208M / Mo',
       quote:
-        'Did you know Governor Dikko Radda’s office spent ₦1.688 Billion on local and foreign travels in just 9 months of 2025 — over ₦6.18 Million every single day?',
+        'Did you know primary Katsina BPR Table 9 PDFs verify ₦6.86 Billion spent on H.E. official local & foreign travel across 33 months (FY24 ₦2.41B + FY25 ₦2.61B + 9M26 ₦1.84B)?',
       quoteHa:
-        'Shin ka sani Ofishin Gwamnan Katsina ya kashe ₦1.688B kan tafiye-tafiye a watanni 9 kacal na 2025 — fiye da ₦6.18M a kowace rana?',
+        'Shin ka sani takardun BPR Table 9 na asali sun tabbatar an kashe ₦6.86B kan tafiye-tafiyen Gwamna a watanni 33 (FY24 ₦2.41B + FY25 ₦2.61B + 9M26 ₦1.84B)?',
       ifSpentTruly:
-        'Spent on citizens: 112 solar motorized boreholes (₦15M each) OR 168 fully renovated primary school classrooms across rural wards.',
+        'Illustrative equivalent: ~457 solar motorized boreholes (₦15M each) OR ~274 standard 3-classroom school blocks (₦25M each) across rural wards.',
       ifSpentTrulyHa:
-        'Da an kashe wa al’umma: Rijiyoyin burtsatse masu sola 112 (₦15M kowace) ko gyara ajujuwan makaranta 168 a ƙauyuka.',
+        'Kwatancin amfani: Rijiyoyin burtsatse masu sola ~457 (₦15M kowace) ko sabbin azuzuwan makaranta 3-block guda ~274 (₦25M).',
       insteadWeGot:
-        'Instead: travel spending stayed opaque without public trip-by-trip ROI reports — and the FY2026 travel vote jumped further to ₦3.00 Billion.',
+        'Instead: travel execution hit 97.5%–97.6% of budget in both FY24 and FY25 without public trip-by-trip ROI disclosures.',
       insteadWeGotHa:
-        'A maimakon haka: Ba a fitar da rahoton amfanin tafiye-tafiyen ba, kuma an ƙara kasafin tafiye-tafiye na 2026 zuwa ₦3.00B.',
-      reflectionPrompt: 'Ask: What measurable investment did each ₦6.18M travel day bring back to Katsina?',
-      sourceIds: ['SRC-22', 'SRC-24'],
+        'A maimakon haka: An aiwatar da kashi 97.5%–97.6% na kasafin tafiye-tafiye a FY24 da FY25 ba tare da rahoton amfanin tafiye-tafiyen a fili ba.',
+      reflectionPrompt: 'Ask: What measurable investment did ₦208M/month in official travel return to Katsina?',
+      sourceIds: ['SRC-24', 'SRC-27', 'SRC-03'],
       accent: 'amber',
     },
     {
       sector: 'Travels & Overheads',
-      statHighlight: '₦3.00 Billion FY2026 Travel Budget',
+      statHighlight: '₦2.85B Revised FY2026 H.E. Travel Budget',
       quote:
-        'Did you know Katsina’s 2026 budget earmarked ₦3.00 Billion for Governor’s travels — nearly double the already high 9-month 2025 actual outlay?',
+        'Did you know Katsina’s Q3 2026 BPR PDF records a ₦2.852 Billion revised annual H.E. travel budget for FY2026 — with ₦1.839 Billion already spent in the first 9 months?',
       quoteHa:
-        'Shin ka sani kasafin 2026 na Katsina ya ware ₦3.00B don tafiye-tafiyen Gwamna — kusan ninki biyu na abin da aka kashe a watanni 9 na 2025?',
+        'Shin ka sani rahoton Q3 2026 BPR na Katsina ya nuna an ware ₦2.852B ga tafiye-tafiyen Gwamna a 2026 — kuma an riga an kashe ₦1.839B a watanni 9?',
       ifSpentTruly:
-        'Spent truly on healthcare: 50 fully equipped rural Primary Health Centres (₦60M each) with solar power, maternity beds & essential drugs.',
+        'Illustrative equivalent: ~63 upgraded rural Primary Health Centres (₦45M each) with solar power, maternity beds & essential drugs.',
       ifSpentTrulyHa:
-        'Da an kashe kan lafiya: Sabbin asibitocin PHC 50 cikakku (kan ₦60M kowane) masu wutar sola da magunguna.',
+        'Kwatancin amfani: Gyararrun asibitocin PHC ~63 (kan ₦45M kowane) masu wutar sola da magunguna.',
       insteadWeGot:
-        'Instead: rural mothers still trek miles to under-stocked clinics while executive travel lines expand year after year.',
+        'Instead: rural mothers still trek miles to under-stocked clinics while executive travel lines execute at nearly 100% each year.',
       insteadWeGotHa:
-        'A maimakon haka: Iyaye mata a ƙauyuka har yanzu suna wahalar samun asibiti yayin da kuɗin tafiye-tafiye ke ƙaruwa.',
-      reflectionPrompt: 'Reason: Should executive travel double while basic clinics lack solar and drugs?',
-      sourceIds: ['SRC-22', 'SRC-03'],
+        'A maimakon haka: Iyaye mata a ƙauyuka har yanzu suna wahalar samun asibiti yayin da kuɗin tafiye-tafiye ke fita kusan 100%.',
+      reflectionPrompt: 'Reason: Should executive travel near ₦2.85B/year while rural clinics lack solar and drugs?',
+      sourceIds: ['SRC-03', 'SRC-22'],
       accent: 'rose',
     },
     {
       sector: 'Travels & Overheads',
-      statHighlight: '₦76.15B Overheads · 84.8% Execution',
+      statHighlight: '₦38.37B FY25 2202 Overheads · 83.1% Exec',
       quote:
-        'Did you know Katsina spent ₦76.15 Billion on statewide administrative overheads in FY2025 alone — hitting 84.82% budget execution while social capital lagged behind?',
+        'Did you know Katsina’s primary Q4 2025 BPR PDF confirms ₦38.37 Billion in NCOA 2202 Overheads (83.1% execution) — part of ₦76.11B total Class 22 Other Recurrent?',
       quoteHa:
-        'Shin ka sani Katsina ta kashe ₦76.15B kan gudanarwar ofisoshi (Overheads) a 2025 kaɗai — kashi 84.82% na aiwatarwa fiye da ayyukan al’umma?',
+        'Shin ka sani takardar Q4 2025 BPR ta tabbatar an kashe ₦38.37B kan Overheads (2202, kashi 83.1%) — cikin ₦76.11B na Class 22 gaba ɗaya?',
       ifSpentTruly:
-        'Redirecting just 25% (₦19B) of administrative overhead spending builds 1,260 solar boreholes OR 38km of quality rural-to-market asphalt roads.',
+        'Illustrative equivalent: Redirecting just 25% (₦9.6B) of annual 2202 Overheads could fund ~640 solar boreholes (₦15M) or ~384 3-classroom blocks (₦25M).',
       ifSpentTrulyHa:
-        'Maida kashi 25% kawai (₦19B) zai gina rijiyoyin sola 1,260 ko kilomita 38 na hanyoyin ƙauye zuwa kasuwa.',
+        'Kwatancin amfani: Maida kashi 25% (₦9.6B) zai iya gina rijiyoyin sola ~640 ko azuzuwan 3-block ~384.',
       insteadWeGot:
-        'Instead: office running costs, refreshments, vehicles, and lodges clear almost effortlessly while water and school projects crawl.',
+        'Instead: administrative overheads executed at 83.1% in FY25 while total Capital execution stood at 64.1%.',
       insteadWeGotHa:
-        'A maimakon haka: Kuɗin ofis, abinci da motoci na fita cikin sauri yayin da ayyukan ruwa da makarantu ke jinkiri.',
-      reflectionPrompt: 'Question: Why do overhead bills get paid at 85% while citizens wait for clean water?',
-      sourceIds: ['SRC-24', 'SRC-03'],
+        'A maimakon haka: Kuɗin gudanarwa ya kai 83.1% a FY25 yayin da manyan ayyukan jama’a suka tsaya a 64.1%.',
+      reflectionPrompt: 'Question: Why do office overheads execute at 83.1% while rural water lags?',
+      sourceIds: ['SRC-27', 'SRC-03'],
       accent: 'amber',
     },
     {
@@ -198,21 +197,21 @@ export function buildCivicShareCards(): CivicShareCard[] {
     },
     {
       sector: 'Travels & Overheads',
-      statHighlight: '₦208.6M Every Day on Overheads',
+      statHighlight: '₦105.1M Every Day on 2202 Overheads',
       quote:
-        'Did you know FY2025 statewide overheads of ₦76.15B equals ₦208.6 Million burned every single day — including weekends and public holidays?',
+        'Did you know FY2025 NCOA 2202 Overheads of ₦38.37B equals ₦105.1 Million spent every single day — and 33-month Catering & Refreshments alone hit ₦6.66B (4.4× RUWASSA water)?',
       quoteHa:
-        'Shin ka sani kuɗin gudanarwa na ₦76.15B a 2025 na nufin ana kashe ₦208.6M a kowace rana — har da ranakun hutu?',
+        'Shin ka sani kuɗin Overheads (2202) na ₦38.37B a 2025 na nufin ana kashe ₦105.1M kowace rana — kuma abinci/liƙafa na watanni 33 ya kai ₦6.66B (ninki 4.4 na ruwan RUWASSA)?',
       ifSpentTruly:
-        'Just 1 week of overhead spend (₦1.46B) could completely rehabilitate clean water pipelines for an entire LGA headquarters.',
+        'Illustrative equivalent: ₦6.66B in 33-month foodstuffs & refreshments equals ~444 motorized solar boreholes (₦15M each) across rural wards.',
       ifSpentTrulyHa:
-        'Kuɗin gudanarwa na mako guda kaɗai (₦1.46B) zai gyara hanyar ruwan sha a helkwatar ƙaramar hukuma guda.',
+        'Kwatancin amfani: ₦6.66B na abinci/liƙafa a watanni 33 ya yi daidai da rijiyoyin sola ~444 (kan ₦15M).',
       insteadWeGot:
-        'Instead: overhead lines remain bundled under vague NCOA codes without public line-by-line vendor receipts.',
+        'Instead: overhead lines remain bundled under broad NCOA codes without public line-by-line vendor receipts.',
       insteadWeGotHa:
         'A maimakon haka: Ana tattara kashe-kashen a ƙarƙashin lakabi gaba ɗaya ba tare da rasitan kasuwa a fili ba.',
-      reflectionPrompt: 'Question: If you spend ₦208M daily running government, shouldn’t citizens see the receipts?',
-      sourceIds: ['SRC-24', 'SRC-03'],
+      reflectionPrompt: 'Question: If you spend ₦105M daily on 2202 overheads, shouldn’t citizens see the receipts?',
+      sourceIds: ['SRC-27', 'SRC-24', 'SRC-03'],
       accent: 'amber',
     },
 
@@ -221,37 +220,39 @@ export function buildCivicShareCards(): CivicShareCard[] {
     // =========================================================================
     {
       sector: 'Transparency & Gap (?)',
-      statHighlight: `₦${gapBn.toFixed(2)}B Unitemized Capital Gap`,
-      quote: `Did you know ₦${gapBn.toFixed(2)} Billion (62.8%) of Katsina’s ₦948.38B state capital actuals has NO publicly itemized project-level contractor, location, or BOQ online?`,
-      quoteHa: `Shin ka sani ₦${gapBn.toFixed(2)}B (kashi 62.8%) na kuɗin manyan ayyukan Katsina (₦948.38B) ba su da cikakken sunan ɗan kwangila ko BOQ a yanar gizo?`,
+      statHighlight: '₦143.97B Closing→Opening Carryover Gap (?)',
+      quote:
+        'Did you know Katsina’s own primary BPR PDFs show a ₦143.97 Billion two-year Closing-to-Opening cash carryover variance (FY24→25: ₦84.74B; FY25→26: ₦59.22B)?',
+      quoteHa:
+        'Shin ka sani takardun BPR na asali na Katsina sun nuna bambancin ₦143.97B tsakanin Closing da Opening Balance (FY24→25: ₦84.74B; FY25→26: ₦59.22B)?',
       ifSpentTruly:
-        'With full open-contracting disclosure, every ward could verify whether ₦595.64B delivered 1,000+ km of roads, universal solar water, and modern schools.',
+        'Publishing audited cashflow reconciliation notes explains immediately how closing balances transition into next-year opening cash.',
       ifSpentTrulyHa:
-        'Da a ce ana buɗe kwangiloli a fili, kowace mazaba za ta iya tabbatar da inda kowane Naira na ₦595.64B ya tafi.',
+        'Wallafa bayanin sulhun asusun kuɗi (audited cashflow notes) yana bayyana dalilin bambancin rufe asusu da buɗewa nan take.',
       insteadWeGot:
-        'Instead: only ₦352.74B is traceable to 26 named costed projects — leaving nearly two-thirds of capital spending unitemized in public online portals.',
+        'Instead: FY24 closed with ₦123.85B yet FY25 opened with ₦39.11B; FY25 closed with ₦84.87B yet FY26 opened with ₦25.64B — with no published reconciliation note.',
       insteadWeGotHa:
-        'A maimakon haka: ₦352.74B kaɗai aka gano a cikin ayyuka 26 — kusan kashi biyu bisa uku na manyan ayyukan ba su da cikakken lissafi a yanar gizo.',
-      reflectionPrompt: 'Ask: Where did the other ₦595.64 Billion in capital spending go, project by project?',
-      sourceIds: ['SRC-03', 'SRC-02'],
+        'A maimakon haka: FY24 ta rufe da ₦123.85B amma FY25 ta buɗe da ₦39.11B; FY25 ta rufe da ₦84.87B amma FY26 ta buɗe da ₦25.64B ba tare da bayani a fili ba.',
+      reflectionPrompt: 'Ask: Where are the audited reconciliation notes explaining the ₦143.97B carryover variance?',
+      sourceIds: ['SRC-24', 'SRC-27', 'SRC-03'],
       accent: 'rose',
     },
     {
       sector: 'Transparency & Gap (?)',
-      statHighlight: '30th out of 36 States · BudgIT SFTL',
+      statHighlight: '30th/36 · 44/54 (81%) · BudgIT Q2 2026',
       quote:
-        'Did you know BudgIT’s States Fiscal Transparency League ranked Katsina 30th out of 36 Nigerian states — near the very bottom in public budget openness?',
+        'Did you know BudgIT’s Q2 2026 States Fiscal Transparency League ranked Katsina 30th out of 36 states (44/54 · 81%), noting "no contracts were available" on its e-Procurement portal?',
       quoteHa:
-        'Shin ka sani binciken BudgIT ya sanya Jihar Katsina a matsayi na 30 cikin jihohi 36 na Najeriya a fannin bayyana gaskiyar kasafin kuɗi?',
+        'Shin ka sani binciken BudgIT Q2 2026 ya sanya Jihar Katsina a matsayi na 30/36 (44/54 · 81%), inda ya ce "babu kwangiloli" a shafin e-Procurement?',
       ifSpentTruly:
         'Climbing into the Top 5 on fiscal openness costs less than ₦50M in open-data web software and saves billions through competitive open tenders.',
       ifSpentTrulyHa:
         'Shiga cikin jihohi 5 mafi bayyana gaskiya ba ya wuce ₦50M na fasahar yanar gizo kuma yana hana ƙarin farashi maras dalili a kwangila.',
       insteadWeGot:
-        'Instead: Katsina publishes static aggregate PDFs while omitting machine-readable contract awards and real-time treasury feeds.',
+        'Instead: Katsina scores 16/16 on summary BIR PDFs and 10/12 on Website, but only 5/11 on Open Contracting.',
       insteadWeGotHa:
-        'A maimakon haka: Ana fitar da takardun PDF a dunkule ne kawai ba tare da cikakken bayanin kowace kwangila ba.',
-      reflectionPrompt: 'Reason: Why should a state with ₦2.10 Trillion in inflows rank 30th on transparency?',
+        'A maimakon haka: Katsina ta ci 16/16 a BIR PDFs da 10/12 a Website, amma 5/11 kaɗai a bayyana kwangiloli.',
+      reflectionPrompt: 'Reason: Why should a state handling ₦2.09T in public inflows rank 30th on transparency?',
       sourceIds: ['SRC-02'],
       accent: 'rose',
     },
@@ -295,15 +296,13 @@ export function buildCivicShareCards(): CivicShareCard[] {
     },
     {
       sector: 'Transparency & Gap (?)',
-      statHighlight: '41 Unanswered Audit Questions (?)',
-      quote:
-        'Did you know across just 26 major Katsina projects tracked in our OSINT ledger, there are 41 documented unanswered questions (?) on contractors, unit prices, and delivery?',
-      quoteHa:
-        'Shin ka sani a cikin manyan ayyuka 26 kacal na Katsina da muka bincika, akwai tambayoyi 41 (?) da ba a bayar da amsarsu a fili ba?',
+      statHighlight: `${k.open_questions_count} Open Questions · ₦12.56B Cost Flags`,
+      quote: `Did you know across 26 major Katsina projects audited in our v3 ledger, there are ${k.open_questions_count} documented open questions (?) and ₦12.56B in quantified market cost discrepancies across 6 projects?`,
+      quoteHa: `Shin ka sani a cikin manyan ayyuka 26 na Katsina da muka bincika, akwai tambayoyi ${k.open_questions_count} (?) da bambancin farashin kasuwa na ₦12.56B kan ayyuka 6?`,
       ifSpentTruly:
-        'Publishing 26 one-page project dossiers (BOQ, vendor, geo-tag, completion %) would answer all 41 questions in a single afternoon.',
+        'Publishing 26 one-page project dossiers (BOQ, vendor, geo-tag, completion %) would resolve open questions and clarify apparent cost gaps.',
       ifSpentTrulyHa:
-        'Wallafa cikakken bayanin ayyuka 26 (BOQ, ɗan kwangila, hoton wurin aiki) zai amsa dukkan tambayoyin 41 cikin yini ɗaya.',
+        'Wallafa cikakken bayanin ayyuka 26 (BOQ, ɗan kwangila, hoton wurin aiki) zai amsa tambayoyin kuma ya fayyace bambancin farashi.',
       insteadWeGot:
         'Instead: headline billions are announced at Executive Council press briefings, while full BOQs and completion certificates remain unpublished.',
       insteadWeGotHa:
@@ -337,11 +336,11 @@ export function buildCivicShareCards(): CivicShareCard[] {
     // =========================================================================
     {
       sector: 'Security & Frontline',
-      statHighlight: '₦36.85B+ Disclosed Security Spend',
+      statHighlight: '₦36.87B Disclosed Security Spend',
       quote:
-        'Did you know Katsina disclosed over ₦36.85 Billion spent on security (2023–2026), yet ~₦7B–₦16B remains unitemized even after valuing patrol vehicles & APCs at high cost?',
+        'Did you know Katsina disclosed ₦36.87 Billion spent on security (2023–2026), yet ~₦7B–₦16B remains unitemized even after valuing patrol vehicles & APCs at high cost?',
       quoteHa:
-        'Shin ka sani Katsina ta bayyana kashe sama da ₦36.85B kan tsaro (2023–2026), amma har yanzu kusan ₦7B–₦16B ba su da cikakken lissafi ko da a farashi mai tsada?',
+        'Shin ka sani Katsina ta bayyana kashe ₦36.87B kan tsaro (2023–2026), amma har yanzu kusan ₦7B–₦16B ba su da cikakken lissafi ko da a farashi mai tsada?',
       ifSpentTruly:
         'Every transparent security Naira guarantees steady monthly allowances, ballistic gear, night-vision, fuel & trauma care for frontline defenders.',
       ifSpentTrulyHa:
@@ -358,9 +357,9 @@ export function buildCivicShareCards(): CivicShareCard[] {
       sector: 'Security & Frontline',
       statHighlight: '10 APCs · Unit Price Undisclosed (?)',
       quote:
-        'Did you know Katsina procured Armoured Personnel Carriers (APCs) under its ₦36.85B security spend without publishing the vendor name, exact model specs, or unit price per APC?',
+        'Did you know Katsina procured Armoured Personnel Carriers (APCs) under its ₦36.87B security spend without publishing the vendor name, exact model specs, or unit price per APC?',
       quoteHa:
-        'Shin ka sani Katsina ta sayi motocin yaƙi masu sulke (APCs) a cikin kuɗin tsaro na ₦36.85B ba tare da bayyana farashin kowace mota ko kamfanin da ya kawo ta ba?',
+        'Shin ka sani Katsina ta sayi motocin yaƙi masu sulke (APCs) a cikin kuɗin tsaro na ₦36.87B ba tare da bayyana farashin kowace mota ko kamfanin da ya kawo ta ba?',
       ifSpentTruly:
         'Transparent defense-grade procurement auditing prevents 30%–50% middleman markups — freeing billions for community early-warning comms & drones.',
       ifSpentTrulyHa:
@@ -381,7 +380,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
       quoteHa:
         'Shin ka sani yayin da gwamnati ke yaba wa nasarar tsaro, rahotannin ACLED da SBM sun ci gaba da rubuta garkuwa da hare-hare a yankunan Dajin Rugu?',
       ifSpentTruly:
-        'Pairing ₦36.85B with verified village-level response metrics, fortified rural roads, and timely KSCWC welfare truly protects farmers’ lives.',
+        'Pairing ₦36.87B with verified village-level response metrics, fortified rural roads, and timely KSCWC welfare truly protects farmers’ lives.',
       ifSpentTrulyHa:
         'Haɗa kuɗin tsaro da cikakken sa-ido a ƙauyuka da biyan alawus kan lokaci zai kare rayukan manoma da gaske.',
       insteadWeGot:
@@ -407,7 +406,7 @@ export function buildCivicShareCards(): CivicShareCard[] {
         'Instead: lump-sum security releases give citizens no visibility into what fraction reaches frontline operatives vs. contractors.',
       insteadWeGotHa:
         'A maimakon haka: Bayar da kuɗi a dunkule ba ya nuna kason da ke isa hannun jami’an fagen daga.',
-      reflectionPrompt: 'Question: How much of the ₦36.85B reaches the actual patrol operative in Batsari or Kankara?',
+      reflectionPrompt: 'Question: How much of the ₦36.87B reaches the actual patrol operative in Batsari or Kankara?',
       sourceIds: ['SRC-09', 'SRC-10'],
       accent: 'amber',
     },
@@ -417,21 +416,21 @@ export function buildCivicShareCards(): CivicShareCard[] {
     // =========================================================================
     {
       sector: 'Budgets, FAAC & Debt',
-      statHighlight: '₦2.10 Trillion Total Public Envelope',
+      statHighlight: '₦2.09T Inflows · ₦1.25T Verified State Exp',
       quote:
-        'Did you know ₦2,104.60 Billion (₦2.10 Trillion) in verified public funds entered Katsina State & its 34 LGAs from May 2023 to 2026 — roughly ₦204,000 for every resident?',
+        'Did you know ₦2,089.78B (₦2.09T) in de-duplicated post-inauguration public INFLOWS entered Katsina State & 34 LGAs (excl. Opening Balances), while primary BPR PDFs verify ₦1.25T in FY24–Q3 26 State cash expenditure?',
       quoteHa:
-        'Shin ka sani Tiriliyan ₦2.10 (₦2,104.60B) na kuɗin al’umma sun shiga Jihar Katsina da ƙananan hukumomi 34 daga 2023 zuwa 2026 — kusan ₦204,000 ga kowane ɗan jiha?',
+        'Shin ka sani Tiriliyan ₦2.09 (₦2,089.78B) na sabbin kuɗin shiga sun shiga Jihar Katsina da LGAs 34 (ba Opening Balances), yayin da BPR suka tabbatar da ₦1.25T na kashewar Jiha a FY24–Q3 26?',
       ifSpentTruly:
-        '₦2.10 Trillion spent with 100% open contracting transforms every single one of Katsina’s 361 wards with clean water, clinics, solar & schools.',
+        '₦2.09 Trillion in public inflows managed with 100% open contracting transforms every one of Katsina’s 361 wards with clean water, clinics & schools.',
       ifSpentTrulyHa:
-        'Tiriliyan ₦2.10 idan aka kashe da cikakkiyar gaskiya zai canza dukkan mazabu 361 da ruwa, asibitoci, sola da makarantu.',
+        'Tiriliyan ₦2.09 idan aka sarrafa da cikakkiyar gaskiya zai canza dukkan mazabu 361 da ruwa, asibitoci, sola da makarantu.',
       insteadWeGot:
-        'Instead: most residents never hear the combined ₦2.10T figure — and still struggle with basic water, clinics, and rural roads.',
+        'Instead: 0/34 LGAs publish spending BPRs for their ₦555.66B Net FAAC, and ₦143.97B in state cash carryover variances remain unexplained.',
       insteadWeGotHa:
-        'A maimakon haka: Yawancin jama’a ba su ma san yawan kuɗin ba yayin da ake ci gaba da ƙarancin ruwa da asibitoci.',
-      reflectionPrompt: 'Reason: For a family of 6 in Katsina, ₦2.10T equals over ₦1.22 Million in public money. Did your ward feel it?',
-      sourceIds: ['SRC-01', 'SRC-03', 'SRC-21'],
+        'A maimakon haka: 0/34 LGAs na wallafa BPR na ₦555.66B Net FAAC, kuma bambancin ₦143.97B na rufe asusu ba shi da bayani.',
+      reflectionPrompt: 'Reason: For a family of 6 in Katsina, ₦2.09T in inflows equals ~₦1.21M. Did your ward feel it?',
+      sourceIds: ['SRC-03', 'SRC-27', 'SRC-24', 'SRC-21'],
       accent: 'emerald',
     },
     {
@@ -719,59 +718,59 @@ export function buildCivicShareCards(): CivicShareCard[] {
     },
     {
       sector: 'Budgets, FAAC & Debt',
-      statHighlight: 'FY2025 IGR Surged to ₦64.29B (NBS)',
+      statHighlight: 'FY2025 IGR: ₦46.60B BPR vs. ₦64.29B NBS (?)',
       quote:
-        'Did you know Katsina citizens & businesses paid ₦64.29 Billion in official Internally Generated Revenue (IGR) in 2025 — triple 2023’s ₦20.80B consolidated IGR?',
+        'Did you know NBS reported ₦64.29 Billion in 2025 Katsina IGR, whereas Katsina’s own official Q4 2025 BPR PDF recorded ₦46.60 Billion — a ₦17.69 Billion reconciliation gap?',
       quoteHa:
-        'Shin ka sani al’ummar Katsina da ’yan kasuwa sun biya harajin cikin gida (IGR) na ₦64.29B a 2025 — ninki uku na ₦20.80B a 2023?',
+        'Shin ka sani NBS ta wallafa ₦64.29B a matsayin IGR na 2025, amma takardar Q4 2025 BPR ta gwamnati ta rubuta ₦46.60B — bambancin ₦17.69B?',
       ifSpentTruly:
-        'When taxpayers triple their contribution to ₦64.29B, they deserve a live public tax-receipt tracker showing exact roads, clinics & security funded.',
+        'Publishing a reconciled KTIRS-to-Treasury IGR schedule clarifies which MDA/tertiary fees stayed off-budget vs. entering the TSA.',
       ifSpentTrulyHa:
-        'Idan masu biyan haraji suka ninka gudummawarsu zuwa ₦64.29B, sun cancanci ganin takamaiman ayyukan da harajinsu ya yi.',
+        'Wallafa cikakken sulhun KTIRS da Ma’aikatar Kuɗi zai fayyace kuɗin da suka shiga TSA da waɗanda hukumomi suka riƙe.',
       insteadWeGot:
-        'Instead: Katsina’s FY2025 statewide overheads (₦76.15B) exceeded the entire state’s ₦64.29B IGR!',
+        'Instead: citizens see two conflicting official numbers (₦46.60B vs. ₦64.29B) without a public reconciliation table.',
       insteadWeGotHa:
-        'A maimakon haka: Kuɗin gudanarwar ofisoshi (₦76.15B) ya wuce dukkan harajin cikin gida (₦64.29B) da aka tara a 2025!',
-      reflectionPrompt: 'Pause & think: Overheads (₦76.15B) exceeded 100% of Katsina’s entire 2025 IGR (₦64.29B).',
-      sourceIds: ['SRC-06', 'SRC-24'],
+        'A maimakon haka: Jama’a na ganin alkaluma biyu masu sabani (₦46.60B da ₦64.29B) ba tare da bayanin sulhu ba.',
+      reflectionPrompt: 'Pause & think: Why does NBS IGR (₦64.29B) exceed Q4 2025 BPR Independent Revenue (₦46.60B) by ₦17.69B?',
+      sourceIds: ['SRC-27', 'SRC-06'],
       accent: 'rose',
     },
     {
       sector: 'Budgets, FAAC & Debt',
-      statHighlight: 'FY2024: ₦529.33B Revenue vs. ₦304.44B Capex',
+      statHighlight: 'FY2024: ₦513.72B New Rev · ₦304.44B Capex',
       quote:
-        'Did you know Katsina State Treasury received ₦529.33 Billion in actual revenue in FY2024 (3.4× FY2023’s ₦156.33B) following fuel-subsidy removal & FX FAAC windfalls?',
+        'Did you know Katsina State Treasury received ₦513.72 Billion in new revenue in FY2024 (₦529.33B incl. Opening Balance) — 3.3× FY2023’s full-year new revenue?',
       quoteHa:
-        'Shin ka sani Asusun Jihar Katsina ya karɓi ₦529.33B a 2024 (ninki 3.4 na ₦156.33B a 2023) saboda ƙaruwar kuɗin FAAC bayan cire tallafin mai?',
+        'Shin ka sani Asusun Jihar Katsina ya karɓi sabon kuɗin shiga na ₦513.72B a 2024 (₦529.33B tare da Opening Balance) — ninki 3.3 na FY2023?',
       ifSpentTruly:
-        'A 3.4× revenue windfall spent transparently should deliver 3× better hospitals, 3× cleaner water access, and 3× stronger rural schools.',
+        'A 3.3× revenue windfall spent transparently should deliver 3× better hospitals, 3× cleaner water access, and 3× stronger rural schools.',
       ifSpentTrulyHa:
-        'Ƙaruwar kuɗin shiga ninki 3.4 idan aka kashe da gaskiya yakamata ta kawo ninki 3 na ingancin asibitoci, ruwa da makarantu.',
+        'Ƙaruwar kuɗin shiga ninki 3.3 idan aka kashe da gaskiya yakamata ta kawo ninki 3 na ingancin asibitoci, ruwa da makarantu.',
       insteadWeGot:
-        'Instead: citizens endured record cost-of-living hardship while most of the ₦304.44B FY2024 capital spend lacked open project-level BOQs.',
+        'Instead: FY24 closed with ₦123.85B unspent cash, yet FY25 opened with only ₦39.11B (an unexplained ₦84.74B variance).',
       insteadWeGotHa:
-        'A maimakon haka: Talakawa na shan wahalar tsadar rayuwa yayin da yawancin ₦304.44B na manyan ayyuka ba su da BOQ a fili.',
-      reflectionPrompt: 'Ask: Did your daily life improve 3.4× to match the 3.4× revenue windfall?',
-      sourceIds: ['SRC-01', 'SRC-03'],
+        'A maimakon haka: FY24 ta rufe da ₦123.85B amma FY25 ta buɗe da ₦39.11B (bambancin ₦84.74B maras bayani).',
+      reflectionPrompt: 'Ask: Did your daily life improve 3.3× to match the 3.3× revenue windfall?',
+      sourceIds: ['SRC-24', 'SRC-27'],
       accent: 'emerald',
     },
     {
       sector: 'Budgets, FAAC & Debt',
-      statHighlight: 'FY2025: ₦565.28B State Revenue Actual',
+      statHighlight: 'FY2025: ₦528.17B New State Rev + ₦208.6B LGAs',
       quote:
-        'Did you know Katsina State received ₦565.28 Billion in actual revenue in FY2025 — PLUS another ₦208.60B to its 34 LGAs = ₦773.88 Billion in one single year?',
+        'Did you know Katsina State received ₦528.17 Billion in new FY2025 revenue (₦567.28B incl. OB) — PLUS ₦208.60B to its 34 LGAs = ₦736.77 Billion in new inflows in ONE year?',
       quoteHa:
-        'Shin ka sani Jihar Katsina ta samu ₦565.28B a 2025 — HADA da ₦208.60B na Ƙananan Hukumomi 34 = ₦773.88B a shekara guda kacal?',
+        'Shin ka sani Jihar Katsina ta samu sabon kuɗin shiga na ₦528.17B a 2025 — HADA da ₦208.60B na LGAs 34 = ₦736.77B a shekara guda kacal?',
       ifSpentTruly:
-        '₦773.88 Billion in ONE year equals ₦2.14 Billion per ward across all 361 Katsina wards in just 12 months!',
+        '₦736.77 Billion in ONE year equals ₦2.04 Billion per ward across all 361 Katsina wards in just 12 months!',
       ifSpentTrulyHa:
-        '₦773.88B a shekara ɗaya na nufin kusan ₦2.14B ga kowace mazaba a cikin mazabu 361 na Katsina cikin watanni 12 kacal!',
+        '₦736.77B a shekara ɗaya na nufin kusan ₦2.04B ga kowace mazaba a cikin mazabu 361 na Katsina cikin watanni 12 kacal!',
       insteadWeGot:
         'Instead: millions of citizens never see even a ₦20M publicly audited project breakdown in their own ward.',
       insteadWeGotHa:
         'A maimakon haka: Miliyoyin jama’a ba su ma ga cikakken lissafin aikin ₦20M a mazabarsu ba.',
-      reflectionPrompt: 'Reason: ₦2.14 Billion per ward in one year — ask what changed in your ward in 2025.',
-      sourceIds: ['SRC-03', 'SRC-21'],
+      reflectionPrompt: 'Reason: ₦2.04 Billion per ward in one year — ask what changed in your ward in 2025.',
+      sourceIds: ['SRC-27', 'SRC-21'],
       accent: 'emerald',
     },
     {
@@ -833,21 +832,21 @@ export function buildCivicShareCards(): CivicShareCard[] {
     },
     {
       sector: 'Travels & Overheads',
-      statHighlight: 'FY2025 Overheads (₦76.15B) vs. Security (₦36.85B)',
+      statHighlight: '33-Mo 2202 Overheads (₦94.64B) vs. Security (₦36.87B)',
       quote:
-        'Did you know Katsina spent MORE on administrative overheads in ONE year (₦76.15B in FY2025) than the ENTIRE 3-year disclosed cumulative security spend (₦36.85B)?',
+        'Did you know Katsina spent ₦94.64 Billion on NCOA 2202 administrative overheads across 33 months (FY24 ₦24.76B + FY25 ₦38.37B + 9M26 ₦31.51B) — 2.6× the 3-year disclosed security spend (₦36.87B)?',
       quoteHa:
-        'Shin ka sani Katsina ta kashe kuɗi FIYE DA NINKI BIYU kan gudanarwar ofisoshi a SHEKARA ƊAYA (₦76.15B a 2025) fiye da jimillar kuɗin tsaro na SHEKARU 3 (₦36.85B)?',
+        'Shin ka sani Katsina ta kashe ₦94.64B kan Overheads (2202) a watanni 33 (FY24 ₦24.76B + FY25 ₦38.37B + 9M26 ₦31.51B) — ninki 2.6 na jimillar kuɗin tsaro (₦36.87B)?',
       ifSpentTruly:
-        'Reallocating ₦25B/year from administrative overheads could double frontline security logistics, night-vision gear, and KSCWC family insurance.',
+        'Illustrative equivalent: Reallocating ₦15B/year from administrative overheads could double frontline security logistics, night-vision gear, and KSCWC family insurance.',
       ifSpentTrulyHa:
-        'Maida ₦25B kacal a shekara daga kuɗin gudanarwar ofisoshi zai ninka kayan tsaro da kula da jami’an KSCWC nan take.',
+        'Kwatanci: Maida ₦15B a shekara daga kuɗin gudanarwar ofisoshi zai ninka kayan tsaro da kula da jami’an KSCWC.',
       insteadWeGot:
-        'Instead: running government offices absorbed over 2× the multi-year security budget in a single 12-month window.',
+        'Instead: even in FY2025 alone, NCOA 2202 Overheads (₦38.37B) exceeded the entire 3-year disclosed security envelope (₦36.87B).',
       insteadWeGotHa:
-        'A maimakon haka: Gudanar da ofisoshi a shekara guda ya cinye ninki biyu na jimillar kuɗin tsaro na shekaru uku.',
-      reflectionPrompt: 'Think about that: ₦76.15B for 1 year of overheads vs. ₦36.85B for 3 years of security.',
-      sourceIds: ['SRC-24', 'SRC-09'],
+        'A maimakon haka: Ko a shekarar 2025 kaɗai, Overheads (₦38.37B) ya wuce jimillar kuɗin tsaro na shekaru uku (₦36.87B).',
+      reflectionPrompt: 'Think about that: ₦94.64B for 33 months of 2202 overheads vs. ₦36.87B for 3 years of security.',
+      sourceIds: ['SRC-24', 'SRC-27', 'SRC-03', 'SRC-09'],
       accent: 'rose',
     },
     {
@@ -890,78 +889,78 @@ export function buildCivicShareCards(): CivicShareCard[] {
     },
     {
       sector: 'Transparency & Gap (?)',
-      statHighlight: 'FY2023–9M 2026: ₦1,408.12B State Spent',
+      statHighlight: 'FY24–9M 2026: ₦1,249.61B Verified State Cash Exp',
       quote:
-        'Did you know Katsina State Government has spent ₦1.408 Trillion in verified actual expenditure between 2023 and Q3 2026 — yet independent monitors still lack GPS project lists?',
+        'Did you know primary statutory BPR PDFs verify ₦1.25 Trillion (₦1,249.61B) in actual State cash expenditure in FY24–Q3 2026 (₦1.32T post-inaug) — yet BudgIT scores e-Procurement just 5/11?',
       quoteHa:
-        'Shin ka sani Gwamnatin Jihar Katsina ta kashe Tiriliyan ₦1.408 tsakanin 2023 da Q3 2026 — amma har yanzu ƙungiyoyin sa-ido ba su da taswirar GPS na kowane aiki?',
+        'Shin ka sani takardun BPR na asali sun tabbatar da Tiriliyan ₦1.25 (₦1,249.61B) na ainihin kashewar Jiha a FY24–Q3 2026 (₦1.32T bayan rantsuwa) — amma maki 5/11 a e-Procurement?',
       ifSpentTruly:
-        'Attaching GPS coordinates to every capital payment above ₦10M lets citizens with any smartphone verify delivery in 30 seconds.',
+        'Attaching GPS coordinates & contractor names to every capital payment above ₦10M lets citizens with any smartphone verify delivery in 30 seconds.',
       ifSpentTrulyHa:
-        'Sanya taswirar GPS ga kowane aikin da ya wuce ₦10M zai ba kowane mai waya damar tabbatar da aikin cikin daƙiƙa 30.',
+        'Sanya taswirar GPS da sunayen ƴan kwangila ga kowane aiki zai ba kowane mai waya damar tabbatar da aikin cikin daƙiƙa 30.',
       insteadWeGot:
-        'Instead: aggregate budget line descriptions prevent citizens from easily checking individual project locations.',
+        'Instead: Q3 2026 BPR Table 20 lists capital project disbursements without contractor identities, contract lengths, or BOQs.',
       insteadWeGotHa:
-        'A maimakon haka: Rubuta sunayen ayyuka a dunkule yana hana jama’a gane inda ainihin aikin yake.',
-      reflectionPrompt: 'Ask: Publishing GPS locations of public projects builds instant trust.',
-      sourceIds: ['SRC-03', 'SRC-04', 'SRC-02'],
+        'A maimakon haka: Rahoton BPR ba ya nuna sunayen ƴan kwangila ko cikakken BOQ a yanar gizo.',
+      reflectionPrompt: 'Ask: Publishing GPS locations and contractor BOQs builds instant public trust.',
+      sourceIds: ['SRC-03', 'SRC-27', 'SRC-24', 'SRC-02'],
       accent: 'amber',
     },
     {
       sector: 'Health, Water & Schools',
-      statHighlight: '₦1.69B Travel vs. 28 Rural Clinics',
+      statHighlight: '₦6.86B Travel (33m) ≈ 152 Rural Clinics',
       quote:
-        'Did you know 9 months of Governor’s travel alone (₦1.688B) equals the cost of completely upgrading and solar-powering 28 rural Primary Health Centres across Katsina?',
+        'Did you know 33 months of H.E. official travel (₦6.86B across FY24–9M 26) equals the illustrative cost of renovating and equipping ~152 rural Primary Health Centres at ₦45M each?',
       quoteHa:
-        'Shin ka sani kuɗin tafiye-tafiyen Gwamna na watanni 9 kaɗai (₦1.688B) ya yi daidai da gyarawa da sanya wutar sola a asibitocin PHC 28 a ƙauyuka?',
+        'Shin ka sani kuɗin tafiye-tafiyen Gwamna na watanni 33 (₦6.86B) ya yi daidai da gyarawa da samar da kayan aiki a asibitocin PHC ~152 kan ₦45M kowane?',
       ifSpentTruly:
-        '28 upgraded 24/7 solar PHCs save hundreds of mothers and newborns from preventable childbirth deaths every single year.',
+        'Illustrative comparison: 152 upgraded 24/7 solar PHCs serve hundreds of thousands of mothers and newborns across rural Katsina wards.',
       ifSpentTrulyHa:
-        'Asibitocin PHC 28 masu wutar sola na awa 24 suna ceton rayukan daruruwan mata masu haihuwa da jarirai duk shekara.',
+        'Kwatancin amfani: Asibitocin PHC 152 masu wutar sola suna ceton rayukan daruruwan mata masu haihuwa da jarirai duk shekara.',
       insteadWeGot:
-        'Instead: travel budgets expanded to ₦3.00B in 2026 while rural PHCs still struggle with power, staffing, and drug stock-outs.',
+        'Instead: H.E. travel averaged ₦208M/month across 33 months while rural PHCs still struggle with power, staffing, and drug stock-outs.',
       insteadWeGotHa:
-        'A maimakon haka: Kasafin tafiye-tafiye ya ƙaru zuwa ₦3.00B a 2026 yayin da asibitocin ƙauye ke ƙarancin wuta da magani.',
-      reflectionPrompt: 'Every budget is a priority choice: 28 life-saving clinics or 9 months of travel bills?',
-      sourceIds: ['SRC-22', 'SRC-13'],
+        'A maimakon haka: Tafiye-tafiye sun ci ₦208M a kowane wata yayin da asibitocin ƙauye ke ƙarancin wuta da magani.',
+      reflectionPrompt: 'Every budget is a priority choice: 152 clinics or 33 months of official travel bills?',
+      sourceIds: ['SRC-24', 'SRC-27', 'SRC-03'],
       accent: 'rose',
     },
     {
       sector: 'Roads & Infrastructure',
-      statHighlight: '₦595.64B Gap = 1,191 km of Standard Roads',
+      statHighlight: '₦12.56B Cost Discrepancies ≈ 502 Classroom Blocks',
       quote:
-        'Did you know Katsina’s ₦595.64B unitemized capital disclosure gap is big enough to build 1,191 kilometres of standard asphalt road at the ₦0.5B/km state benchmark?',
+        'Did you know 6 flagged Katsina projects exceed defensible Nigerian market cost ceilings by ₦12.56 Billion — an illustrative equivalent of ~502 three-classroom blocks (₦25M each) or ~837 solar boreholes?',
       quoteHa:
-        'Shin ka sani gibin ₦595.64B na manyan ayyukan da ba a bayyana cikakken bayaninsu ba zai iya gina kilomita 1,191 na titin kwalta kan ₦0.5B/km?',
+        'Shin ka sani ayyuka 6 a Katsina sun wuce farashin kasuwa da ₦12.56B — wanda a kwatance zai iya gina sabbin azuzuwa 3-block ~502 (kan ₦25M) ko rijiyoyin sola ~837?',
       ifSpentTruly:
-        '1,191 km of transparent, properly audited roads would link every single one of Katsina’s 34 LGA headquarters and major farming hubs smoothly.',
+        'Illustrative opportunity cost: ₦12.56B could also equip ~279 upgraded PHCs (₦45M), pave ~23.7 km of standard state road (₦530M/km), or fund 314,000 student bursaries.',
       ifSpentTrulyHa:
-        'Kilomita 1,191 na titin kwalta zai haɗa dukkan ƙananan hukumomi 34 da manyan kasuwannin noma na Jihar Katsina.',
+        'Kwatancin amfani: ₦12.56B zai iya gyara asibitocin PHC ~279, gina kilomita ~23.7 na titi, ko biyan tallafin karatu ga ɗalibai 314,000.',
       insteadWeGot:
-        'Instead: 62.8% of total capital expenditure remains unlinked to publicly verified project names, lengths, or contractors.',
+        'Instead: without published Bills of Quantities (BOQs), citizens cannot verify why contracts like Kofar Soro–Kofar Guga (₦2.43B/km) and Funtua–Sokoto (₦2.17B/km) exceed market ceilings.',
       insteadWeGotHa:
-        'A maimakon haka: Kashi 62.8% na kuɗin manyan ayyuka ba shi da sunayen ayyuka ko ’yan kwangila a fili.',
-      reflectionPrompt: 'Ask: Account for the ₦595.64B gap — publish the full 2023–2026 capital contract register.',
-      sourceIds: ['SRC-03', 'SRC-16', 'SRC-02'],
+        'A maimakon haka: Ba tare da wallafa takardun BOQ ba, jama’a ba za su tabbatar da dalilin tsadar kwangilolin ba.',
+      reflectionPrompt: 'Ask: Publish the full BOQs for all 6 flagged projects so citizens can verify value for money.',
+      sourceIds: ['SRC-12', 'SRC-16', 'SRC-28', 'SRC-29'],
       accent: 'amber',
     },
     {
       sector: 'Health, Water & Schools',
-      statHighlight: '₦76.15B Overheads = 7,615 Renovated Classrooms',
+      statHighlight: '₦38.37B FY25 2202 Overheads ≈ 1,534 3-Classroom Blocks',
       quote:
-        'Did you know ONE year of Katsina’s administrative overheads (₦76.15B in FY2025) equals the cost of renovating 7,615 primary classrooms at ₦10M each?',
+        'Did you know ONE year of Katsina’s NCOA 2202 administrative overheads (₦38.37B in FY2025) equals the illustrative cost of building ~1,534 three-classroom blocks at ₦25M each?',
       quoteHa:
-        'Shin ka sani kuɗin gudanarwar ofisoshi na SHEKARA ƊAYA (₦76.15B a 2025) daidai yake da gyara ajujuwan firamare 7,615 kan ₦10M kowane aji?',
+        'Shin ka sani kuɗin Overheads (2202) na SHEKARA ƊAYA (₦38.37B a 2025) daidai yake da gina sabbin rukunin azuzuwa 3-block guda ~1,534 kan ₦25M?',
       ifSpentTruly:
-        'Redirecting just 20% of overhead expenditure (₦15.2B/yr) renovates 1,520 classrooms every year — ending kids sitting on bare concrete floors.',
+        'Illustrative equivalent: Redirecting just 20% of 2202 Overheads (₦7.67B/yr) builds ~307 new 3-classroom blocks every single year.',
       ifSpentTrulyHa:
-        'Maida kashi 20% na kuɗin ofisoshi (₦15.2B a shekara) zai gyara ajujuwa 1,520 duk shekara, yara su daina zama a ƙasa.',
+        'Kwatanci: Maida kashi 20% na kuɗin ofisoshi (₦7.67B a shekara) zai gina sabbin azuzuwa 3-block ~307 duk shekara.',
       insteadWeGot:
-        'Instead: administrative spending surged to 84.8% execution while thousands of public school children still study without desks or roofs.',
+        'Instead: administrative overheads hit 83.1% execution while thousands of public school children still study without desks or roofs.',
       insteadWeGotHa:
-        'A maimakon haka: Kuɗin gudanarwa ya kai 84.8% yayin da dubban ɗalibai ke karatu ba tebur ko rufin aji.',
+        'A maimakon haka: Kuɗin gudanarwa ya kai 83.1% yayin da dubban ɗalibai ke karatu ba tebur ko rufin aji.',
       reflectionPrompt: 'Reason: Comfortable offices should never come before safe classrooms for children.',
-      sourceIds: ['SRC-24', 'SRC-03'],
+      sourceIds: ['SRC-27', 'SRC-03'],
       accent: 'sky',
     },
     {
@@ -995,9 +994,9 @@ export function buildCivicShareCards(): CivicShareCard[] {
       ifSpentTrulyHa:
         'Duk lokacin da ka yaɗa tabbatattun alkaluma a rukunin WhatsApp na ƙaramar hukumarka, bayyana gaskiya zai zama dole.',
       insteadWeGot:
-        'Instead: silence allows ₦2.10 Trillion to pass through state and LGA accounts with almost zero grassroots questioning.',
+        'Instead: silence allows ₦2.09 Trillion in public inflows to pass through state and LGA accounts with almost zero grassroots questioning.',
       insteadWeGotHa:
-        'A maimakon haka: Shiru yana sa Tiriliyan ₦2.10 ta wuce ba tare da tambaya daga talakawa ba.',
+        'A maimakon haka: Shiru yana sa Tiriliyan ₦2.09 na kuɗin shiga su wuce ba tare da tambaya daga talakawa ba.',
       reflectionPrompt: 'Share this card — silence is expensive, transparency is free.',
       sourceIds: ['SRC-01', 'SRC-02'],
       accent: 'emerald',

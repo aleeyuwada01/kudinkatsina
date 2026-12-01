@@ -119,14 +119,14 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
   const priorityComparisonOption = useMemo<EChartsOption>(() => {
     const items = [
       { name: '9M 2026 Debt Servicing', value: conv(24.24), color: t.rose },
-      { name: '10M 2025 Debt Servicing', value: conv(16.0), color: '#fb7185' },
-      { name: '2025 Vehicles & Lodges', value: conv(9.39), color: t.amber },
-      { name: '10M 2025 SUBEB (Actual)', value: conv(6.2), color: t.sky },
-      { name: '10M 2025 Primary Health', value: conv(4.6), color: t.naijaGreen },
-      { name: '10M 2024 OHCS Vehicles', value: conv(4.41), color: '#d97706' },
-      { name: '2026 Travel Budget', value: conv(3.0), color: '#eab308' },
-      { name: 'FY24 Catering (4.6× Water)', value: conv(1.8), color: '#ca8a04' },
-      { name: '10M 2025 Higher Ed', value: conv(1.5), color: '#0ea5e9' },
+      { name: 'FY 2025 Debt Servicing', value: conv(19.61), color: '#fb7185' },
+      { name: 'FY 2024 Debt Servicing', value: conv(18.16), color: '#f43f5e' },
+      { name: 'FY26 OHCS Vehicles (Rev.)', value: conv(9.30), color: t.amber },
+      { name: '33-Mo H.E. Travel Actual', value: conv(6.86), color: '#d97706' },
+      { name: '33-Mo Catering & Meals', value: conv(6.66), color: '#eab308' },
+      { name: '10M 2025 SUBEB (Actual)', value: conv(6.20), color: t.sky },
+      { name: '10M 2025 Primary Health', value: conv(4.60), color: t.naijaGreen },
+      { name: '33-Mo RUWASSA Water Cap', value: conv(1.52), color: '#0ea5e9' },
     ];
 
     return {
@@ -260,7 +260,7 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
               </h2>
             </div>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-              Exact published monthly Abuja disbursements — State Net FAAC: <strong>₦136.69B</strong> (2024), <strong>₦203.25B</strong> (2025), <strong>₦135.78B</strong> (Jan–Jul 2026) side-by-side with 34-LGA monthly totals.
+              State FAAC: <strong>₦341.55B</strong> BPR-calibrated gross (2024; Q4 exact ₦96.43B), <strong>₦203.25B</strong> OAGF Net (2025), <strong>₦135.78B</strong> Net (Jan–Jul 2026) alongside 34-LGA monthly totals (<strong>₦136.69B</strong> Net 2024; <strong>₦208.60B</strong> 2025; <strong>₦141.96B</strong> 7M 2026).
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -417,15 +417,15 @@ export const FiscalDebtTab: React.FC<FiscalDebtTabProps> = ({ currencyMode, fxRa
         <div className="civic-card rounded-2xl border-amber-200 p-4 dark:border-amber-800/50">
           <div className="flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300">
             <AlertCircle className="h-4 w-4 shrink-0" />
-            2024 Surplus → 2025 Opening Balance Gap (?)
+            Two-Year Closing→Opening Carryover Variance (?)
           </div>
           <div className="font-mono-num mt-1.5 text-xl font-extrabold text-amber-700 dark:text-amber-300">
-            {formatMoneyBn(84.74, currencyMode, fxRate)} variance
+            {formatMoneyBn(143.97, currencyMode, fxRate)} variance
           </div>
           <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-            FY24 BPR surplus was ₦123.85B (₦529.33B rev − ₦405.48B exp), while FY25 opened with ₦39.11B — requires audited cashflow notes.
+            FY24 closing (₦123.85B) vs. FY25 opening (₦39.11B) = <strong>₦84.74B</strong>; FY25 closing (₦84.87B) vs. FY26 opening (₦25.64B) = <strong>₦59.22B</strong>. Requires audited cashflow notes.
           </p>
-          <div className="mt-2.5"><SourcePills ids={['SRC-03']} compact /></div>
+          <div className="mt-2.5"><SourcePills ids={['SRC-24', 'SRC-27', 'SRC-03']} compact /></div>
         </div>
       </div>
     </div>

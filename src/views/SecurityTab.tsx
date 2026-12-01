@@ -121,7 +121,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ currencyMode, fxRate }
         alt="Illustrative frontline community safety outpost and patrol pickups in Northern Nigeria"
         eyebrow="Security Ledger & Frontline Audit"
         title="Security Architecture vs. Frontline Outcomes"
-        subtitle="Track ₦36.85B in disclosed state & LGA security spending, Community Watch Corps fleet assets, and independent ACLED/SBM frontline data."
+        subtitle="Track ₦36.87B in disclosed state & LGA security spending, Community Watch Corps fleet assets, and independent ACLED/SBM frontline data."
         icon={<ShieldAlert className="h-3.5 w-3.5" />}
         metricLabel="Disclosed Security Spend"
         metricValue={formatMoneyBn(sec.cumulative_disclosed_bn, currencyMode, fxRate)}
@@ -204,7 +204,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ currencyMode, fxRate }
                 Security Hardware &amp; Payroll Reference Estimator (&ldquo;Even at High Cost&rdquo;)
               </h2>
               <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                Analytical reference model comparing generous unit costs for disclosed fleet against <strong>₦36.85B</strong> cumulative spend.
+                Analytical reference model comparing generous unit costs for disclosed fleet against <strong>₦36.87B</strong> cumulative spend.
               </p>
             </div>
             <div className="flex items-center gap-2">

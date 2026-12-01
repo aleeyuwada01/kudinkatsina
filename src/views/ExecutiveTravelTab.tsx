@@ -17,11 +17,11 @@ interface ExecutiveTravelTabProps {
 }
 
 const COMPARE_PRESETS = [
-  { id: 'travel26', label: 'FY26 Travel Budget (₦3.00B)', bn: 3.0, source_ids: ['SRC-22', 'SRC-03'] },
-  { id: 'travel25', label: '9M 25 Travel Actual (₦1.69B)', bn: 1.688, source_ids: ['SRC-22'] },
-  { id: 'catering24', label: 'FY24 Catering Actual (₦1.80B)', bn: 1.8, source_ids: ['SRC-22'] },
-  { id: 'vehicles24', label: '10M 24 OHCS Vehicles (₦4.41B)', bn: 4.41, source_ids: ['SRC-05'] },
-  { id: 'vehicles25', label: 'FY25 Vehicles & Lodges (₦9.39B)', bn: 9.39, source_ids: ['SRC-05'] },
+  { id: 'travel33m', label: '33-Mo H.E. Travel Actual (₦6.86B)', bn: 6.86, source_ids: ['SRC-24', 'SRC-27', 'SRC-03'] },
+  { id: 'catering33m', label: '33-Mo Catering & Meals (₦6.66B)', bn: 6.66, source_ids: ['SRC-24', 'SRC-27', 'SRC-03'] },
+  { id: 'vehicles26', label: 'FY26 OHCS Vehicles Rev. (₦9.30B)', bn: 9.3, source_ids: ['SRC-03'] },
+  { id: 'travel25', label: 'FY25 H.E. Travel Actual (₦2.61B)', bn: 2.607, source_ids: ['SRC-27'] },
+  { id: 'overheads25', label: 'FY25 2202 Overheads (₦38.37B)', bn: 38.37, source_ids: ['SRC-27'] },
 ] as const;
 
 export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
@@ -31,7 +31,7 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
   const { isDark } = useTheme();
   const t = getChartTokens(isDark);
   const exec = LEDGER_DATA.executive_overheads;
-  const [selectedPresetId, setSelectedPresetId] = useState<string>('travel26');
+  const [selectedPresetId, setSelectedPresetId] = useState<string>('travel33m');
 
   const activePreset = COMPARE_PRESETS.find((p) => p.id === selectedPresetId) ?? COMPARE_PRESETS[0];
 
@@ -44,7 +44,7 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
   const unit = currencyMode === 'USD_M' ? '$M' : currencyMode === 'NGN_M' ? '₦M' : '₦B';
 
   const travelAndOverheadOption = useMemo<EChartsOption>(() => {
-    const cats = ['9M 25\nTravel', 'FY26\nTravel', 'FY24\nCatering', 'FY25\nCatering', 'FY26\nCatering', '10M 24\nVehicles', 'FY25 Veh.\n& Lodges'];
+    const cats = ['FY24\nTravel', 'FY25\nTravel', '9M26\nTravel', 'FY24\nCatering', 'FY25\nCatering', '9M26\nCatering', 'FY26 OHCS\nVeh. Rev.'];
     return {
       backgroundColor: 'transparent',
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: t.tooltipBg, borderColor: t.tooltipBorder, textStyle: { color: t.tooltipText, fontSize: 12 } },
@@ -53,14 +53,14 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
       xAxis: { type: 'category', data: cats, axisLine: { lineStyle: { color: t.axisLine } }, axisLabel: { color: t.text, fontSize: 10, interval: 0 } },
       yAxis: { type: 'value', name: unit, nameTextStyle: { color: t.muted }, splitLine: { lineStyle: { color: t.gridLine } }, axisLabel: { color: t.muted } },
       series: [
-        { name: 'Local Travel / Primary', type: 'bar', stack: 'ov', barMaxWidth: 34, itemStyle: { color: t.naijaGreen }, data: [conv(1.081), conv(1.9), conv(1.8), conv(2.5), conv(2.1), conv(4.41), conv(3.3)] },
+        { name: 'Local Travel / Foodstuffs / OHCS Paid', type: 'bar', stack: 'ov', barMaxWidth: 34, itemStyle: { color: t.naijaGreen }, data: [conv(1.549), conv(1.909), conv(1.162), conv(1.861), conv(1.735), conv(1.543), conv(2.50)] },
         {
-          name: 'Intl Travel / Lodges & Abuja',
+          name: 'Intl Travel / Refreshments / Unspent Rev.',
           type: 'bar',
           stack: 'ov',
           barMaxWidth: 34,
           itemStyle: { color: t.amber, borderRadius: [5, 5, 0, 0] },
-          data: [conv(0.607), conv(1.1), 0, 0, 0, 0, conv(6.09)],
+          data: [conv(0.865), conv(0.698), conv(0.677), conv(0.414), conv(0.587), conv(0.518), conv(6.80)],
           label: {
             show: true,
             position: 'top',
@@ -69,7 +69,7 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
             fontSize: 10,
             formatter: (params: unknown) => {
               const p = params as { dataIndex: number };
-              const totals = [1.688, 3.0, 1.8, 2.5, 2.1, 4.41, 9.39];
+              const totals = [2.414, 2.607, 1.839, 2.276, 2.322, 2.061, 9.30];
               return `${conv(totals[p.dataIndex])}`;
             },
           },
@@ -80,19 +80,19 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
 
   const executionVelocityOption = useMemo<EChartsOption>(() => {
     const rows = [
-      { name: 'FY24 Catering (₦1.8B/₦1.4B)', pct: 128.6, color: t.rose },
-      { name: 'FY25 Personnel (₦63.7B)', pct: 93.5, color: t.sky },
-      { name: 'FY25 Overheads (₦76.2B)', pct: 84.8, color: t.amber },
+      { name: 'FY25 H.E. Travel (₦2.61B/₦2.67B)', pct: 97.6, color: t.rose },
+      { name: 'FY24 H.E. Travel (₦2.41B/₦2.48B)', pct: 97.5, color: '#fb7185' },
+      { name: 'FY25 Personnel (₦63.74B)', pct: 93.5, color: t.sky },
+      { name: 'FY25 2202 Overheads (₦38.37B)', pct: 83.1, color: t.amber },
       { name: 'FY24 Capital Actuals', pct: 76.2, color: t.naijaGreen },
       { name: 'FY25 Capital Actuals', pct: 64.1, color: '#10b981' },
       { name: 'FY26 Q3 Capital Actuals', pct: 34.6, color: '#eab308' },
-      { name: 'H1 25 Social Capital', pct: 24.0, color: '#fb7185' },
     ];
     return {
       backgroundColor: 'transparent',
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: t.tooltipBg, borderColor: t.tooltipBorder, textStyle: { color: t.tooltipText, fontSize: 12 } },
       grid: { left: 8, right: 46, top: 12, bottom: 24, containLabel: true },
-      xAxis: { type: 'value', max: 140, splitLine: { lineStyle: { color: t.gridLine } }, axisLabel: { color: t.muted, formatter: '{value}%' } },
+      xAxis: { type: 'value', max: 115, splitLine: { lineStyle: { color: t.gridLine } }, axisLabel: { color: t.muted, formatter: '{value}%' } },
       yAxis: { type: 'category', inverse: true, data: rows.map((r) => r.name), axisLine: { lineStyle: { color: t.axisLine } }, axisLabel: { color: t.text, fontSize: 10 } },
       series: [
         {
@@ -113,13 +113,13 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
       <SectionVisualBanner
         image={SITE_VISUALS.executiveOverheadsBg}
         alt="Illustrative Northern Nigerian civic government plaza and official avenue"
-        eyebrow="Executive Travel, Catering, Vehicles & Overheads"
+        eyebrow="Primary BPR Table 9 Executive Audit (FY24–9M 2026)"
         title="Government House Overheads vs. Social Delivery"
-        subtitle="Audit BPR actuals for Governor's travel (₦1.69B 9M 2025; ₦3.00B FY26 budget), FY24 catering (₦1.80B), vehicles/lodges (₦9.39B), and total overheads."
+        subtitle="Direct Table 9 extractions from primary BPR PDFs: ₦6.86B H.E. official travel (33 mos), ₦6.66B catering/refreshments (4.4× RUWASSA water capital), ₦9.30B FY26 OHCS vehicles revised budget, and corrected ₦38.37B FY25 2202 Overheads."
         icon={<Plane className="h-3.5 w-3.5" />}
-        metricLabel="FY 2025 Overheads"
-        metricValue={formatMoneyBn(76.15, currencyMode, fxRate)}
-        sourceIds={['SRC-22', 'SRC-05', 'SRC-03']}
+        metricLabel="33-Mo H.E. Travel Actual"
+        metricValue={formatMoneyBn(6.86, currencyMode, fxRate)}
+        sourceIds={['SRC-24', 'SRC-27', 'SRC-03']}
         accentColor="amber"
       />
 
@@ -175,7 +175,7 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
                 Execution Speed: Overheads vs. Capital
               </h2>
               <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                FY24 catering hit 128.6% while H1 2025 Educ/Health/Water capital stayed &lt;25%.
+                H.E. official travel executed at 97.5%–97.6% while FY25 capital hit 64.1% and 9M26 capital stood at 34.6%.
               </p>
             </div>
             <SourcePills ids={['SRC-04', 'SRC-22', 'SRC-24']} compact />

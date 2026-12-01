@@ -54,17 +54,17 @@ export const PREBUILT_PROMPTS: PrebuiltPrompt[] = [
     id: 'p-total-inflow',
     category: 'Money & Budgets',
     categoryHa: 'Kuɗi da Kasafi',
-    tag: '₦2.10T Envelope',
-    en: 'How much total public money has entered Katsina State and all 34 LGAs from May 2023 to 2026?',
-    ha: "Nawa ne jimillar kuɗin al'umma da suka shiga Jihar Katsina da ƙananan hukumomi 34 daga Mayu 2023 zuwa 2026?",
+    tag: '₦2.09T vs ₦1.25T',
+    en: 'Verify the ₦2.1T figure: how much is verified State cash expenditure vs. de-duplicated public inflows for May 2023–Q3 2026?',
+    ha: "Tabbatar da lissafin ₦2.1T: nawa ne ainihin kashewar kuɗin Jiha vs. kuɗin shiga (inflows) na Katsina da LGAs 34 daga Mayu 2023 zuwa Q3 2026?",
   },
   {
     id: 'p-yearly-budgets',
     category: 'Money & Budgets',
     categoryHa: 'Kuɗi da Kasafi',
     tag: '2023–2026',
-    en: 'Compare Katsina State annual budgets and actual execution for 2023, 2024, 2025 (+ ₦137B supplementary), and 2026.',
-    ha: 'Kwatanta kasafin kuɗin Jihar Katsina da yadda aka aiwatar da su a shekarun 2023, 2024, 2025 da 2026.',
+    en: 'Compare Katsina State annual budgets and actual execution for 2023 (H2 post-inaug), 2024, 2025, and 9M 2026 from primary BPR PDFs.',
+    ha: 'Kwatanta kasafin kuɗin Jihar Katsina da yadda aka aiwatar da su a shekarun 2023, 2024, 2025 da 9M 2026 daga takardun BPR na asali.',
   },
   {
     id: 'p-monthly-faac',
@@ -79,8 +79,8 @@ export const PREBUILT_PROMPTS: PrebuiltPrompt[] = [
     category: 'Money & Budgets',
     categoryHa: 'Kuɗi da Kasafi',
     tag: 'Debt vs IGR',
-    en: 'Why did Katsina cut domestic debt from ₦62B to ₦14.11B while debt servicing took ₦24.24B (55.3% of IGR) in 9M 2026?',
-    ha: 'Me ya sa bashin cikin gida na Katsina ya ragu daga ₦62B zuwa ₦14.11B amma biyan bashi ya cinye ₦24.24B a watanni 9 na 2026?',
+    en: 'Explain the ₦17.69B FY25 IGR gap (BPR ₦46.60B vs NBS ₦64.29B), domestic debt cut to ₦14.11B, and ₦24.24B 9M 2026 debt servicing.',
+    ha: 'Yi bayani kan bambancin IGR na 2025 (BPR ₦46.60B vs NBS ₦64.29B), raguwar bashi zuwa ₦14.11B, da biyan bashi na ₦24.24B a 9M 2026.',
   },
 
   // 34 LGAs
@@ -122,33 +122,33 @@ export const PREBUILT_PROMPTS: PrebuiltPrompt[] = [
     id: 'p-gov-travel',
     category: 'Travels & Overheads',
     categoryHa: 'Tafiye-tafiye da Ofis',
-    tag: '₦1.69B → ₦3.0B',
-    en: 'How much did Governor Dikko Radda spend on local and foreign travels in 9M 2025, and why was 2026 travel budgeted at ₦3.0B?',
-    ha: 'Nawa ne Gwamna Dikko Radda ya kashe kan tafiye-tafiyen gida da waje a 2025, kuma me ya sa aka ware ₦3.0B a 2026?',
+    tag: '₦6.86B (33m)',
+    en: 'How much did Katsina spend on H.E. official travel across FY24–9M 2026 (₦6.86B) and catering/meals (₦6.66B) per Table 9 BPR PDFs?',
+    ha: 'Nawa ne Katsina ta kashe kan tafiye-tafiyen Gwamna a watanni 33 (₦6.86B) da abinci/liƙafa (₦6.66B) a takardun BPR na asali?',
   },
   {
     id: 'p-overheads-vs-social',
     category: 'Travels & Overheads',
     categoryHa: 'Tafiye-tafiye da Ofis',
-    tag: '84.8% Velocity',
-    en: 'Compare Katsina Government House overheads (catering, vehicles, lodges) against health, education, and water execution.',
-    ha: 'Kwatanta kuɗin gudanarwa na Gidan Gwamnati (abinci, motoci, gidajen baki) da kuɗin da aka kashe kan lafiya da ruwan sha.',
+    tag: '₦38.37B (2202)',
+    en: 'Compare Katsina Government House overheads (₦38.37B FY25 2202 Overheads, ₦6.66B catering, ₦9.30B FY26 OHCS vehicles) against RUWASSA rural water (₦1.52B).',
+    ha: 'Kwatanta kuɗin gudanarwa (₦38.37B FY25 2202, ₦6.66B abinci, ₦9.30B motocin OHCS) da kuɗin ruwan karkara na RUWASSA (₦1.52B).',
   },
   {
     id: 'p-catering-vehicles',
     category: 'Travels & Overheads',
     categoryHa: 'Tafiye-tafiye da Ofis',
-    tag: 'BPR Line Items',
-    en: 'What specific BPR overhead items (refreshments, foodstuffs, official vehicles, Abuja lodge) drew scrutiny from SolaceBase?',
-    ha: 'Waɗanne kashe-kashe na cikin BPR (abinci, motoci, gidan Abuja) ne jaridar SolaceBase ta yi bincike a kansu?',
+    tag: 'BPR Table 9/20',
+    en: 'What specific primary BPR Table 9 & Table 20 overhead items (catering, OHCS vehicles, Katsina House Abuja) drew scrutiny?',
+    ha: 'Waɗanne kashe-kashe na cikin BPR Table 9 da 20 (abinci, motoci, gidan Abuja) ne suka jawo tambayoyin bincike?',
   },
   {
     id: 'p-opportunity-cost',
     category: 'Travels & Overheads',
     categoryHa: 'Tafiye-tafiye da Ofis',
-    tag: 'Real-World Value',
-    en: 'How many rural classrooms, boreholes, or PHC clinics could the ₦1.688B 9M-2025 travel outlay build?',
-    ha: 'Ajujuwan makaranta nawa, rijiyoyin burtsatse ko asibitocin PHC nawa kuɗin tafiye-tafiye na ₦1.688B za su iya ginawa?',
+    tag: 'Opportunity Cost',
+    en: 'What could the ₦12.56B in quantified project cost discrepancies or ₦6.86B 33-month H.E. travel outlay have funded in classrooms, PHCs, or boreholes?',
+    ha: 'Makarantu, asibitocin PHC, ko rijiyoyin burtsatse nawa ne ₦12.56B na bambancin farashin ayyuka ko ₦6.86B na tafiye-tafiye za su iya ginawa?',
   },
 
   // Security
@@ -156,17 +156,17 @@ export const PREBUILT_PROMPTS: PrebuiltPrompt[] = [
     id: 'p-security-total',
     category: 'Security',
     categoryHa: 'Tsaro da KSCWC',
-    tag: '₦36.85B+ Spend',
-    en: 'How much has Katsina disclosed spending on security (₦36.85B+) and what vehicles, APCs, and Community Watch assets were bought?',
-    ha: 'Nawa ne Katsina ta bayyana ta kashe kan tsaro (₦36.85B+) kuma waɗanne motoci, APCs da kayan KSCWC aka saya?',
+    tag: '₦36.87B Spend',
+    en: 'How much has Katsina disclosed spending on security (₦36.87B) and what vehicles, APCs, and Community Watch assets were bought?',
+    ha: 'Nawa ne Katsina ta bayyana ta kashe kan tsaro (₦36.87B) kuma waɗanne motoci, APCs da kayan KSCWC aka saya?',
   },
   {
     id: 'p-security-highcost',
     category: 'Security',
     categoryHa: 'Tsaro da KSCWC',
     tag: 'Even at High Cost',
-    en: 'Even using high-cost replacement pricing, how does ₦36.85B compare to the disclosed security hardware and KSCWC payroll?',
-    ha: 'Ko da a farashi mai tsada, yaya ₦36.85B ke kwatanta da motocin tsaro da alawus na jami’an KSCWC da aka bayyana?',
+    en: 'Even using high-cost replacement pricing, how does ₦36.87B compare to the disclosed security hardware and KSCWC payroll?',
+    ha: 'Ko da a farashi mai tsada, yaya ₦36.87B ke kwatanta da motocin tsaro da alawus na jami’an KSCWC da aka bayyana?',
   },
   {
     id: 'p-security-outcomes',
@@ -190,33 +190,33 @@ export const PREBUILT_PROMPTS: PrebuiltPrompt[] = [
     id: 'p-capital-gap',
     category: 'Projects (?)',
     categoryHa: 'Ayyuka da Tambayoyi (?)',
-    tag: '₦595.64B Gap',
-    en: 'Explain the ₦595.64B disclosure gap between Katsina’s ₦948.38B capital actuals and ₦352.74B named costed projects.',
-    ha: 'Yi bayani kan gibin ₦595.64B tsakanin jimillar kuɗin manyan ayyuka (₦948.38B) da ayyukan da aka faɗi farashinsu (₦352.74B).',
+    tag: '₦12.56B Cost Flags',
+    en: 'Explain the 6 projects with quantified cost discrepancies (₦12.56B total) and why multi-year contract awards (₦275.27B net) differ from BPR cash capital (₦892.49B).',
+    ha: 'Yi bayani kan ayyuka 6 masu bambancin farashi (₦12.56B) da bambancin tsakanin kwangilolin shekaru da yawa (₦275.27B) da BPR cash capital (₦892.49B).',
   },
   {
     id: 'p-road-benchmarks',
     category: 'Projects (?)',
     categoryHa: 'Ayyuka da Tambayoyi (?)',
     tag: '₦ / km Audit',
-    en: 'How do Katsina’s Eastern Bypass and urban road dualization costs per km compare to Nigerian road cost benchmarks?',
-    ha: 'Yaya farashin gina hanyar Eastern Bypass da faɗaɗa hanyoyin Katsina kan kowane kilomita yake idan aka kwatanta da sauran Najeriya?',
+    en: 'How do Katsina’s Eastern Bypass, Kofar Soro–Kofar Guga (₦2.43B/km), and Funtua–Sokoto (₦2.17B/km) dualization costs compare to Nigerian road cost benchmarks?',
+    ha: 'Yaya farashin gina hanyar Eastern Bypass, Kofar Soro–Kofar Guga (₦2.43B/km) da Funtua–Sokoto (₦2.17B/km) yake idan aka kwatanta da farashin kasuwa?',
   },
   {
     id: 'p-zobe-phc-tractors',
     category: 'Projects (?)',
     categoryHa: 'Ayyuka da Tambayoyi (?)',
     tag: 'Flagship Audits',
-    en: 'Summarize the disclosed costs and open verification questions (?) for Zobe Water, 150+ PHCs, 400 Tractors, and Institutional Solar.',
-    ha: 'Taƙaita kuɗin da aka bayyana da tambayoyin bincike (?) kan Ruwan Zobe, Asibitocin PHC 150+, Tarakta 400 da Wutar Sola.',
+    en: 'Summarize the disclosed costs, Q3 2026 BPR disbursements, and market cost checks for Zobe Water, 150+ PHCs, 400 Tractors (₦54.4M/unit), and Institutional Solar.',
+    ha: 'Taƙaita kuɗin da aka bayyana, ainihin biyan BPR Q3 2026, da binciken farashi kan Ruwan Zobe, PHC 150+, Tarakta 400 da Wutar Sola.',
   },
   {
     id: 'p-top-question-marks',
     category: 'Projects (?)',
     categoryHa: 'Ayyuka da Tambayoyi (?)',
-    tag: '41 Open Questions',
-    en: 'List the projects with the highest number of verification question marks (?) where BOQs or contractors remain unpublished.',
-    ha: 'Lissafa ayyukan da ke da mafi yawan tambayoyi (?) inda ba a wallafa sunayen ’yan kwangila ko takardun BOQ ba.',
+    tag: '47 Open Questions',
+    en: 'List the projects flagged as Cost Discrepancy Identified, Disputed, or Unverified where BOQs or contractors remain unpublished.',
+    ha: 'Lissafa ayyukan da ke da alamar Bambancin Farashi, Sabani (Disputed), ko Marasa Tabbaci (Unverified) inda babu BOQ.',
   },
 
   // TSA & Simple Guide
@@ -232,17 +232,17 @@ export const PREBUILT_PROMPTS: PrebuiltPrompt[] = [
     id: 'p-budgit-rank',
     category: 'TSA & Simple Guide',
     categoryHa: 'TSA da Bayani Cikin Sauƙi',
-    tag: '30th / 36 States',
-    en: 'Why did BudgIT rank Katsina 30th out of 36 states on fiscal transparency and score it 5/11 on e-Procurement?',
-    ha: 'Me ya sa BudgIT ta sanya Katsina a matsayi na 30 cikin jihohi 36 kuma ta ba ta maki 5/11 kan sayayyar gwamnati ta intanet?',
+    tag: '44/54 (81%)',
+    en: 'Why did BudgIT SFTL Q2 2026 rank Katsina 30th/36 (44/54 · 81%) and score it 5/11 on e-Procurement and 10/12 on Fiscal Website?',
+    ha: 'Me ya sa BudgIT SFTL Q2 2026 ta sanya Katsina a matsayi na 30/36 (44/54 · 81%) da maki 5/11 kan e-Procurement?',
   },
   {
     id: 'p-100-naira',
     category: 'TSA & Simple Guide',
     categoryHa: 'TSA da Bayani Cikin Sauƙi',
     tag: 'Plain Language',
-    en: 'Explain Katsina’s entire 2023–2026 finances in super simple language as if ₦2.10 Trillion were just ₦100.',
-    ha: 'Yi min bayanin dukkan kuɗin Katsina na 2023–2026 cikin sauƙi kamar yadda za a raba ₦100 maimakon Tiriliyan ₦2.10.',
+    en: 'Explain Katsina’s entire 2023–2026 finances in super simple language as if the ₦2.09T de-duplicated inflows were just ₦100.',
+    ha: 'Yi min bayanin dukkan kuɗin Katsina na 2023–2026 cikin sauƙi kamar yadda za a raba ₦100 maimakon Tiriliyan ₦2.09 na kuɗin shiga.',
   },
   {
     id: 'p-live-news',
@@ -262,29 +262,36 @@ export function buildKnowledgeBase(liveItems: LiveFeedMiniItem[] = []): Knowledg
   const k = LEDGER_DATA.summary_kpis;
   const chunks: KnowledgeChunk[] = [];
 
-  // 1. Headline Overview & ₦100 Simple Breakdown
+  // 1. Headline Overview & Forensic Audit Reconciliation of the Legacy ₦2.10T Claim
+  const ar = LEDGER_DATA.audit_reconciliation;
   chunks.push({
     id: 'KB-OVERVIEW',
     category: 'Overview & Inflows',
-    titleEn: 'Headline Katsina Public Money Envelope (May 2023 – Nov 2026)',
-    titleHa: "Jimillar Kuɗin Al'umma na Jihar Katsina da Ƙananan Hukumomi 34 (Mayu 2023 – Nuwamba 2026)",
+    titleEn: 'Forensic Audit Reconciliation: Verified State Expenditure (₦1.25T / ₦1.32T) vs. De-Duplicated Inflows (₦2.09T)',
+    titleHa: 'Binciken Gaskiya kan ₦2.10T: Ainihin Kashewar Jiha (₦1.25T / ₦1.32T) vs. Kuɗin Shiga (₦2.09T)',
     keywords: [
-      'total', 'inflow', 'envelope', 'money', 'trillion', 'summary', '100', 'naira', 'simple', 'dummies', 'overview',
-      'jimilla', 'kudi', 'nawa', 'shiga', 'sauki', 'raba', 'tiriliyan', 'dikko', 'radda', 'katsina',
+      'total', 'inflow', 'envelope', 'money', 'trillion', '2.1', '2.10', '2.09', '1.25', '1.32', 'reconciliation', 'forensic', 'audit', 'expenditure', 'summary', '100', 'naira', 'simple', 'overview',
+      'jimilla', 'kudi', 'nawa', 'shiga', 'kashewa', 'sauki', 'raba', 'tiriliyan', 'dikko', 'radda', 'katsina',
     ],
     contentEn:
-      `Combined non-overlapping public money inflow tracked for Katsina State + all 34 LGAs (May 2023 – Q3 2026): ₦${k.combined_inflow_envelope_bn.toFixed(2)}B (₦2.10 Trillion). ` +
-      `Breakdown: State Treasury Actual Revenues = ₦${k.state_revenue_2023_2026q3_bn.toFixed(2)}B (72.7% of total, or ₦73 out of ₦100) + 34-LGA Federal FAAC Inflows = ₦${k.lga_faac_jun2023_jul2026_bn.toFixed(2)}B (27.3%, or ₦27 out of ₦100). ` +
-      `State Actual Expenditure (2023–9M 2026) = ₦${k.state_exp_actual_2023_2026q3_bn.toFixed(2)}B, including ₦${k.state_capital_actual_2023_2026q3_bn.toFixed(2)}B in State Capital Actuals. ` +
-      `Out of ₦${k.state_capital_actual_2023_2026q3_bn.toFixed(2)}B capital actuals, ₦${k.disclosed_projects_sum_bn.toFixed(2)}B is mapped to ${k.tracked_projects_count} named costed projects (leaving a ₦${(k.state_capital_actual_2023_2026q3_bn - k.disclosed_projects_sum_bn).toFixed(2)}B unitemized capital disclosure gap across MDAs/contracts without published BOQs). ` +
-      `If ₦2.10 Trillion were ₦100: ₦73 goes to State Treasury (of which ~₦45 is Capital Actuals, ~₦22 Recurrent/Overheads/Debt, ~₦6 unspent/opening balances) and ₦27 goes to the 34 Local Governments (361 Wards). ` +
-      `Per resident (~10.3M projected population): ~₦204,000 per person across the 3.5-year window.`,
+      `CRITICAL FORENSIC AUDIT FINDING (Dec 1, 2026): The legacy "₦2.10 Trillion expenditure" figure has been RETRACTED AS EXPENDITURE because it summed mixed revenue inflows (including ₦80.36B double-counted Opening Balances, ₦63.28B pre-Radda H1 2023 revenue, and ₦18.50B FY24 LGA statutory deductions), NOT verified cash expenditure. ` +
+      `Audited Defensible Totals: ` +
+      `(1) Strictly Verified State Cash Expenditure (FY24–Q3 2026, primary BPR PDFs) = ₦${ar.verified_state_exp_fy24_q326_bn.toFixed(2)}B (₦1.25T: Capital ₦${ar.verified_state_cap_fy24_q326_bn.toFixed(2)}B + Recurrent ₦${ar.verified_state_rec_fy24_q326_bn.toFixed(2)}B; zero modeled estimates — Q3 2026 recurrent exact = ₦116.23B). ` +
+      `(2) Post-Inauguration State Cash Expenditure (H2 2023–Q3 2026) = ₦${ar.post_inaug_state_exp_h223_q326_bn.toFixed(2)}B (₦1.32T; adds H2 2023 residual ₦74.20B while excluding pre-Radda H1 2023 expenditure of ₦82.53B). ` +
+      `(3) Strictly Verified Non-Duplicated Public INFLOWS = ₦${ar.strict_verified_inflows_bn.toFixed(2)}B (₦1.79T: primary BPR State New Revenue FY24–Q3 26 ₦1,441.07B + exact FY24–25 34-LGA FAAC ₦345.29B). ` +
+      `(4) De-Duplicated Post-Inauguration Public INFLOWS (State + 34 LGAs, H2 2023–Q3 2026, excl. Opening Balances) = ₦${ar.dedup_post_inaug_inflows_bn.toFixed(2)}B (₦2.09T: State New Revenue ₦1,534.12B + Consistent Net 34-LGA FAAC ₦555.66B; includes ₦303.42B Partially Verified residuals). ` +
+      `(5) 34-LGA Actual Expenditure = ₦0 verified (0/34 councils publish quarterly BPRs; ₦555.66B Net inflows are Unverified as spending). ` +
+      `(6) Two-Year Closing→Opening Carryover Variance (Disputed) = ₦${ar.carryover_variance_total_bn.toFixed(2)}B (FY24→25 ₦84.74B + FY25→26 ₦59.22B). ` +
+      `If Katsina's ₦2.09T de-duplicated inflows were ₦100: ₦46 State FAAC, ₦27 34-LGA Net FAAC, ₦21 Grants & CDF, ₦6 State BPR IGR; mapping to ₦44 State Capital Cash, ₦26 Unverified 34-LGA Spend, ₦20 Recurrent & Debt, and ₦10 Cash Balances & Carryover Variances.`,
     contentHa:
-      `Jimillar kuɗin al'umma da aka tabbatar sun shiga Jihar Katsina tare da ƙananan hukumomi 34 daga Mayu 2023 zuwa Q3 2026 sun kai ₦${k.combined_inflow_envelope_bn.toFixed(2)}B (Tiriliyan ₦2.10). ` +
-      `Rabon kuɗin: Asusun Gwamnatin Jiha ya samu ₦${k.state_revenue_2023_2026q3_bn.toFixed(2)}B (kashi 72.7%, wato ₦73 cikin kowace ₦100), yayin da Ƙananan Hukumomi 34 suka karɓi kuɗin FAAC na ₦${k.lga_faac_jun2023_jul2026_bn.toFixed(2)}B (kashi 27.3%, wato ₦27 cikin ₦100). ` +
-      `Gwamnatin Jiha ta kashe jimillar ₦${k.state_exp_actual_2023_2026q3_bn.toFixed(2)}B, wanda ya haɗa da ₦${k.state_capital_actual_2023_2026q3_bn.toFixed(2)}B na manyan ayyuka (Capital). ` +
-      `Daga cikin ₦${k.state_capital_actual_2023_2026q3_bn.toFixed(2)}B na manyan ayyuka, an gano ayyuka ${k.tracked_projects_count} da aka bayyana farashinsu kan ₦${k.disclosed_projects_sum_bn.toFixed(2)}B, abin da ya bar gibin bayani na ₦${(k.state_capital_actual_2023_2026q3_bn - k.disclosed_projects_sum_bn).toFixed(2)}B da ba a wallafa cikakken lissafin kwangilolinsu ba.`,
-    sourceIds: ['SRC-01', 'SRC-02', 'SRC-03', 'SRC-04', 'SRC-20', 'SRC-21'],
+      `BABBAN SAKAMAKON BINCIKEN GASKIYA (Disamba 2026): An gyara tsohon bayanin "Tiriliyan ₦2.10 a matsayin kashe kuɗi" saboda kuɗin shiga ne aka haɗa (har da ₦80.36B na Opening Balances da aka maimaita da ₦63.28B na H1 2023 kafin rantsuwa), ba ainihin kashewa ba. ` +
+      `Tabbatattun Lissafi: ` +
+      `(1) Ainihin Kashewar Kuɗin Jiha da Takardun BPR suka tabbatar (FY24–Q3 2026) = ₦${ar.verified_state_exp_fy24_q326_bn.toFixed(2)}B (₦1.25T: Manyan Ayyuka ₦892.49B + Gudanarwa ₦357.12B). ` +
+      `(2) Kashewar Jiha Bayan Rantsuwa (H2 2023–Q3 2026) = ₦${ar.post_inaug_state_exp_h223_q326_bn.toFixed(2)}B (₦1.32T). ` +
+      `(3) Sabbin Kuɗin Shiga da Aka Tabbatar Ba Tare da Maimaitawa ba = ₦${ar.strict_verified_inflows_bn.toFixed(2)}B (₦1.79T), kuma Jimillar Sabbin Kuɗin Shiga bayan rantsuwa = ₦${ar.dedup_post_inaug_inflows_bn.toFixed(2)}B (₦2.09T: Jiha ₦1,534.12B + LGAs 34 Net FAAC ₦555.66B). ` +
+      `(4) Kashewar Ƙananan Hukumomi 34 = ₦0 Tabbatacce (0/34 na wallafa BPR; ₦555.66B ba a san yadda aka kashe ba). ` +
+      `(5) Bambancin Rufe Asusu da Buɗewa (Closing→Opening) = ₦${ar.carryover_variance_total_bn.toFixed(2)}B (₦84.74B + ₦59.22B).`,
+    sourceIds: ['SRC-03', 'SRC-27', 'SRC-24', 'SRC-30', 'SRC-20', 'SRC-21'],
   });
 
   // 2. Annual Fiscal Years (2023, 2024, 2025, 2026)
@@ -336,65 +343,65 @@ export function buildKnowledgeBase(liveItems: LiveFeedMiniItem[] = []): Knowledg
     ],
     contentEn:
       `Exact 31-month FAAC dataset tracked from Jan 2024 to Jul 2026 across both Katsina State Government and all 34 LGAs. ` +
-      `State Government Monthly FAAC peaked at ₦${peakStateMo.net_bn.toFixed(2)}B in ${peakStateMo.label}; total State FAAC actuals were ₦256.81B (FY2024), ₦254.13B (FY2025), and ₦235.68B (9M 2026). ` +
-      `34-LGA Combined Monthly FAAC totals: FY2024 exact 12-month Gross ₦155.19B / Net ₦136.69B (after ₦18.52B statutory deductions); FY2025 exact 12-month ₦208.60B (peaking at ₦${peakLgaMo.gross_bn.toFixed(2)}B in ${peakLgaMo.label}); 7M 2026 (Jan–Jul) ₦141.96B (latest tracked month ${latestLgaMo.label}: ₦${latestLgaMo.gross_bn.toFixed(2)}B across 34 LGAs, averaging ~₦${((latestLgaMo.gross_bn * 1000) / 34).toFixed(0)}M per LGA).`,
+      `State Government FAAC: primary BPR gross State FAAC totaled ₦341.55B (FY2024 — Q4 exact ₦96.43B), ₦315.49B (FY2025), and ₦235.68B (9M 2026); OAGF net monthly series peaked at ₦${peakStateMo.net_bn.toFixed(2)}B in ${peakStateMo.label} (₦203.25B net in 2025; ₦135.78B net Jan–Jul 2026). ` +
+      `34-LGA Combined Monthly FAAC totals: FY2024 exact 12-month Net ₦136.69B (Gross ₦155.19B minus ₦18.50B statutory deductions); FY2025 exact 12-month ₦208.60B (peaking at ₦${peakLgaMo.gross_bn.toFixed(2)}B in ${peakLgaMo.label}); 7M 2026 (Jan–Jul) ₦141.96B (latest tracked month ${latestLgaMo.label}: ₦${latestLgaMo.gross_bn.toFixed(2)}B across 34 LGAs, averaging ~₦${((latestLgaMo.gross_bn * 1000) / 34).toFixed(0)}M per LGA).`,
     contentHa:
-      `An bibiyi ainihin kuɗin FAAC na watanni 31 daga Janairu 2024 zuwa Yuli 2026 na Jihar Katsina da ƙananan hukumomi 34. ` +
-      `Kuɗin FAAC na Gwamnatin Jiha ya kai kololuwar ₦${peakStateMo.net_bn.toFixed(2)}B a ${peakStateMo.label} (jimillar ₦256.81B a 2024, ₦254.13B a 2025, da ₦235.68B a watanni 9 na 2026). ` +
-      `Kuɗin FAAC na Ƙananan Hukumomi 34 ya kai ₦155.19B Gross (₦136.69B Net) a 2024, ₦208.60B a 2025 (kololuwa ₦${peakLgaMo.gross_bn.toFixed(2)}B a ${peakLgaMo.label}), da ₦141.96B a watanni 7 na farkon 2026 (watan ${latestLgaMo.label} shi kaɗai: ₦${latestLgaMo.gross_bn.toFixed(2)}B ga ƙananan hukumomi 34, kusan ₦${((latestLgaMo.gross_bn * 1000) / 34).toFixed(0)}M a kowace ƙaramar hukuma a matsakaici).`,
-    sourceIds: ['SRC-25', 'SRC-20', 'SRC-21', 'SRC-07', 'SRC-03'],
+      `An bibiyi kuɗin FAAC na watanni 31 daga Janairu 2024 zuwa Yuli 2026 na Jihar Katsina da ƙananan hukumomi 34. ` +
+      `FAAC na Gwamnatin Jiha a takardun BPR ya kai ₦341.55B (2024), ₦315.49B (2025), da ₦235.68B (9M 2026). ` +
+      `Kuɗin FAAC na Ƙananan Hukumomi 34 ya kai ₦136.69B Net (₦155.19B Gross) a 2024, ₦208.60B a 2025 (kololuwa ₦${peakLgaMo.gross_bn.toFixed(2)}B a ${peakLgaMo.label}), da ₦141.96B a watanni 7 na farkon 2026.`,
+    sourceIds: ['SRC-24', 'SRC-27', 'SRC-03', 'SRC-20', 'SRC-21', 'SRC-07'],
   });
 
   // 4. Debt & IGR Deep-Dive
   chunks.push({
     id: 'KB-DEBT-IGR',
     category: 'Budgets & FAAC',
-    titleEn: 'Domestic Debt Reduction vs. Rising Debt Servicing & IGR Trajectory',
-    titleHa: 'Raguwar Bashin Cikin Gida, Biyan Bashi da Harajin Cikin Gida (IGR)',
+    titleEn: 'Domestic Debt Reduction (DMO PDF) vs. Rising Debt Servicing & FY25 IGR Discrepancy (₦17.69B)',
+    titleHa: 'Raguwar Bashin Cikin Gida (DMO), Biyan Bashi da Bambancin IGR na 2025 (₦17.69B)',
     keywords: [
-      'debt', 'domestic', 'servicing', 'igr', 'revenue', 'tax', 'ktirs', 'loan', 'borrowing', '62', '14.11', '24.24',
+      'debt', 'domestic', 'servicing', 'igr', 'revenue', 'tax', 'ktirs', 'loan', 'borrowing', '62', '14.11', '24.24', '46.60', '64.29', '17.69', 'dmo',
       'bashi', 'biyan bashi', 'haraji', 'kudin shiga', 'ramce',
     ],
     contentEn:
-      `Katsina State reduced its domestic debt stock from ₦62.0B (2023) to ₦38.0B (2024) and ₦14.11B (2025/2026) — a verified ~77% cut in domestic debt stock. ` +
-      `However, actual Debt Servicing outflows rose sharply: ₦16.0B in 10M 2025 and ₦24.24B in 9M 2026 (absorbing 55.3% of Katsina's 9M 2026 IGR of ₦43.82B), driven largely by FX-revalued external multilateral loans and principal paydowns. ` +
-      `Consolidated IGR expanded from ₦20.80B (2023 BudgIT / ₦6.19B NBS narrow tax) to ₦31.61B (2024), ₦64.29B (2025 NBS official), and ₦43.82B (9M 2026).`,
+      `Federal DMO Dec 31, 2025 primary PDF confirms Katsina cut domestic debt to ₦14.11B (down from ₦87.35B in 2023 DSA-DMS / ₦25.68B in 2024 DSA-DMS). ` +
+      `However, actual Public Debt Charges rose steadily across primary BPR PDFs: ₦18.16B (FY2024), ₦19.61B (FY2025), and ₦24.24B in 9M 2026 (₦62.01B across 33 months; 9M 2026 debt service = 55.3% of 9M 2026 BPR IGR of ₦43.82B), driven by FX-revalued external debt and principal repayments. ` +
+      `DISPUTED FY2025 IGR VARIANCE (₦17.69B): Official Q4 2025 BPR Table 1 recorded ₦46.60B Independent Revenue, whereas NBS published ₦64.29B consolidated 2025 IGR (likely MDAs/tertiary fees vs treasury-remitted cash).`,
     contentHa:
-      `Jihar Katsina ta rage bashin cikin gida daga ₦62.0B (2023) zuwa ₦38.0B (2024) har zuwa ₦14.11B (2025/2026) — raguwar kusan kashi 77%. ` +
-      `Sai dai kuɗin biyan bashi (Debt Servicing) ya ƙaru zuwa ₦16.0B a watanni 10 na 2025 da ₦24.24B a watanni 9 na 2026 (abin da ya cinye kashi 55.3% na harajin cikin gida IGR na ₦43.82B a 9M 2026), musamman saboda tashin farashin dala kan basussukan ƙasashen waje da biyan tsofaffin basussuka. ` +
-      `Harajin cikin gida (IGR) ya haura daga ₦20.80B (2023) zuwa ₦31.61B (2024), ₦64.29B (2025 NBS), da ₦43.82B a watanni 9 na 2026.`,
-    sourceIds: ['SRC-04', 'SRC-06', 'SRC-08', 'SRC-03'],
+      `Takardar DMO ta 31 Disamba 2025 ta tabbatar bashin cikin gida na Katsina ya sauka zuwa ₦14.11B. ` +
+      `Sai dai kuɗin biyan bashi a takardun BPR ya kai ₦18.16B (2024), ₦19.61B (2025), da ₦24.24B a watanni 9 na 2026 (jimillar ₦62.01B a watanni 33; kashi 55.3% na IGR na 9M 2026). ` +
+      `BAMBANCIN IGR NA 2025 (₦17.69B): Takardar Q4 2025 BPR ta nuna ₦46.60B na Independent Revenue, yayin da NBS ta wallafa ₦64.29B.`,
+    sourceIds: ['SRC-08', 'SRC-27', 'SRC-06', 'SRC-03', 'SRC-26'],
   });
 
   // 5. Governor's Travels, Vehicles, Foodstuffs & Executive Overheads
   const eo = LEDGER_DATA.executive_overheads;
   const lineSummary = eo.line_items
-    .map((li) => {
-      const amt = li.actual_bn ?? li.budget_bn;
-      return `${li.line_item} (${li.period}): ${amt !== null ? `₦${amt.toFixed(3)}B` : 'Budgeted'} [${li.note}]`;
-    })
+    .map((li) => `${li.line_item} (${li.period}): Actual ₦${li.actual_bn.toFixed(3)}B / Budget ₦${li.budget_bn.toFixed(3)}B [${li.note}]`)
     .join('; ');
   chunks.push({
     id: 'KB-TRAVELS-OVERHEADS',
     category: 'Travels & Overheads',
-    titleEn: "Governor's Travels, Catering, Vehicles, Lodges & Statewide Overheads Audit",
-    titleHa: 'Binciken Kuɗin Tafiye-tafiyen Gwamna, Abinci, Motoci da Kashe-kashen Ofis',
+    titleEn: "Primary BPR Table 9 Audit: H.E. Travel (₦6.86B / 33m), Catering (₦6.66B) & Corrected Overheads (₦38.37B FY25)",
+    titleHa: 'Binciken BPR Table 9: Tafiye-tafiyen Gwamna (₦6.86B), Abinci (₦6.66B) da Overheads (₦38.37B FY25)',
     keywords: [
-      'travel', 'travels', 'trip', 'foreign', 'local', 'flight', 'overhead', 'overheads', 'catering', 'food', 'foodstuff', 'refreshment', 'vehicle', 'suv', 'lodge', 'abuja', 'government house', 'solacebase', '1.688', '3.0', '76.15',
+      'travel', 'travels', 'trip', 'foreign', 'local', 'flight', 'overhead', 'overheads', 'catering', 'food', 'foodstuff', 'refreshment', 'vehicle', 'suv', 'lodge', 'abuja', 'government house', 'solacebase', '6.86', '6.66', '38.37', '9.30',
       'tafiya', 'tafiyeyi', 'tafiyefiye', 'tafiyen', 'tafiye-tafiye', 'kasashen waje', 'abinci', 'motoci', 'gidan gwamnati', 'gudanarwa', 'ofis',
     ],
     contentEn:
-      `Audited Budget Performance Reports (BPRs) & SolaceBase/WikkiTimes line-item audits show: ` +
-      `Governor's Office Travel Actual in 9M 2025 = ₦1.688B (₦1.081B local travel + ₦0.607B international travel, averaging ~₦6.18M/day or ~₦187.6M/month). For FY2026, Governor's travel budget was raised to ₦3.00B (₦1.9B local + ₦1.1B international). ` +
-      `FY2025 Statewide Overheads Actual = ₦76.15B (84.82% execution velocity — significantly faster than key social capital votes like water/sanitation or health capital). ` +
-      `Specific verified BPR items: ${lineSummary}. ` +
-      `Illustrative opportunity-cost benchmarks: ₦1.688B (9M 2025 travel alone) equals ~112 motorized solar boreholes (at ₦15M each), ~168 renovated primary classrooms (at ₦10M each), or ~28 upgraded rural PHC clinics (at ₦60M each).`,
+      `Direct Table 9 extractions from primary Q4 2024, Q4 2025, and Q3 2026 BPR PDFs verify: ` +
+      `H.E. Official Travel (22020105 Local + 22020106 Intl) totaled ₦6.86B across 33 months — FY24 ₦2.414B (97.5% exec), FY25 ₦2.607B (97.6% exec), and 9M 2026 ₦1.839B (of revised ₦2.852B FY26 budget), averaging ~₦208M/month. ` +
+      `Foodstuffs/Catering + Refreshments totaled ₦6.66B across 33 months (₦2.276B FY24 + ₦2.322B FY25 + ₦2.061B 9M26) — 4.4× RUWASSA's entire 33-month rural water capital actual of ₦1.52B. ` +
+      `AUDIT CORRECTION ON OVERHEADS: Legacy v2 cited ₦76.15B as FY25 overheads; primary Q4 2025 BPR Table 9 proves actual NCOA 2202 Overheads was ₦38.37B (83.1% exec), while ₦76.11B was total Class 22 Other Recurrent (which includes ₦19.61B debt service & transfers). ` +
+      `OHCS Official Vehicles FY26 line was revised 3.7× from ₦2.50B to ₦9.30B (₦2.50B spent in 9M26, Table 20). ` +
+      `Line details: ${lineSummary}. ` +
+      `Illustrative opportunity cost: ₦6.86B (33m H.E. travel) equals ~457 solar boreholes (₦15M each), ~274 3-classroom blocks (₦25M), or ~152 upgraded PHCs (₦45M).`,
     contentHa:
-      `Rahotannin aiwatar da kasafin kuɗi (BPR) da binciken jaridun SolaceBase da WikkiTimes sun nuna: ` +
-      `Ofishin Gwamna ya kashe ₦1.688B kan tafiye-tafiye a watanni 9 na 2025 (₦1.081B tafiye-tafiyen cikin gida + ₦0.607B na ƙasashen waje — matsakaicin ₦6.18M a rana ko ₦187.6M a wata). A kasafin 2026 an ware ₦3.00B (₦1.9B gida + ₦1.1B waje). ` +
-      `Jimillar kuɗin gudanarwa na ofisoshi (Overheads) a 2025 ya kai ₦76.15B (kashi 84.82% na aiwatarwa). ` +
-      `Kwatancin amfani: Kuɗin tafiye-tafiye na ₦1.688B kaɗai zai iya gina rijiyoyin burtsatse masu amfani da sola kusan 112 (kan ₦15M kowace), ko gyara ajujuwan makaranta 168 (kan ₦10M), ko gyara asibitocin PHC 28.`,
-    sourceIds: ['SRC-22', 'SRC-05', 'SRC-24', 'SRC-03'],
+      `Takardun BPR na asali (Q4 2024, Q4 2025, Q3 2026 Table 9) sun tabbatar: ` +
+      `Tafiye-tafiyen Gwamna (22020105/06) sun ci ₦6.86B a watanni 33 (FY24 ₦2.41B + FY25 ₦2.61B + 9M26 ₦1.84B — ~₦208M a wata). ` +
+      `Abinci da liƙafa (Foodstuffs + Refreshments) sun ci ₦6.66B a watanni 33 — ninki 4.4 na kuɗin ruwan karkara na RUWASSA (₦1.52B). ` +
+      `GYARAN BINCIKE: Ainihin Overheads (2202) na FY25 shine ₦38.37B (83.1%), ba ₦76.15B ba (₦76.11B jimillar Class 22 ne har da biyan bashi). ` +
+      `Kwatanci: ₦6.86B na tafiye-tafiye zai iya gina rijiyoyin burtsatse masu sola 457 (kan ₦15M) ko sabbin azuzuwa 3-block guda 274 (kan ₦25M).`,
+    sourceIds: ['SRC-24', 'SRC-27', 'SRC-03', 'SRC-22', 'SRC-05'],
   });
 
   // 6. Security & Community Watch Corps Audit
@@ -408,10 +415,10 @@ export function buildKnowledgeBase(liveItems: LiveFeedMiniItem[] = []): Knowledg
   chunks.push({
     id: 'KB-SECURITY',
     category: 'Security & Frontline',
-    titleEn: 'Security Spending (₦36.85B+), KSCWC Assets, High-Cost Check & Frontline Outcomes',
-    titleHa: 'Binciken Kuɗin Tsaro (₦36.85B+), Kayan Rundunar KSCWC da Halin Tsaro a Katsina',
+    titleEn: 'Security Spending (₦36.87B), KSCWC Assets, High-Cost Check & Frontline Outcomes',
+    titleHa: 'Binciken Kuɗin Tsaro (₦36.87B), Kayan Rundunar KSCWC da Halin Tsaro a Katsina',
     keywords: [
-      'security', 'bandit', 'banditry', 'kscwc', 'community watch', 'hilux', 'apc', 'armored', 'armoured', 'motorcycle', 'vigilante', 'acled', 'sbm', 'frontline', 'rugu', '36.85', 'high cost',
+      'security', 'bandit', 'banditry', 'kscwc', 'community watch', 'hilux', 'apc', 'armored', 'armoured', 'motorcycle', 'vigilante', 'acled', 'sbm', 'frontline', 'rugu', '36.87', '36.85', 'high cost',
       'tsaro', 'yan bindiga', 'bandits', 'kscwc', 'motoci', 'babura', 'alawus', 'rashin tsaro', 'fashi', 'garkuwa',
     ],
     contentEn:
@@ -440,24 +447,24 @@ export function buildKnowledgeBase(liveItems: LiveFeedMiniItem[] = []): Knowledg
   chunks.push({
     id: 'KB-TSA-TRANSPARENCY',
     category: 'TSA & Benchmarks',
-    titleEn: 'Treasury Single Account (TSA) Pledge vs. Reality & BudgIT SFTL Audit (30th/36)',
-    titleHa: 'Alƙawarin Asusun Bai Ɗaya (TSA) da Matsayin Katsina a Binciken BudgIT (30/36)',
+    titleEn: 'Treasury Single Account (TSA) Pledge vs. Reality & BudgIT SFTL Q2 2026 Audit (30th/36 · 44/54 · 81%)',
+    titleHa: 'Alƙawarin Asusun Bai Ɗaya (TSA) da Matsayin Katsina a Binciken BudgIT Q2 2026 (30/36 · 44/54)',
     keywords: [
-      'tsa', 'treasury single account', 'one account', 'transparent', 'transparency', 'budgit', 'sftl', 'procurement', 'open contracting', 'ocds', 'tracka', 'promise', 'pledge', '30th', '5/11',
+      'tsa', 'treasury single account', 'one account', 'transparent', 'transparency', 'budgit', 'sftl', 'procurement', 'open contracting', 'ocds', 'tracka', 'promise', 'pledge', '30th', '5/11', '44/54', '10/12',
       'asusun bai daya', 'asusu daya', 'bayyana gaskiya', 'alkawari', 'budgit', 'sayayya', 'kwangila', 'gaskiya',
     ],
     contentEn:
-      `BudgIT States Fiscal Transparency League (SFTL): Katsina ranked ${k.budgit_sftl_rank}, scoring ${k.budgit_eprocurement_score} on e-Procurement / Open Contracting (OCDS). ` +
+      `BudgIT States Fiscal Transparency League (SFTL) Q2 2026 Primary PDF: Katsina ranked ${k.budgit_sftl_rank}, scoring ${k.budgit_eprocurement_score} on e-Procurement / Open Contracting ("no contracts were available") and 10/12 on Fiscal Repository Website (corrected from legacy 11/12). ` +
       `Indicator breakdown: ${sftlIndicators}. Tracka federal scope note: ${tsa.tracka_note.scope_clarification}. ` +
       `Campaign Pledge vs. Verified Public Record: ${pledges}. ` +
-      `Key documentary finding: While Katsina publishes quarterly aggregate BPR PDFs on katsinastate.gov.ng (scoring 16/16 on BIR publication) and signed the internal TSA Direction Notice on July 3, 2023, a citizen-facing real-time TSA / full open-contracting portal showing contractor identities, BOQs, and live disbursements has not yet been published online.`,
+      `Key documentary finding: While Katsina publishes quarterly aggregate BPR PDFs on katsinastate.gov.ng (16/16 BIR) and signed the internal TSA Direction Notice on July 3, 2023, a citizen-facing real-time TSA / full open-contracting portal showing contractor identities, BOQs, and live disbursements has not yet been published online.`,
     contentHa:
-      `Binciken bayyana gaskiya na BudgIT (SFTL): Katsina ta zo matsayi na ${k.budgit_sftl_rank}, kuma ta samu maki ${k.budgit_eprocurement_score} kan bayyana kwangiloli a intanet (e-Procurement / OCDS), tare da maki 16/16 kan wallafa rahotannin kwata (BIR). ` +
-      `Alƙawari da Bayanan Gaskiya: Duk da sanya hannu kan umarnin TSA na cikin gida a ranar 3 ga Yuli 2023 da wallafa takardun BPR a katsinastate.gov.ng, har yanzu ba a buɗe shafin TSA na jama'a kai-tsaye ko cikakken shafin bayyana 'yan kwangila da BOQ a yanar gizo ba.`,
+      `Binciken BudgIT SFTL Q2 2026 na asali: Katsina ta zo matsayi na ${k.budgit_sftl_rank}, da maki ${k.budgit_eprocurement_score} kan e-Procurement ("no contracts were available"), 10/12 kan Fiscal Website, da 16/16 kan rahotannin kwata (BIR). ` +
+      `Alƙawari da Bayanan Gaskiya: Duk da umarnin TSA na cikin gida a 3 Yuli 2023, har yanzu ba a buɗe shafin TSA na jama'a kai-tsaye ko cikakken shafin bayyana 'yan kwangila da BOQ a yanar gizo ba.`,
     sourceIds: ['SRC-02', 'SRC-11', 'SRC-03', 'SRC-17'],
   });
 
-  // 8. Cost Benchmarks & Capital Disclosure Gap
+  // 8. Cost Benchmarks, De-Duplicated Projects & Quantified Cost Discrepancies
   const bm = LEDGER_DATA.cost_benchmarks;
   const roadBm = bm.road_benchmarks_bn_per_km
     .map((r) => `${r.label}: ₦${r.cost_bn_per_km}B/km (${r.source})`)
@@ -465,52 +472,67 @@ export function buildKnowledgeBase(liveItems: LiveFeedMiniItem[] = []): Knowledg
   chunks.push({
     id: 'KB-BENCHMARKS-GAP',
     category: 'TSA & Benchmarks',
-    titleEn: 'Capital Disclosure Gap (₦595.64B) & Road Cost-Per-Km Benchmarks',
-    titleHa: 'Gibin Bayanin Manyan Ayyuka (₦595.64B) da Kwatancin Farashin Hanyoyi kan kowane Kilomita',
+    titleEn: 'De-Duplicated Projects (₦275.27B Net), Quantified Cost Discrepancies (₦12.56B) & Road Benchmarks',
+    titleHa: 'Binciken Ayyuka (₦275.27B Net), Bambancin Farashi (₦12.56B) da Farashin Hanyoyi kan Kilomita',
     keywords: [
-      'gap', 'disclosure', 'unitemized', '595', '948', '352', 'benchmark', 'road', 'km', 'kilometre', 'kilometer', 'bypass', 'dualization', 'high cost', 'inflated', 'boq',
-      'gibi', 'farashi', 'hanya', 'hanyoyi', 'kilomita', 'tsada', 'kwangila', 'boq',
+      'gap', 'disclosure', 'unitemized', 'discrepancy', '12.56', '275.27', '77.94', 'overlap', 'benchmark', 'road', 'km', 'kilometre', 'kilometer', 'bypass', 'dualization', 'high cost', 'inflated', 'boq', 'opportunity',
+      'gibi', 'farashi', 'bambanci', 'hanya', 'hanyoyi', 'kilomita', 'tsada', 'kwangila', 'boq',
     ],
     contentEn:
-      `State Capital Disclosure Gap: Total State Capital Actuals (2023–9M 2026) = ₦${k.state_capital_actual_2023_2026q3_bn.toFixed(2)}B. ` +
-      `Sum of all ${k.tracked_projects_count} named, publicly costed projects = ₦${k.disclosed_projects_sum_bn.toFixed(2)}B (37.2% of capital actuals). ` +
-      `Unitemized Capital Disclosure Gap = ₦${(k.state_capital_actual_2023_2026q3_bn - k.disclosed_projects_sum_bn).toFixed(2)}B (62.8%) — representing aggregate capital spending in BPRs that lacks published project-level contractor, location, and BOQ disclosure online (41 documented open verification questions across tracked projects). ` +
-      `Road Cost-Per-Km Benchmarks: ${roadBm}. Note: Funtua Tsohuwar Kasuwa 1.2km rehab (₦0.53B/km) aligns with the ₦0.50B/km standard state benchmark, whereas dualizations/bypasses (₦1.25B–₦2.17B/km) require published BOQs to verify drainage, bridges, and compensation scope.`,
+      `De-Duplicated Flagship Contracts vs. Cash BPR: Raw tracked announcements totaled ₦353.21B, but forensic auditing quarantined ₦77.94B in overlapping records (PRJ-02 Eastern Bypass ₦30.00B confirmed inside PRJ-01 CCECC ₦74.55B; PRJ-13 ₦11.90B LGA release; PRJ-16 ₦36.04B Agri umbrella overlapping PRJ-15 ₦21.77B), leaving ₦275.27B Net De-Duplicated Awards. ` +
+      `IMPORTANT ACCOUNTING RULE: Multi-year contract award values (₦275.27B) cannot be naively subtracted from annual BPR cash capital disbursements (₦892.49B FY24–Q3 26; ₦913.28B post-inaug) — the legacy "₦595.64B gap" subtraction was retired. The real transparency gap is Katsina's 5/11 BudgIT e-Procurement score ("no contracts available") and 47 open verification questions across 26 tracked projects. ` +
+      `QUANTIFIED COST DISCREPANCIES (₦12.56B conservative total across 6 projects above defensible market ceilings, NOT allegations of corruption): PRJ-05 Funtua–Sokoto Dualization (₦4.83B gap at ₦2.17B/km), PRJ-03 Daura Western Bypass (₦2.23B–₦4.12B gap + 11.43 vs 14.43 km BPR mismatch), PRJ-15 400 Tractors (₦2.27B gap at ₦54.4M/unit), PRJ-08 Kofar Soro–Kofar Guga & Galadanci Spur (1.45 km · ₦1.35B gap at ₦2.43B/km), PRJ-07 Mashi–Daura (₦1.35B gap at ₦1.80B/km), and PRJ-06 Funtua–Katsina (₦0.53B gap at ₦1.49B/km). ` +
+      `Road Cost-Per-Km Benchmarks: ${roadBm}.`,
     contentHa:
-      `Gibin Bayanin Manyan Ayyuka: Jimillar kuɗin da aka kashe kan manyan ayyuka (2023–9M 2026) = ₦${k.state_capital_actual_2023_2026q3_bn.toFixed(2)}B. ` +
-      `Jimillar ayyuka ${k.tracked_projects_count} da aka bayyana farashinsu a bainar jama'a = ₦${k.disclosed_projects_sum_bn.toFixed(2)}B (kashi 37.2%). ` +
-      `Gibin bayani = ₦${(k.state_capital_actual_2023_2026q3_bn - k.disclosed_projects_sum_bn).toFixed(2)}B (kashi 62.8%) da ba a wallafa sunayen 'yan kwangila ko cikakken BOQ a yanar gizo ba. ` +
-      `Kwatancin farashin hanyoyi kan kowane kilomita: ${roadBm}.`,
-    sourceIds: ['SRC-03', 'SRC-02', 'SRC-12', 'SRC-16'],
+      `Binciken Ayyuka da Bambancin Farashi: An cire ₦77.94B na ayyukan da suka maimaita juna (kamar Eastern Bypass ₦30B a cikin CCECC ₦74.55B), abin da ya bar ₦275.27B Net na manyan kwangiloli. Ba a cire darajar kwangilolin shekaru da yawa kai-tsaye daga BPR cash capital (₦892.49B FY24–Q3 26) ba. ` +
+      `BAMBANCIN FARASHI (₦12.56B a kan ayyuka 6 — wannan binciken farashin kasuwa ne, ba zargin sata ba): Funtua–Sokoto (₦4.83B), Daura Western Bypass (₦2.23B), Tarakta 400 (₦2.27B), Kofar Soro–Kofar Guga (₦1.35B), Mashi–Daura (₦1.35B), Funtua–Katsina (₦0.53B). ` +
+      `Kwatancin farashin hanyoyi: ${roadBm}.`,
+    sourceIds: ['SRC-03', 'SRC-02', 'SRC-12', 'SRC-16', 'SRC-28', 'SRC-29'],
   });
 
-  // 9. All 26 Tracked Projects (individual RAG chunks!)
+  // 9. All 26 Tracked Projects (individual RAG chunks with Cost Analysis & Opportunity Cost!)
   for (const p of LEDGER_DATA.projects) {
     const costTxt = p.disclosed_cost_bn !== null ? `₦${p.disclosed_cost_bn.toFixed(2)}B` : 'Undisclosed (?)';
     const unitTxt = p.implied_unit_cost_bn !== null ? ` (~₦${p.implied_unit_cost_bn.toFixed(2)}B ${p.unit_label || ''})` : '';
     const qs = p.open_questions.length > 0 ? p.open_questions.join(' | ') : 'None flagged';
+    const bprTxt = p.bpr_2026_q3_actual_bn !== null ? ` | Q3 2026 BPR Cash Paid: ₦${p.bpr_2026_q3_actual_bn.toFixed(2)}B (${p.bpr_2026_q3_note || ''})` : '';
+    const ca = p.cost_analysis;
+    const caTxt =
+      ca &&
+      ca.has_defensible_benchmark &&
+      ca.claimed_cost_bn !== null &&
+      ca.realistic_low_bn !== null &&
+      ca.realistic_high_bn !== null &&
+      ca.highest_reasonable_bn !== null &&
+      ca.potential_discrepancy_bn !== null
+        ? ` | COST ANALYSIS: Claimed ₦${ca.claimed_cost_bn.toFixed(2)}B vs Realistic Range ₦${ca.realistic_low_bn.toFixed(2)}B–₦${ca.realistic_high_bn.toFixed(2)}B (Highest Reasonable Ceiling: ₦${ca.highest_reasonable_bn.toFixed(2)}B; Potential Discrepancy: ₦${ca.potential_discrepancy_bn.toFixed(2)}B — ${ca.assessment_explanation})`
+        : '';
+    const ocTxt = p.opportunity_cost
+      ? ` | ILLUSTRATIVE OPPORTUNITY COST of ₦${p.opportunity_cost.basis_amount_bn.toFixed(2)}B: ${p.opportunity_cost.items.map((item) => `${item.quantity.toLocaleString()} ${item.label}`).join(', ')}.`
+      : '';
     chunks.push({
       id: `KB-PROJ-${p.id}`,
       category: 'Projects & Questions',
-      titleEn: `${p.name} (${p.sector}, ${p.year}) — ${costTxt}`,
-      titleHa: `Aikin ${p.name} (${p.sector}, ${p.year}) — ${costTxt}`,
+      titleEn: `${p.name} (${p.sector}, ${p.year}) — ${costTxt} [${p.evidence_status}]`,
+      titleHa: `Aikin ${p.name} (${p.sector}, ${p.year}) — ${costTxt} [${p.evidence_status}]`,
       keywords: [
         p.id.toLowerCase(),
         ...p.name.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2),
         p.sector.toLowerCase(),
+        p.evidence_status.toLowerCase(),
         ...p.lgas.map((l) => l.toLowerCase()),
-        'project', 'question', 'contract', 'contractor', 'cost',
+        'project', 'question', 'contract', 'contractor', 'cost', 'discrepancy', 'opportunity',
         'aiki', 'ayyuka', 'kwangila', 'tambaya', 'tambayoyi', 'farashi',
       ],
       contentEn:
         `Project [${p.id}]: ${p.name} | Sector: ${p.sector} | Zone: ${p.zone} | LGAs: ${p.lgas.join(', ')} | Year: ${p.year}. ` +
-        `Disclosed Cost: ${costTxt}${unitTxt} | Quantity: ${p.quantity ?? 'N/A'} ${p.unit || ''}. ` +
-        `Contractor: ${p.contractor} | Funding: ${p.funding_source} | Status: ${p.status} | Verification: ${p.verification}. ` +
-        `Official Rationale: ${p.official_rationale} ` +
+        `Figure Type: ${p.figure_type} | Disclosed Cost: ${costTxt}${unitTxt} | Quantity: ${p.quantity ?? 'N/A'} ${p.unit || ''}. ` +
+        `Contractor: ${p.contractor} | Funding: ${p.funding_source} | Status: ${p.status} | Evidence Classification: ${p.evidence_status}${p.overlap_excluded ? ` (OVERLAP QUARANTINED: ${p.overlap_note})` : ''}${bprTxt}. ` +
+        `Official Rationale: ${p.official_rationale}${caTxt}${ocTxt} ` +
         `Open Verification Questions (${p.open_questions.length}): ${qs}.`,
       contentHa:
         `Aiki [${p.id}]: ${p.name} | Fanni: ${p.sector} | Ƙananan Hukumomi: ${p.lgas.join(', ')} | Shekara: ${p.year}. ` +
-        `Kuɗin da aka bayyana: ${costTxt}${unitTxt}. Ɗan Kwangila: ${p.contractor}. Matsayi: ${p.status}. ` +
+        `Nau'in Lissafi: ${p.figure_type} | Kuɗin da aka bayyana: ${costTxt}${unitTxt}. Ɗan Kwangila: ${p.contractor}. Matsayin Hujja: ${p.evidence_status}. ` +
         `Tambayoyin Bincike (${p.open_questions.length} ?): ${qs}.`,
       sourceIds: [...p.source_ids],
     });
@@ -699,8 +721,8 @@ export function generateLocalKnowledgeReply(
   if (isGreeting) {
     const reply =
       resolvedLang === 'ha'
-        ? `**Barka da zuwa KudinKatsina AI (Hausa & English)!**\n\nNi mataimakin bincike ne da aka gina kan tabbatattun bayanan kuɗin al'umma na Jihar Katsina da Ƙananan Hukumomi 34 (2023–2026).\n\nKuna iya tambaya kan:\n- **Jimillar Kuɗin Shiga da Kasafi** (₦2.10 Tiriliyan, kasafin 2023–2026, kuɗin FAAC na kowane wata)\n- **Kowace Ƙaramar Hukuma 34** (misali: *"Nawa ne kuɗin FAAC na Daura, Funtua, ko Jibia?"*)\n- **Tafiye-tafiyen Gwamna da Kashe-kashen Ofis** (₦1.688B a 9M 2025, ₦76.15B overheads)\n- **Kuɗin Tsaro (₦36.85B+)** da **Ayyuka masu Tambayoyi (?)**\n- **Asusun Bai Ɗaya (TSA)** da matsayin BudgIT (30/36)\n\nZaɓi ɗaya daga cikin tambayoyin da aka shirya a ƙasa ko rubuta taka tambayar!`
-        : `**Welcome to KudinKatsina AI (English & Hausa)!**\n\nI am grounded directly in KudinKatsina's verified open-source public finance knowledge base covering Katsina State & all 34 LGAs (May 2023 – Nov 2026).\n\nAsk me anything about:\n- **Total Inflows & Annual Budgets** (₦2.10T combined envelope, 2023–2026 BPRs, 31-month FAAC)\n- **Any of the 34 LGAs** (e.g. *"How much FAAC did Funtua, Daura, or Batsari receive?"*)\n- **Governor's Travels & Overheads** (₦1.688B 9M 2025 travel, ₦3.0B FY26 budget, ₦76.15B overheads)\n- **Security Spending (₦36.85B+)** & **26 Tracked Projects (41 Open Questions ?)**\n- **TSA Transparency Promise vs. Reality** & **Live Scraped News**\n\nTap any pre-built prompt or type your question in English or Hausa!`;
+        ? `**Barka da zuwa KudinKatsina AI (Hausa & English)!**\n\nNi mataimakin bincike ne da aka gina kan takardun BPR na asali da majiyoyi 30 kai-tsaye na Jihar Katsina da Ƙananan Hukumomi 34 (Mayu 2023 – Q3 2026).\n\nKuna iya tambaya kan:\n- **Binciken Gaskiya kan Kuɗin Jiha** (₦1.25T ainihin kashewar Jiha a FY24–Q3 26 · ₦2.09T sabbin kuɗin shiga · ₦143.97B bambancin rufe asusu)\n- **Kowace Ƙaramar Hukuma 34** (₦555.66B Net FAAC · 0/34 na wallafa BPR)\n- **Tafiye-tafiyen Gwamna da Overheads** (₦6.86B tafiye-tafiye a watanni 33, ₦6.66B abinci/liƙafa, ₦38.37B FY25 Overheads 2202)\n- **Kuɗin Tsaro (₦36.87B)** da **Ayyuka 26 (₦12.56B bambancin farashin kasuwa · tambayoyi 47 ?)**\n- **Asusun TSA** da matsayin BudgIT Q2 2026 (30/36 · 44/54 · 5/11 OCDS)\n\nZaɓi tambaya a ƙasa ko rubuta taka tambayar!`
+        : `**Welcome to KudinKatsina AI (English & Hausa)!**\n\nI am grounded directly in KudinKatsina's v3 forensic audit covering Katsina State & all 34 LGAs across 30 direct primary sources (May 2023 – Q3 2026).\n\nAsk me anything about:\n- **Verified Expenditure vs. Public Inflows** (₦1.25T verified FY24–Q3 26 State cash exp · ₦2.09T de-duplicated inflows · ₦143.97B carryover variance)\n- **Any of the 34 LGAs** (₦555.66B Net FAAC · 0/34 publish BPRs)\n- **Primary BPR Table 9 Overheads** (₦6.86B 33-mo H.E. travel · ₦6.66B catering [4.4× water] · ₦38.37B corrected FY25 2202 Overheads)\n- **Security Spending (₦36.87B)** & **26 Audited Projects (₦12.56B cost discrepancies across 6 projects · 47 Open Questions ?)**\n- **BudgIT SFTL Q2 2026 (30th/36 · 44/54 · 5/11 OCDS)** & **Live OSINT Wire**\n\nTap any pre-built prompt or type your question in English or Hausa!`;
     return { reply, matchedChunks: matches.slice(0, 2), sourceIds: ['SRC-01', 'SRC-03', 'SRC-08'], resolvedLang };
   }
 

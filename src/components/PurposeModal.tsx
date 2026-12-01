@@ -42,7 +42,6 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
   if (!open) return null;
 
   const k = LEDGER_DATA.summary_kpis;
-  const gapBn = (k.state_capital_actual_2023_2026q3_bn - k.disclosed_projects_sum_bn).toFixed(2);
 
   const persistPreference = () => {
     try {
@@ -98,7 +97,7 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
                 {isHa ? 'Manufar Wannan Dandali' : 'Why KudinKatsina Exists'}
               </span>
               <span className="font-mono-num rounded-full border border-amber-500/35 bg-amber-500/12 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
-                ₦2.10T Tracked · 34 LGAs
+                ₦1.25T Verified State Exp · ₦2.09T Inflows · 34 LGAs
               </span>
             </div>
 
@@ -153,12 +152,12 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
           <p className="text-xs leading-relaxed text-slate-700 sm:text-[13.5px] dark:text-slate-200">
             {isHa ? (
               <>
-                Tsakanin Mayu 2023 da Q3 2026, fiye da <strong className="text-slate-950 dark:text-white">Tiriliyan ₦2.10</strong> na kuɗin al&apos;umma sun shiga Jihar Katsina da ƙananan hukumominta 34. Duk da umarnin <strong className="text-slate-950 dark:text-white">Asusun Bai Ɗaya (TSA)</strong> na Yuli 2023 (SRC-11), har yanzu ba a buɗe shafin intanet da jama&apos;a za su ga kwangiloli, sunayen &apos;yan kwangila, ko takardun BOQ a fili ba (BudgIT SFTL ta sanya Katsina a matsayi na <strong className="text-amber-700 dark:text-amber-300">{k.budgit_sftl_rank}</strong> da maki <strong className="text-amber-700 dark:text-amber-300">{k.budgit_eprocurement_score}</strong> kan e-Procurement — SRC-02). <strong className="text-[#006b3f] dark:text-emerald-300">KudinKatsina</strong> tana tattara tabbatattun bayanan gwamnati da masu zaman kansu a wuri guda don tallafa wa kashe kuɗi mai ma&apos;ana da amana.
+                Tsakanin Mayu 2023 da Q3 2026, <strong className="text-slate-950 dark:text-white">Tiriliyan ₦2.09</strong> na kuɗin shiga (inflows, ba tare da maimaita Opening Balances ba — ₦1.79T tabbatattu + ₦303.4B na ɓangare) sun shiga Jihar Katsina da ƙananan hukumomi 34, yayin da takardun BPR suka tabbatar da <strong className="text-slate-950 dark:text-white">Tiriliyan ₦1.25</strong> na kashe kuɗin Jiha kai-tsaye a FY2024–Q3 2026 (<strong className="text-slate-950 dark:text-white">₦1.32T</strong> bayan rantsuwa; 0/34 na ƙananan hukumomi sun wallafa BPR). BudgIT SFTL ta sanya Katsina a matsayi na <strong className="text-amber-700 dark:text-amber-300">{k.budgit_sftl_rank}</strong> da maki <strong className="text-amber-700 dark:text-amber-300">{k.budgit_eprocurement_score}</strong> kan e-Procurement (SRC-02). <strong className="text-[#006b3f] dark:text-emerald-300">KudinKatsina</strong> tana tattara takardun BPR na asali, FAAC, da binciken farashin kasuwa a wuri guda don tallafa wa gaskiya da amana.
               </>
             ) : (
               <>
-                Between May 2023 and Q3 2026, <strong className="text-slate-950 dark:text-white">₦2.10 Trillion</strong> in documented public funds entered Katsina State and its 34 Local Governments (SRC-03, SRC-20, SRC-21, SRC-07). Despite the July 3, 2023 TSA Direction Notice (SRC-11), a citizen-facing real-time TSA dashboard, contractor registry, and itemized BOQ portal have not yet been published online (BudgIT SFTL ranked Katsina <strong className="text-amber-700 dark:text-amber-300">{k.budgit_sftl_rank}</strong> with <strong className="text-amber-700 dark:text-amber-300">{k.budgit_eprocurement_score}</strong> on e-Procurement — SRC-02).{' '}
-                <strong className="text-[#006b3f] dark:text-emerald-300">KudinKatsina fills that public-information gap</strong> — compiling official BPRs, federal FAAC tables, and independent audits so citizens can encourage sensible, responsible, transparent spending.
+                Between May 2023 and Q3 2026, <strong className="text-slate-950 dark:text-white">₦2.09 Trillion</strong> in de-duplicated public inflows (₦1.79T strictly verified + ₦303.4B partial residuals; excluding Opening Balances) entered Katsina State and its 34 LGAs, while primary statutory BPR PDFs verify <strong className="text-slate-950 dark:text-white">₦1.25 Trillion</strong> in actual State cash expenditure across FY24–Q3 2026 (<strong>₦1.32T</strong> post-inauguration; 0/34 LGAs publish spending BPRs). BudgIT SFTL Q2 2026 ranks Katsina <strong className="text-amber-700 dark:text-amber-300">{k.budgit_sftl_rank}</strong> with <strong className="text-amber-700 dark:text-amber-300">{k.budgit_eprocurement_score}</strong> on e-Procurement (SRC-02).{' '}
+                <strong className="text-[#006b3f] dark:text-emerald-300">KudinKatsina</strong> compiles primary BPR PDFs, federal FAAC tables, and sourced market cost benchmarks so citizens can audit every figure transparently.
               </>
             )}
           </p>
@@ -220,8 +219,8 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600 dark:text-slate-200">
                 {isHa
-                  ? 'Kwatanta kuɗin tafiye-tafiye (₦1.69B → ₦3.0B) da gudanarwa (₦76.15B) da bukatun makarantu, asibitoci, ruwan sha da tsaro.'
-                  : 'Benchmark executive travel (₦1.69B → ₦3.0B FY26) & overheads (₦76.15B) directly against classrooms, PHCs, clean water & frontline security.'}
+                  ? 'Kwatanta kuɗin tafiye-tafiye na watanni 33 (₦6.86B) da abinci/liyaafa (₦6.66B) da FY25 Overhead (₦38.37B) da bukatun makarantu, asibitoci, ruwan sha da tsaro.'
+                  : 'Benchmark 33-month Governor travel (₦6.86B), catering (₦6.66B) & FY25 overheads (₦38.37B) directly against classrooms, PHCs, RUWASSA water (₦1.52B) & security.'}
               </p>
             </div>
 
@@ -232,20 +231,20 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-slate-700 dark:text-amber-100/80">
                 {isHa
-                  ? `Bibiyar kuɗin FAAC na kowace ƙaramar hukuma 34 da nuna tambayoyin bincike ${k.open_questions_count} (?) da gibin ₦${gapBn}B na manyan ayyuka.`
-                  : `Track exact monthly FAAC for every one of the 34 LGAs while flagging ${k.open_questions_count} open questions (?) and the ₦${gapBn}B unitemized capital gap.`}
+                  ? `Bibiyar ₦555.66B na FAAC na ƙananan hukumomi 34 (0/34 BPR), ₦143.97B bambancin Closing→Opening, da ₦${k.cost_discrepancy_total_bn.toFixed(2)}B bambancin farashi kan ayyuka ${k.cost_discrepancy_projects_count}.`
+                  : `Track ₦555.66B Net LGA FAAC (0/34 BPRs), ₦143.97B closing-to-opening carryover variance, ${k.open_questions_count} open questions, and ₦${k.cost_discrepancy_total_bn.toFixed(2)}B in quantified project cost discrepancies.`}
               </p>
             </div>
 
             <div className="rounded-2xl border border-sky-500/30 bg-sky-500/8 p-3.5 dark:border-sky-400/25 dark:bg-sky-500/10">
               <div className="flex items-center gap-1.5 text-xs font-extrabold text-sky-800 dark:text-sky-300">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
-                <span>{isHa ? 'Hujjoji 100% a Fili' : '100% Open Sources'}</span>
+                <span>{isHa ? 'Hujjoji 100% a Fili' : '100% Direct Primary Sources'}</span>
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-slate-700 dark:text-sky-100/80">
                 {isHa
-                  ? 'Babu ƙage: kowace lamba tana da tushe (SRC-01–SRC-25), rahotannin BPR, FAAC, BudgIT, SolaceBase da kuma AI cikin Hausa.'
-                  : 'Zero fabricated claims: every figure links to 25 verified public sources (BPRs, FAAC, NBS, BudgIT, SolaceBase, ACLED) + open CSV/JSON.'}
+                  ? `Babu ƙage: kowace lamba tana da tushe kai-tsaye (${k.total_sources} SRC PDFs/URLs), rahotannin BPR, FAAC, DMO, BudgIT, da tsarin tabbatar da hujja mai mataki 5.`
+                  : `Zero fabricated claims: every figure links directly to ${k.total_sources} verified primary PDFs & canonical URLs (BPRs, FAAC, DMO, BudgIT, NBS) with 5-tier evidence grading.`}
               </p>
             </div>
           </div>

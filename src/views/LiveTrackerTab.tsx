@@ -183,24 +183,24 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
   // Derived strictly from verified audited BPR actuals in LEDGER_DATA
   const burnStreams: BurnStream[] = useMemo(() => {
     const fy25 = LEDGER_DATA.fiscal_years.find((y) => y.year === '2025');
-    const stateExp25Bn = fy25?.total_state_exp_actual ?? 482.42;
+    const stateExp25Bn = fy25?.total_state_exp_actual ?? 482.41;
     const lgaFaac25Bn = fy25?.lga_faac_inflow ?? 208.6;
-    const overheads25Bn = 76.15;
+    const overheads25Bn = 38.37;
     const debtServ9m26Bn = 24.24;
     const securityCumBn = LEDGER_DATA.summary_kpis.security_cumulative_bn;
-    const govTravel9m25Bn = LEDGER_DATA.summary_kpis.gov_travel_9m_2025_bn;
+    const govTravelFy25Bn = 2.607;
 
     return [
       {
         id: 'state-exp',
         label: 'Total State Actual Outflow',
-        basis: `FY2025 Audited BPR (₦${stateExp25Bn.toFixed(2)}B / yr)`,
+        basis: `FY2025 Primary BPR PDF (₦${stateExp25Bn.toFixed(2)}B / yr)`,
         ngnPerSec: (stateExp25Bn * 1e9) / SEC_PER_YEAR,
         accent: 'text-[#006b3f] dark:text-emerald-300',
         badgeClass: 'bg-emerald-500/15 text-[#006b3f] dark:text-emerald-300',
         barClass: 'bg-emerald-500',
-        sourceIds: ['SRC-03', 'SRC-01'],
-        detail: 'Combined state recurrent + capital execution pace from FY2025 full-year BPR.',
+        sourceIds: ['SRC-27', 'SRC-03'],
+        detail: 'Combined state recurrent (₦139.85B) + capital (₦342.56B) execution pace from Q4 2025 BPR PDF.',
       },
       {
         id: 'lga-faac',
@@ -211,29 +211,29 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
         badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
         barClass: 'bg-sky-500',
         sourceIds: ['SRC-21', 'SRC-20'],
-        detail: 'Exact verified Abuja statutory disbursements across all 34 Katsina LGAs (361 wards).',
+        detail: 'Exact verified Abuja statutory disbursements across all 34 Katsina LGAs (361 wards; 0/34 publish BPRs).',
       },
       {
         id: 'overheads',
-        label: 'Statewide Overheads Burn',
-        basis: 'FY2025 Audited BPR (₦76.15B · 84.8% exec)',
+        label: 'Statewide 2202 Overheads Burn',
+        basis: 'FY2025 Primary BPR (₦38.37B · 83.1% exec)',
         ngnPerSec: (overheads25Bn * 1e9) / SEC_PER_YEAR,
         accent: 'text-amber-700 dark:text-amber-300',
         badgeClass: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
         barClass: 'bg-amber-500',
-        sourceIds: ['SRC-24', 'SRC-03'],
-        detail: 'Government House, MDAs, vehicles, lodges, catering, and recurrent administrative running costs.',
+        sourceIds: ['SRC-27', 'SRC-03'],
+        detail: 'Corrected NCOA Class 2202 Overheads (excludes debt charges & transfers; total Class 22 Other Rec = ₦76.11B).',
       },
       {
         id: 'debt-serv',
         label: 'Debt Servicing Outflow',
-        basis: '9M 2026 Actual (₦24.24B = 55.3% of IGR)',
+        basis: '9M 2026 Primary BPR (₦24.24B = 55.3% of IGR)',
         ngnPerSec: (debtServ9m26Bn * 1e9) / SEC_PER_9M,
         accent: 'text-rose-700 dark:text-rose-300',
         badgeClass: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
         barClass: 'bg-rose-500',
-        sourceIds: ['SRC-04', 'SRC-08'],
-        detail: 'Actual interest & principal repayments absorbing over half of internally generated revenue.',
+        sourceIds: ['SRC-03', 'SRC-04', 'SRC-08'],
+        detail: 'Actual interest & principal repayments absorbing over half of ₦43.82B 9M 2026 BPR Independent Revenue.',
       },
       {
         id: 'security',
@@ -248,14 +248,14 @@ export const LiveTrackerTab: React.FC<LiveTrackerTabProps> = ({ currencyMode, fx
       },
       {
         id: 'gov-travel',
-        label: "Governor's Travel Outlay",
-        basis: `9M 2025 Actual (₦${govTravel9m25Bn.toFixed(3)}B; FY26: ₦3.0B)`,
-        ngnPerSec: (govTravel9m25Bn * 1e9) / SEC_PER_9M,
+        label: "H.E. Official Travel Outlay",
+        basis: `FY2025 Primary BPR (₦${govTravelFy25Bn.toFixed(3)}B; 33m: ₦6.86B)`,
+        ngnPerSec: (govTravelFy25Bn * 1e9) / SEC_PER_YEAR,
         accent: 'text-orange-700 dark:text-orange-300',
         badgeClass: 'bg-orange-500/15 text-orange-700 dark:text-orange-300',
         barClass: 'bg-orange-500',
-        sourceIds: ['SRC-22', 'SRC-24'],
-        detail: 'Audited ₦1.081B local + ₦0.607B foreign travel in 9M 2025 (~₦6.18M/day run-rate).',
+        sourceIds: ['SRC-27', 'SRC-24', 'SRC-03'],
+        detail: 'Primary Table 9 actuals: ₦1.909B local + ₦0.698B foreign travel in FY2025 (~₦7.14M/day; ₦6.86B across 33 mos).',
       },
     ];
   }, []);

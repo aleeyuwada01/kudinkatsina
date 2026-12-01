@@ -76,7 +76,7 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
         xAxis: {
           type: 'value',
           name: '₦B/km',
-          max: 2.5,
+          max: 2.8,
           nameTextStyle: { color: t.muted, fontSize: 10 },
           splitLine: { lineStyle: { color: t.gridLine } },
           axisLabel: { color: t.muted, fontSize: 10 },
@@ -194,9 +194,9 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
           center: ['50%', '43%'],
           label: { show: false },
           data: [
-            { value: conv(cost), name: 'This Project', itemStyle: { color: t.naijaBright } },
-            { value: conv(otherInSector), name: `Other ${p.sector}`, itemStyle: { color: t.sky } },
-            { value: conv(restOfCap), name: 'Rest of ₦948.4B Cap Actual', itemStyle: { color: isDark ? '#18382a' : '#e2eee7' } },
+            { value: conv(cost), name: 'This Project (Multi-Yr Award)', itemStyle: { color: t.naijaBright } },
+            { value: conv(otherInSector), name: `Other ${p.sector} Net Awards`, itemStyle: { color: t.sky } },
+            { value: conv(restOfCap), name: 'Rest of ₦913.3B Post-Inaug Cap', itemStyle: { color: isDark ? '#18382a' : '#e2eee7' } },
           ],
         },
       ],
@@ -247,7 +247,6 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
 
   // 1. UNITEMIZED CAPITAL GAP INSPECTOR
   if (selection.type === 'gap') {
-    const gapBn = Number(Math.max(0, k.state_capital_actual_2023_2026q3_bn - k.disclosed_projects_sum_bn).toFixed(2));
     const undisclosedProjects = LEDGER_DATA.projects.filter((p) => p.disclosed_cost_bn === null);
 
     return (
@@ -261,10 +260,10 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
               <SourcePills ids={['SRC-03', 'SRC-02', 'SRC-04']} compact />
             </div>
             <h3 className="font-editorial mt-2 text-xl font-bold text-slate-900 dark:text-white">
-              Unitemized State Capital Outflows: {formatMoneyBn(gapBn, currencyMode, fxRate)}
+              Other Capital Cash Lines Outside Tracked Flagship Awards (BPR Cash ≠ Multi-Year Awards)
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-amber-100/85">
-              Katsina&apos;s official Budget Performance Reports record <strong>{formatMoneyBn(k.state_capital_actual_2023_2026q3_bn, currencyMode, fxRate)}</strong> in actual capital spending across FY2023–Q3 2026, while publicly named &amp; costed flagship contracts sum to <strong>{formatMoneyBn(k.disclosed_projects_sum_bn, currencyMode, fxRate)}</strong>. The remaining <strong>{formatMoneyBn(gapBn, currencyMode, fxRate)}</strong> is <em>not</em> proven missing — it represents capital spending whose line-item contracts &amp; BOQs are not published on Katsina&apos;s e-Procurement portal (BudgIT score: <strong>5/11</strong>).
+              Katsina&apos;s primary Budget Performance Reports record <strong>{formatMoneyBn(k.state_capital_actual_2024_2026q3_bn, currencyMode, fxRate)}</strong> in verified FY24–Q3 2026 cash capital expenditure (<strong>{formatMoneyBn(k.state_capital_actual_2023_2026q3_bn, currencyMode, fxRate)}</strong> post-inauguration including H2 2023), while our 26 de-duplicated flagship contract announcements sum to <strong>{formatMoneyBn(k.disclosed_projects_sum_bn, currencyMode, fxRate)}</strong> (after quarantining ₦77.94B in overlapping awards). <strong>Methodological rule:</strong> multi-year contract award values cannot be subtracted naively from annual cash BPR disbursements — Q3 2026 BPR Table 20 does publish project-level capital lines, but Katsina&apos;s e-Procurement portal still scores <strong>5/11</strong> (BudgIT Q2 2026: <em>&ldquo;no contracts were available&rdquo;</em>), leaving contractor names and BOQs unpublished.
             </p>
           </div>
           <button
@@ -280,7 +279,7 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="rounded-xl border border-amber-200/80 bg-white/85 p-3.5 lg:col-span-7 dark:border-amber-800/40 dark:bg-[#14171f]">
             <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
-              Where the ₦948.38B Verified State Capital Actuals Came From (By Year)
+              Post-Inauguration State Capital Cash Actuals by Fiscal Year (₦913.28B Total · ₦892.49B FY24–Q3 26)
             </div>
             {gapBreakdownChartOption && <EChartBox option={gapBreakdownChartOption} height={210} />}
           </div>
@@ -376,11 +375,13 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
   const hospPerimeterEquiv = costBn > 0 ? Math.round(costBn / 0.0502) : 0; // ₦50.2M per hospital
 
   const verifBadge =
-    p.verification === 'Verified Disclosed'
+    p.evidence_status === 'Verified'
       ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-300'
-      : p.verification === 'Partially Itemized'
+      : p.evidence_status === 'Partially Verified'
         ? 'bg-sky-100 text-sky-900 dark:bg-sky-500/20 dark:text-sky-300'
-        : 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300';
+        : p.evidence_status === 'Cost Discrepancy Identified' || p.evidence_status === 'Disputed'
+          ? 'bg-rose-100 text-rose-900 dark:bg-rose-500/20 dark:text-rose-300'
+          : 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300';
 
   return (
     <div className="animate-tab-in mt-4 rounded-2xl border-2 border-[#008751]/45 bg-emerald-50/60 p-4 sm:p-5 dark:border-emerald-500/40 dark:bg-[#14171f]">
@@ -391,8 +392,8 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
             <span className="font-mono-num rounded-md bg-[#008751] px-2 py-0.5 font-bold text-white">{p.id}</span>
             <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-bold text-emerald-900 dark:bg-white/[0.07] dark:text-slate-300">{p.sector}</span>
             <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold ${verifBadge}`}>
-              {p.verification === 'Verified Disclosed' ? <CheckCircle2 className="h-3 w-3" /> : p.verification === 'Open Questions' ? <HelpCircle className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
-              {p.verification}
+              {p.evidence_status === 'Verified' ? <CheckCircle2 className="h-3 w-3" /> : p.evidence_status === 'Unverified' ? <HelpCircle className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
+              {p.evidence_status}
             </span>
             <SourcePills ids={p.source_ids} compact />
           </div>
@@ -433,11 +434,11 @@ export const TreemapInspectorPanel: React.FC<TreemapInspectorPanelProps> = ({
         </div>
 
         <div className="rounded-xl border border-emerald-200/80 bg-white p-3 dark:border-white/[0.09] dark:bg-[#181c26]">
-          <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Share of ₦948.4B Cap</div>
+          <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">vs. ₦913.3B Cap Cash</div>
           <div className="font-mono-num mt-0.5 text-lg font-extrabold text-sky-700 dark:text-sky-300">
             {costBn > 0 ? `${pctOfStateCap}%` : 'N/A'}
           </div>
-          <div className="text-[10px] text-slate-500 dark:text-slate-400">{p.funding_source}</div>
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">{p.figure_type} · {p.funding_source}</div>
         </div>
 
         <div className="rounded-xl border border-emerald-200/80 bg-white p-3 dark:border-white/[0.09] dark:bg-[#181c26]">

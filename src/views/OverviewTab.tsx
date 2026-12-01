@@ -62,36 +62,30 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
     if (sankeyPeriod === 'cumulative') {
       nodes = [
-        { name: 'State Gross FAAC', itemStyle: { color: '#008751' } },
-        { name: 'State IGR (NBS/BPR)', itemStyle: { color: '#0d9488' } },
-        { name: 'Capital Receipts / Grants', itemStyle: { color: '#0284c7' } },
-        { name: '34-LGA FAAC Inflows', itemStyle: { color: '#7c3aed' } },
-        { name: 'State Treasury (TSA)', itemStyle: { color: '#005c37' } },
-        { name: '34 LGA Joint Pool', itemStyle: { color: '#6d28d9' } },
-        { name: 'Named Projects (State)', itemStyle: { color: '#10b981' } },
-        { name: 'Unitemized Capital (?)', itemStyle: { color: '#d97706' } },
-        { name: 'Recurrent & Debt', itemStyle: { color: '#64748b' } },
-        { name: 'Disclosed Security', itemStyle: { color: '#dc2626' } },
-        { name: 'Carryover Variance (?)', itemStyle: { color: '#eab308' } },
-        { name: 'Unpublished LGA Spend (?)', itemStyle: { color: '#9333ea' } },
+        { name: 'State Gross FAAC (Post-Inaug)', itemStyle: { color: '#008751' } },
+        { name: 'State IGR (BPR Actual)', itemStyle: { color: '#0d9488' } },
+        { name: 'Grants & Cap Receipts', itemStyle: { color: '#0284c7' } },
+        { name: '34-LGA Net FAAC', itemStyle: { color: '#7c3aed' } },
+        { name: 'State Treasury (New Rev)', itemStyle: { color: '#005c37' } },
+        { name: '34 LGA Joint Pool (Net)', itemStyle: { color: '#6d28d9' } },
+        { name: 'State Capital Cash (BPR)', itemStyle: { color: '#10b981' } },
+        { name: 'Recurrent & Debt Cash', itemStyle: { color: '#64748b' } },
+        { name: 'Cash Bal & Carryover Var (?)', itemStyle: { color: '#d97706' } },
+        { name: 'Unverified LGA Spend (0/34)', itemStyle: { color: '#9333ea' } },
       ];
       links = [
-        { source: 'State Gross FAAC', target: 'State Treasury (TSA)', value: conv(851.77) },
-        { source: 'State IGR (NBS/BPR)', target: 'State Treasury (TSA)', value: conv(160.52) },
-        { source: 'Capital Receipts / Grants', target: 'State Treasury (TSA)', value: conv(518.15) },
-        { source: '34-LGA FAAC Inflows', target: '34 LGA Joint Pool', value: conv(574.16) },
-        { source: 'State Treasury (TSA)', target: 'Named Projects (State)', value: conv(304.0) },
-        { source: 'State Treasury (TSA)', target: 'Unitemized Capital (?)', value: conv(620.38) },
-        { source: 'State Treasury (TSA)', target: 'Disclosed Security', value: conv(24.0) },
-        { source: 'State Treasury (TSA)', target: 'Recurrent & Debt', value: conv(459.74) },
-        { source: 'State Treasury (TSA)', target: 'Carryover Variance (?)', value: conv(122.32) },
-        { source: '34 LGA Joint Pool', target: 'Disclosed Security', value: conv(12.85) },
-        { source: '34 LGA Joint Pool', target: 'Named Projects (State)', value: conv(11.9) },
-        { source: '34 LGA Joint Pool', target: 'Unpublished LGA Spend (?)', value: conv(549.41) },
+        { source: 'State Gross FAAC (Post-Inaug)', target: 'State Treasury (New Rev)', value: conv(960.03) },
+        { source: 'State IGR (BPR Actual)', target: 'State Treasury (New Rev)', value: conv(138.17) },
+        { source: 'Grants & Cap Receipts', target: 'State Treasury (New Rev)', value: conv(435.92) },
+        { source: '34-LGA Net FAAC', target: '34 LGA Joint Pool (Net)', value: conv(555.66) },
+        { source: 'State Treasury (New Rev)', target: 'State Capital Cash (BPR)', value: conv(913.28) },
+        { source: 'State Treasury (New Rev)', target: 'Recurrent & Debt Cash', value: conv(410.53) },
+        { source: 'State Treasury (New Rev)', target: 'Cash Bal & Carryover Var (?)', value: conv(210.31) },
+        { source: '34 LGA Joint Pool (Net)', target: 'Unverified LGA Spend (0/34)', value: conv(555.66) },
       ];
     } else if (sankeyPeriod === '2025') {
       nodes = [
-        { name: 'State FAAC+IGR (2025)', itemStyle: { color: '#008751' } },
+        { name: 'State FAAC + BPR IGR (2025)', itemStyle: { color: '#008751' } },
         { name: 'Opening Balance (2025)', itemStyle: { color: '#0d9488' } },
         { name: 'Capital Receipts (2025)', itemStyle: { color: '#0284c7' } },
         { name: '34-LGA FAAC (2025 Exact)', itemStyle: { color: '#7c3aed' } },
@@ -99,49 +93,51 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         { name: '34 LGA Pool (2025)', itemStyle: { color: '#6d28d9' } },
         { name: 'Capital Actuals (64.1%)', itemStyle: { color: '#10b981' } },
         { name: 'Personnel (93.5%)', itemStyle: { color: '#64748b' } },
-        { name: 'Overheads (84.8%)', itemStyle: { color: '#94a3b8' } },
-        { name: 'Debt Service (10M+)', itemStyle: { color: '#dc2626' } },
-        { name: 'Unspent Cash Balance', itemStyle: { color: '#d97706' } },
-        { name: 'Unpublished LGA Spend (?)', itemStyle: { color: '#9333ea' } },
+        { name: 'Overheads 2202 (83.1%)', itemStyle: { color: '#94a3b8' } },
+        { name: 'Debt Serv (₦19.6B) & Other', itemStyle: { color: '#dc2626' } },
+        { name: 'FY25 Closing Cash Bal', itemStyle: { color: '#d97706' } },
+        { name: 'Unverified LGA Spend (0/34)', itemStyle: { color: '#9333ea' } },
       ];
       links = [
-        { source: 'State FAAC+IGR (2025)', target: 'State Treasury (2025)', value: conv(360.08) },
+        { source: 'State FAAC + BPR IGR (2025)', target: 'State Treasury (2025)', value: conv(362.08) },
         { source: 'Opening Balance (2025)', target: 'State Treasury (2025)', value: conv(39.11) },
         { source: 'Capital Receipts (2025)', target: 'State Treasury (2025)', value: conv(166.09) },
         { source: '34-LGA FAAC (2025 Exact)', target: '34 LGA Pool (2025)', value: conv(208.60) },
-        { source: 'State Treasury (2025)', target: 'Capital Actuals (64.1%)', value: conv(342.53) },
+        { source: 'State Treasury (2025)', target: 'Capital Actuals (64.1%)', value: conv(342.56) },
         { source: 'State Treasury (2025)', target: 'Personnel (93.5%)', value: conv(63.74) },
-        { source: 'State Treasury (2025)', target: 'Overheads (84.8%)', value: conv(60.15) },
-        { source: 'State Treasury (2025)', target: 'Debt Service (10M+)', value: conv(16.00) },
-        { source: 'State Treasury (2025)', target: 'Unspent Cash Balance', value: conv(82.86) },
-        { source: '34 LGA Pool (2025)', target: 'Unpublished LGA Spend (?)', value: conv(208.60) },
+        { source: 'State Treasury (2025)', target: 'Overheads 2202 (83.1%)', value: conv(38.37) },
+        { source: 'State Treasury (2025)', target: 'Debt Serv (₦19.6B) & Other', value: conv(37.74) },
+        { source: 'State Treasury (2025)', target: 'FY25 Closing Cash Bal', value: conv(84.87) },
+        { source: '34 LGA Pool (2025)', target: 'Unverified LGA Spend (0/34)', value: conv(208.60) },
       ];
     } else {
       nodes = [
         { name: 'State Gross FAAC (2024)', itemStyle: { color: '#008751' } },
-        { name: 'State IGR (2024)', itemStyle: { color: '#0d9488' } },
-        { name: 'Capital Receipts (2024)', itemStyle: { color: '#0284c7' } },
-        { name: '34-LGA FAAC (2024 Exact)', itemStyle: { color: '#7c3aed' } },
+        { name: 'State IGR (2024 BPR)', itemStyle: { color: '#0d9488' } },
+        { name: 'Grants & Cap Receipts (2024)', itemStyle: { color: '#0284c7' } },
+        { name: 'Opening Balance (2024)', itemStyle: { color: '#14b8a6' } },
+        { name: '34-LGA FAAC (2024 Gross)', itemStyle: { color: '#7c3aed' } },
         { name: 'State Treasury (2024)', itemStyle: { color: '#005c37' } },
         { name: '34 LGA Pool (2024)', itemStyle: { color: '#6d28d9' } },
         { name: 'Capital Actuals (76.2%)', itemStyle: { color: '#10b981' } },
         { name: 'Recurrent Actuals (2024)', itemStyle: { color: '#64748b' } },
         { name: '2025 Opening Bal', itemStyle: { color: '#0284c7' } },
-        { name: 'Surplus Gap (₦84.7B ?)', itemStyle: { color: '#d97706' } },
+        { name: 'Carryover Var (₦84.74B ?)', itemStyle: { color: '#d97706' } },
         { name: 'LGA FAAC Deductions', itemStyle: { color: '#dc2626' } },
-        { name: 'Unpublished LGA Net (?)', itemStyle: { color: '#9333ea' } },
+        { name: 'Unverified LGA Net (0/34)', itemStyle: { color: '#9333ea' } },
       ];
       links = [
-        { source: 'State Gross FAAC (2024)', target: 'State Treasury (2024)', value: conv(256.81) },
-        { source: 'State IGR (2024)', target: 'State Treasury (2024)', value: conv(31.61) },
-        { source: 'Capital Receipts (2024)', target: 'State Treasury (2024)', value: conv(240.91) },
-        { source: '34-LGA FAAC (2024 Exact)', target: '34 LGA Pool (2024)', value: conv(155.19) },
+        { source: 'State Gross FAAC (2024)', target: 'State Treasury (2024)', value: conv(341.55) },
+        { source: 'State IGR (2024 BPR)', target: 'State Treasury (2024)', value: conv(32.31) },
+        { source: 'Grants & Cap Receipts (2024)', target: 'State Treasury (2024)', value: conv(139.86) },
+        { source: 'Opening Balance (2024)', target: 'State Treasury (2024)', value: conv(15.61) },
+        { source: '34-LGA FAAC (2024 Gross)', target: '34 LGA Pool (2024)', value: conv(155.19) },
         { source: 'State Treasury (2024)', target: 'Capital Actuals (76.2%)', value: conv(304.44) },
         { source: 'State Treasury (2024)', target: 'Recurrent Actuals (2024)', value: conv(101.04) },
         { source: 'State Treasury (2024)', target: '2025 Opening Bal', value: conv(39.11) },
-        { source: 'State Treasury (2024)', target: 'Surplus Gap (₦84.7B ?)', value: conv(84.74) },
+        { source: 'State Treasury (2024)', target: 'Carryover Var (₦84.74B ?)', value: conv(84.74) },
         { source: '34 LGA Pool (2024)', target: 'LGA FAAC Deductions', value: conv(18.50) },
-        { source: '34 LGA Pool (2024)', target: 'Unpublished LGA Net (?)', value: conv(136.69) },
+        { source: '34 LGA Pool (2024)', target: 'Unverified LGA Net (0/34)', value: conv(136.69) },
       ];
     }
 
@@ -184,7 +180,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   const treemapOption = useMemo<EChartsOption>(() => {
     const sectorGroups: Record<string, { name: string; value: number; projectId: string; nodeType: 'project' }[]> = {};
     LEDGER_DATA.projects.forEach((p) => {
-      if (!p.disclosed_cost_bn) return;
+      if (!p.disclosed_cost_bn || p.overlap_excluded) return;
       if (!sectorGroups[p.sector]) sectorGroups[p.sector] = [];
       sectorGroups[p.sector].push({
         name: p.name,
@@ -214,7 +210,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         children,
       })),
       {
-        name: 'Unitemized State Capital Gap (?)',
+        name: 'Other BPR Capital Lines (Cash ≠ Multi-Yr Awards)',
         nodeType: 'gap' as const,
         itemStyle: { color: '#b45309', borderColor: isDark ? '#04100b' : '#ffffff', borderWidth: 2 },
         value: conv(Math.max(0, k.state_capital_actual_2023_2026q3_bn - k.disclosed_projects_sum_bn)),
@@ -287,11 +283,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         alt="Illustrative Katsina State civic skyline and Gobarau Minaret at golden hour"
         eyebrow="Interactive Public Money Flow & Treemap"
         title="Follow Every Naira Across Katsina State"
-        subtitle="Trace ₦2.10 Trillion from Federal FAAC, IGR, and capital receipts through State & LGA outlays into disclosed capital projects and open gaps (?)."
+        subtitle="Trace ₦2.09T in de-duplicated post-inauguration public inflows (excl. Opening Balances) against ₦1.25T verified FY24–Q3 26 State cash expenditure (₦1.32T post-inaug) and ₦555.66B unverified 34-LGA FAAC."
         icon={<TrendingUp className="h-3.5 w-3.5" />}
-        metricLabel="Combined Inflow Envelope"
-        metricValue={formatMoneyBn(k.combined_inflow_envelope_bn, currencyMode, fxRate)}
-        sourceIds={['SRC-03', 'SRC-25', 'SRC-21']}
+        metricLabel="Verified State Cash Exp (FY24–Q3 26)"
+        metricValue={formatMoneyBn(k.verified_state_exp_fy24_q326_bn, currencyMode, fxRate)}
+        sourceIds={['SRC-03', 'SRC-27', 'SRC-24']}
         accentColor="emerald"
       />
 
@@ -392,7 +388,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               {formatMoneyBn(k.gov_travel_2026_budget_bn, currencyMode, fxRate)}
             </div>
             <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-400">
-              FY26 travel · ₦9.39B veh/lodges <ArrowUpRight className="h-3 w-3" />
+              33m H.E. travel: ₦6.86B · OHCS veh: ₦9.30B <ArrowUpRight className="h-3 w-3" />
             </p>
           </div>
           <div className="mt-2.5 border-t border-emerald-100 pt-2 dark:border-white/[0.08]">
@@ -486,7 +482,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               Zoomable Capital Map: Click Any Project, Sector, or Gap Block for Full Visual Breakdown
             </h2>
             <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-              Proportional area view comparing all named costed projects against Katsina&apos;s verified ₦948.38B state capital actuals (2023–9M 2026). Click any block below to inspect its unit-cost benchmarks, sector share, open questions, and sources.
+              Proportional area view comparing <strong>₦275.27B</strong> in de-duplicated flagship contract announcements (excl. ₦77.94B overlapping awards) against Katsina&apos;s <strong>₦913.28B</strong> post-inauguration State capital cash actuals (₦892.49B FY24–Q3 26). Click any block to inspect unit-cost benchmarks, BPR checks, open questions, and direct sources.
             </p>
           </div>
           <SourcePills ids={['SRC-03', 'SRC-12', 'SRC-13', 'SRC-14', 'SRC-09']} compact />
@@ -543,21 +539,21 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <SourcePills ids={['SRC-06', 'SRC-08', 'SRC-18', 'SRC-02']} compact />
           </div>
           <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-            <li><strong>IGR Growth (NBS):</strong> Climbed from ₦6.19B–₦20.8B (2023) to ₦31.61B (2024) and <strong>₦64.29B (2025)</strong> after July 2023 TSA directive &amp; POS tax reforms.</li>
-            <li><strong>Domestic Debt &amp; Payroll:</strong> Domestic debt fell from ₦62B to <strong>₦14.11B</strong> (end-2025); biometric audit removed <strong>3,488 ghost workers</strong> (&gt;₦500M saved).</li>
-            <li><strong>Timely Statutory PDFs &amp; Ward Grants:</strong> BudgIT scored Katsina <strong>16/16</strong> on quarterly BIR timeliness; ₦7.61B 361-ward CDP &amp; ₦5.71B KT-CARES launched.</li>
+            <li><strong>IGR Growth (with BPR vs. NBS Variance):</strong> BPR Independent Revenue climbed from ₦32.31B (FY24) to <strong>₦46.60B</strong> (FY25) and ₦43.82B (9M26); NBS reported ₦64.29B consolidated FY25 IGR (₦17.69B reconciliation gap).</li>
+            <li><strong>Domestic Debt &amp; Payroll:</strong> Federal DMO confirmed domestic debt fell to <strong>₦14.11B</strong> (Dec 2025, SRC-08); biometric audit removed <strong>3,488 ghost workers</strong> (&gt;₦500M saved).</li>
+            <li><strong>Timely Statutory PDFs &amp; Ward Grants:</strong> BudgIT SFTL Q2 2026 scored Katsina <strong>16/16</strong> on BIR timeliness and <strong>13/15</strong> on Citizens&apos; Budget; ₦7.61B 361-ward CDP &amp; ₦5.71B KT-CARES launched.</li>
           </ul>
         </div>
 
         <div className="civic-card rounded-2xl border-amber-200 p-5 dark:border-amber-800/50">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-amber-800 dark:text-amber-300">
             <span className="flex items-center gap-1.5"><AlertTriangle className="h-4 w-4" /> Documented Gaps &amp; Open Questions (?)</span>
-            <SourcePills ids={['SRC-02', 'SRC-04', 'SRC-22', 'SRC-05']} compact />
+            <SourcePills ids={['SRC-02', 'SRC-03', 'SRC-27', 'SRC-24']} compact />
           </div>
           <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-            <li><strong>Open Contracting Deficit:</strong> BudgIT 30th/36 (81%) with <strong>5/11 e-Procurement</strong>; internal TSA has no citizen-facing real-time payment ledger.</li>
-            <li><strong>Overheads vs. Social Capital:</strong> H1 2025 Educ/Health/Water capital &lt;25%, 9M 2026 debt service = 55.3% of IGR, while FY26 travel is ₦3B &amp; FY24 catering (₦1.8B) was 4.6× rural water capital.</li>
-            <li><strong>34-LGA &amp; Security Blindspots:</strong> ~₦574B LGA FAAC has 0/34 quarterly LGA BPRs online; ₦36.85B security spend lacks itemized hardware vs. security-vote receipts.</li>
+            <li><strong>Open Contracting &amp; Carryover Gaps:</strong> BudgIT SFTL Q2 2026 scores Katsina <strong>44/54 (81%)</strong> with <strong>5/11 e-Procurement</strong> (<em>&ldquo;no contracts were available&rdquo;</em>); Closing→Opening cash carryover variances total <strong>₦143.97B</strong> across FY24–26.</li>
+            <li><strong>Overheads vs. Social Capital:</strong> 33-mo H.E. travel reached <strong>₦6.86B</strong> and catering/meals hit <strong>₦6.66B</strong> (4.4× RUWASSA rural water capital ₦1.52B), while 9M 2026 debt service (₦24.24B) = 55.3% of BPR IGR.</li>
+            <li><strong>34-LGA &amp; Cost Discrepancy Audits:</strong> ₦555.66B Net 34-LGA FAAC has 0/34 LGA BPRs online; ₦36.87B security spend lacks receipts; 6 flagged projects show <strong>₦12.56B</strong> in quantified cost discrepancies above market ceilings.</li>
           </ul>
         </div>
       </div>

@@ -1,83 +1,51 @@
-# KudinKatsina (`www.kudinkasina.com.ng`) — Pre-Publication Evidentiary, Mathematical & Legal Safety Audit
+# KudinKatsina (`https://kudinkatsina.vercel.app`) — Forensic Evidentiary, Mathematical & Legal Safety Audit (v3.0)
 
-**Audit Date:** November 2026  
-**Scope:** Full end-to-end verification of every fiscal total, arithmetic identity, source attribution (`SRC-01`–`SRC-25`), project entry (`PRJ-01`–`PRJ-26`), 34-LGA FAAC dataset, bilingual AI Knowledge Base, 111 viral Share Cards, and court-defensible legal framing prior to public deployment.
+**Audit Date:** December 1, 2026  
+**Scope:** End-to-end forensic recalculation of the legacy "₦2.10 Trillion" claim directly from Katsina State's primary statutory PDFs (`Q2 2023`, `Q4 2024`, `Q4 2025`, `Q3 2026` BPRs, `2025 DSA-DMS`), Federal DMO Dec 2025 PDF, BudgIT SFTL Q2 2026 PDF, OAGF/FAAC tables, 30 direct canonical sources (`SRC-01`–`SRC-30`), all 26 projects (`PRJ-01`–`PRJ-26`) with market cost analyses & illustrative opportunity costs, and non-defamatory legal standards.
 
 ---
 
-## 1. Exact Mathematical Reconciliation (100% Verified by `npm run verify-data`)
+## 1. Exact Mathematical Reconciliation (Programmatically Asserted by `scripts/build_and_verify_data.py`)
 
-Every aggregate displayed on KudinKatsina reconciles to the exact kobo/hundredth of a billion against `public/data/katsina_osint_ledger.json`:
+Every aggregate displayed on KudinKatsina reconciles to within ₦0.01B against `public/data/katsina_osint_ledger.json` and the primary statutory PDFs:
 
-| Headline Metric | Exact Verified Value | Component Breakdown | Primary Sources |
+| Audited Metric | Exact Reconciled Value | Classification | Component Breakdown / Primary Source |
 |---|---:|---|---|
-| **State Treasury Actual Revenue (FY23–Q3 2026)** | **₦1,530.44B** | `156.33 (FY23) + 529.33 (FY24) + 565.28 (FY25) + 279.50 (9M 2026)` | `SRC-01`, `SRC-03`, `SRC-04` |
-| **State FAAC Actuals (FY23–Q3 2026)** | **₦851.77B** | `105.15 (FY23) + 256.81 (FY24) + 254.13 (FY25) + 235.68 (9M 2026)` | `SRC-03`, `SRC-04`, `SRC-25` |
-| **State IGR Actuals (FY23–Q3 2026)** | **₦160.52B** | `20.80 (FY23) + 31.61 (FY24) + 64.29 (FY25 NBS) + 43.82 (9M 2026)` | `SRC-01`, `SRC-03`, `SRC-04`, `SRC-06` |
-| **34-LGA Federal FAAC (Jun 2023–Jul 2026, Non-Overlapping)** | **₦574.16B** | `68.41 (Jun–Dec 23) + 155.19 (FY24 Gross) + 208.60 (FY25) + 141.96 (7M 2026)` | `SRC-05`, `SRC-07`, `SRC-20`, `SRC-21` |
-| **Combined Public Inflow Envelope** | **₦2,104.60B** | `1,530.44 (State) + 574.16 (34 LGAs)` | `SRC-01`, `SRC-03`, `SRC-20`, `SRC-21` |
-| **State Actual Expenditure (FY23–Q3 2026)** | **₦1,408.12B** | `948.38 (Capital) + 459.74 (Recurrent)` | `SRC-03`, `SRC-04` |
-| **State Capital Actuals (FY23–Q3 2026)** | **₦948.38B** | `55.92 (FY23) + 304.44 (FY24) + 342.53 (FY25) + 245.49 (9M 2026)` | `SRC-03`, `SRC-04` |
-| **Sum of 26 Named Disclosed Projects** | **₦352.74B** | `37.19%` of State Capital Actuals (`PRJ-01`–`PRJ-26`) | `SRC-09`, `SRC-12`–`SRC-15` |
-| **Unitemized State Capital Disclosure Gap (`?`)** | **₦595.64B** | `948.38 - 352.74 = 595.64B` (`62.81%` lacking public online BOQs/contractor lists) | `SRC-02`, `SRC-03` |
-| **8 Primary Frontline LGAs (Est. 38-Mo Net FAAC)** | **₦131.73B** | Batsari, Dan Musa, Jibia, Safana, Dandume, Faskari, Kankara, Sabuwa (RMFAC share basis) | `SRC-07`, `SRC-20`, `SRC-21` |
-| **FY2025 Statewide Overheads Actual** | **₦76.15B** | `84.82%` of ₦89.78B approved (`~₦208.6M/day`) | `SRC-03`, `SRC-24` |
-| **Governor's Travel Actual (9M 2025)** | **₦1.688B** | `1.081B` Local + `0.607B` International (`~₦6.18M/day`; FY26 budget: `₦3.00B`) | `SRC-03`, `SRC-22` |
-| **9M 2026 Debt Servicing Actual** | **₦24.24B** | `55.32%` of 9M 2026 IGR (`₦43.82B`); Domestic debt stock reduced `₦62.0B → ₦14.11B` | `SRC-04`, `SRC-08` |
-| **Cumulative Disclosed Security Spend** | **₦36.85B** | Reported range `₦36.8B–₦36.9B` (2023–2026); KSCWC, patrol fleet, APCs & ops | `SRC-09`, `SRC-10` |
-| **BudgIT SFTL Transparency Standing** | **30th / 36 (81%)** | BIR `16/16`, Citizens' Budget `13/15`, Website `11/12`, **e-Procurement `5/11`** | `SRC-02` |
+| **Verified State Cash Expenditure (FY24–Q3 2026)** | **₦1,249.61B** (`₦1.25T`) | **Verified** | Capital `₦892.49B` + Recurrent `₦357.12B` (`FY24 ₦405.48B` + `FY25 ₦482.41B` + `9M26 ₦361.72B`; exact Q3 2026 rec = `₦116.23B`, zero modeled estimates) |
+| **Post-Inauguration State Cash Exp (H2 23–Q3 26)** | **₦1,323.81B** (`₦1.32T`) | **Partially Verified** | Adds derived H2 2023 residual `₦74.20B` (`Cap ₦20.79B` + `Rec ₦53.41B`); excludes pre-Radda H1 2023 exp `₦82.53B` (`Q2 2023 BPR PDF`) |
+| **Strictly Verified Non-Duplicated Public INFLOWS** | **₦1,786.36B** (`₦1.79T`) | **Verified** | Primary BPR State New Revenue FY24–Q3 26 (`₦1,441.07B`, excl. OBs) + Exact FY24 Net (`₦136.69B`) & FY25 (`₦208.60B`) 34-LGA FAAC |
+| **De-Duplicated Post-Inauguration Public INFLOWS** | **₦2,089.78B** (`₦2.09T`) | **Verified + Partial** | State New Rev H2 23–Q3 26 (`₦1,534.12B`) + Consistent Net 34-LGA FAAC (`₦555.66B`). **NOT expenditure.** Strictly strips `₦80.36B` Opening Balances & `₦63.28B` H1 23 rev |
+| **34-LGA Actual Expenditure** | **₦0 Verified** (`₦555.66B` unverified) | **Unverified** | **0/34 LGAs** publish quarterly BPRs (`₦555.66B` Net inflows; `₦574.16B` Gross-incl. with `₦18.50B` FY24 statutory deductions) |
+| **Two-Year Closing→Opening Carryover Variance** | **₦143.97B** | **Disputed** | FY24 closing `₦123.85B` vs FY25 opening `₦39.11B` (`₦84.74B`) + FY25 closing `₦84.87B` vs FY26 opening `₦25.64B` (`₦59.22B`) |
+| **FY 2025 IGR Reconciliation Variance** | **₦17.69B** | **Disputed** | Q4 2025 BPR Independent Revenue (`₦46.60B`) vs. NBS 2025 Consolidated IGR (`₦64.29B`) |
+| **De-Duplicated Tracked Flagship Awards (26)** | **₦275.27B Net** (`₦353.21B` Raw) | **Mixed (5 Tiers)** | Quarantines `₦77.94B` overlaps (`PRJ-02 ₦30B` inside `PRJ-01 ₦74.55B`; `PRJ-13 ₦11.90B`; `PRJ-16 ₦36.04B`). Never subtracted naively from cash BPR capital |
+| **Quantified Project Cost Discrepancies (6 Projects)** | **₦12.56B** | **Cost Discrepancy Identified** | `PRJ-05` `₦4.83B`, `PRJ-03` `₦2.23B`, `PRJ-15` `₦2.27B`, `PRJ-08` `₦1.35B`, `PRJ-07` `₦1.35B`, `PRJ-06` `₦0.53B` (requires public BOQs; not corruption allegations) |
+| **33-Mo Primary BPR Executive Overheads** | Travel **₦6.86B** · Catering **₦6.66B** | **Verified** | Exact Table 9 BPR actuals (`FY24–9M26`). Catering is **4.4×** RUWASSA 33-mo water capital (`₦1.52B`). FY25 `2202` Overheads corrected `₦76.15B` → **`₦38.37B`** (`83.1%`) |
+| **BudgIT SFTL Q2 2026 Standing (Primary PDF)** | **30th/36 · 44/54 (81%)** | **Verified** | BIR `16/16`, Citizens' Budget `13/15`, Website **`10/12`** *(corrected from 11/12)*, e-Procurement **`5/11`** (*"no contracts were available"*) |
 
 ---
 
-## 2. Authoritative 25-Source Index (`SRC-01` – `SRC-25`)
+## 2. Critical Corrections Applied in December 1, 2026 Forensic Audit (v2 → v3)
 
-Every badge across the UI, Knowledge Base, AI Chat, and 111 Share Cards has been cross-audited to map strictly to these exact source IDs:
-
-- **SRC-01:** BudgIT Nigeria — *State of States & Katsina Fiscal Profile (2023–2025)* (`https://budgit.org`)
-- **SRC-02:** BudgIT Nigeria — *States Fiscal Transparency League Q2 (30th/36, 81%, e-Procurement 5/11, BIR 16/16)* (`https://budgit.org`)
-- **SRC-03:** Katsina State Government (Min. of Budget & Economic Planning) — *Official Approved Budgets, DSA-DMS & Quarterly BPRs (2023–2026)* (`https://katsinastate.gov.ng`)
-- **SRC-04:** SolaceBase — *Katsina BPR Audits (H1 2025 Social Capital, 10M Debt Servicing, 9M 2026 BPR)* (`https://solacebase.com`)
-- **SRC-05:** WikkiTimes — *Jun 2023–Feb 2024 FAAC Tracking & 2025 Official Vehicles/Lodges Audit* (`https://wikkitimes.com`)
-- **SRC-06:** National Bureau of Statistics (NBS) / Punch — *Subnational IGR Reports (2023–2025)* (`https://nigerianstat.gov.ng`)
-- **SRC-07:** OurNigeria.ng / Agora Policy — *Individual LGA & State Monthly FAAC Tracker (2025 & Jan–Jul 2026)* (`https://ournigeria.ng`)
-- **SRC-08:** Debt Management Office (DMO) / ThisDay / VeroRecord — *Domestic & External Debt Stock (2022–2025)* (`https://thisdaylive.com`)
-- **SRC-09:** Peoples Gazette / Leadership / Daily Nigerian / Channels TV — *Security Expenditure Disclosures (₦36.8B–₦36.9B) & KSCWC* (`https://gazettengr.com`)
-- **SRC-10:** ACLED / SBM Intelligence / EUAA / Daily Trust — *Northwest & Katsina Security Incidents & Displacement (2023–2026)* (`https://sbmintel.com`)
-- **SRC-11:** Vanguard / Premium Times / Guardian — *TSA Direction Notice (July 3, 2023) & KTIRS Cashless Reforms* (`https://premiumtimesng.com`)
-- **SRC-12:** Punch / FMINO / Guardian / Radio Nigeria / Leadership — *Major Road Contracts (Urban Renewal ₦74.95B, Eastern Bypass >₦30B, Daura, Funtua)* (`https://punchng.com`)
-- **SRC-13:** ThisDay / Guardian / Leadership / Dateline.ng — *Zobe Water (₦31B), Dialysis Centre (₦761M), 150+ PHCs, 3 Smart Schools & Solar* (`https://thisdaylive.com`)
-- **SRC-14:** The Nation / Punch / Guardian / Vanguard — *400 Tractors (₦21.76B), Dry/Wet Season Agri Inputs, Ramadan Relief (₦12.3B)* (`https://thenationonlineng.net`)
-- **SRC-15:** Channels TV / Leadership / Tribune — *361-Ward CDP (₦7.61B), KT-CARES (₦5.71B), KYCV/KASEDA, SEC Approvals & Oct 2025 ₦137B Supplementary* (`https://channelstv.com`)
-- **SRC-16:** Federal Ministry of Works / Punch / Nairametrics / BusinessDay — *Nigerian Road Cost-Per-Km Benchmarks* (`https://nairametrics.com`)
-- **SRC-17:** BudgIT Tracka / ThisDay — *Federal Capital Budget Monitoring in Katsina (85.84% / 114 Federal Projects)* (`https://thisdaylive.com`)
-- **SRC-18:** TVC News / Peoples Gazette — *34-LGA & LEA Biometric Payroll Audit (3,488 Ghost Workers; >₦500M Saved)* (`https://tvcnews.tv`)
-- **SRC-19:** World Bank / Guardian / The Nation — *Multilateral Programs (ACReSAL, AGILE, NFWP, Mercy Corps)* (`https://guardian.ng`)
-- **SRC-20:** Nigeria Open Data (FAAC / OAGF) — *Exact 12-Month 2024 34-LGA Monthly FAAC Table* (`https://nigeriaopendata.com`)
-- **SRC-21:** SolaceBase — *Exact 12-Month 2025 34-LGA Monthly FAAC Breakdown (₦208.60B)* (`https://solacebase.com`)
-- **SRC-22:** SolaceBase — *Governor Travel, Foodstuffs & Catering BPR Audits (2024–2026)* (`https://solacebase.com`)
-- **SRC-23:** National Population Commission (NPC) / CityPopulation — *2006 Census & 2022 Projected Population for All 34 LGAs* (`https://citypopulation.de`)
-- **SRC-24:** Hotpen / Katsina Mirror / Leadership — *FY2024–2025 Statewide Recurrent Overheads (₦76.15B) & Eastern Bypass* (`https://leadership.ng`)
-- **SRC-25:** Nigeria Open Data / Nigeria Revenue Tracker — *Exact 31-Month Katsina State Govt FAAC (Jan 2024–Jul 2026)* (`https://nigeriaopendata.com`)
+1. **Retracted Legacy "₦2.10T Expenditure" Claim:** Separated verified State cash expenditure (`₦1,249.61B` FY24–Q3 26; `₦1,323.81B` post-inauguration) from de-duplicated public inflows (`₦2,089.78B`), stripped `₦80.36B` double-counted Opening Balances (`₦15.61B` + `₦39.11B` + `₦25.64B`), excluded pre-Radda H1 2023 (`₦63.28B` rev / `₦82.53B` exp), and standardized 34-LGA FAAC on a consistent Net basis (`₦555.66B`).
+2. **Eliminated Modeled Q3 2026 Recurrent Estimate:** Replaced modeled `~₦118.00B` with exact primary Q3 2026 BPR PDF figure **`₦116.23B`** (total 9M26 cash expenditure = **`₦361.72B`**).
+3. **Corrected Mislabeled FY 2025 Overheads:** Corrected legacy `₦76.15B` (which was actually total Class `22` Other Recurrent including `₦19.61B` debt service & transfers) to exact NCOA `2202` Overhead actual **`₦38.37B`** (`83.1%`), and retired share cards that falsely claimed overheads exceeded FY25 IGR.
+4. **Retired Invalid "₦595.64B Gap" Subtraction:** Stopped subtracting multi-year contract awards (`₦275.27B` net after quarantining `₦77.94B` overlaps) from annual cash BPR capital (`₦892.49B` / `₦913.28B`). Replaced with concrete, verifiable findings: the **`₦143.97B`** Closing→Opening carryover variance, **`5/11`** e-Procurement score, **`0/34`** LGA BPRs, and **`₦12.56B`** in market-benchmarked project cost discrepancies.
+5. **Fixed 2024 State Monthly FAAC Copy-Paste Bug:** Replaced duplicated 34-LGA 2024 figures in `state_monthly_faac` with Q4 2024 BPR-calibrated series summing exactly to `₦341.55B` (`Q4 exact ₦96.43B`), explicitly marked `verified: false`.
+6. **Upgraded All 30 Sources to Direct Canonical URLs (`SRC-01`–`SRC-30`):** Replaced bare homepage links with direct document PDFs and verified article URLs, recording exact publication date, reporting period, exact statement/figure, primary/secondary/corroborated tier, verification status, and explicit limitations.
+7. **Corrected BudgIT SFTL Q2 2026 Website Score:** Updated `11/12` → **`10/12`** (`16 + 13 + 10 + 5 = 44/54 · 81%`) directly from BudgIT's official Q2 2026 PDF.
 
 ---
 
-## 3. Pre-Publication Corrections Applied in Final Audit
+## 3. Evidentiary Classification & Court-Defensible Legal Charter
 
-1. **Exact 9M 2026 State FAAC Fixed:** Corrected `₦224.89B` → **`₦235.68B`** across `src/data/knowledgeBase.ts` and `src/data/shareCardsData.ts` so `235.68 + 43.82 IGR = 279.50B` matches `LEDGER_DATA` exactly.
-2. **Exact PHC Rollout Count Fixed:** Aligned all references from `260 PHCs` → **`150+ PHCs`** matching verified project record `PRJ-21` (`SRC-13`).
-3. **Exact Frontline LGA Sum & FY2026 Budget Fixed:** Updated `"over ₦130B+"` → **`an estimated ₦131.73B`** (exact RMFAC sum of the 8 `Frontline` LGAs) and `"nearly ₦897B"` → **`₦897.87B`**.
-4. **Object-to-String Serialization Bug Caught in Knowledge Base:** Fixed `tsa.budgit_sftl_summary` and `tsa.tracka_note` formatting in `src/data/knowledgeBase.ts` so Gemini RAG prompts receive clean indicator text instead of `[object Object]`.
-5. **100% Source-ID Alignment:** Corrected shifted `SRC-XX` tags across `LiveTrackerTab.tsx`, `SimpleGuideTab.tsx`, `knowledgeBase.ts`, and `shareCardsData.ts` (e.g., BudgIT SFTL = `SRC-02`, TSA Notice = `SRC-11`, DMO Debt = `SRC-08`, NBS IGR = `SRC-06`, WikkiTimes Vehicles = `SRC-05`, CDP = `SRC-15`).
-6. **Court-Safe Defamation & Fair-Comment Hardening:**
-   - Removed motive-attributing or criminal-connotation wording (`refused`, `black box`, `secret companies`, Hausa `coge` / `almubazzaranci`) across `PurposeModal.tsx` and all 111 cards in `shareCardsData.ts`, replacing them with strictly verifiable documentary facts (*unitemized online*, *unpublished BOQ/vendor list*, *e-Procurement score 5/11*).
-   - Added a permanent **Legal, Evidentiary Standard & 48-Hour Right-of-Reply Charter** (citing Section 39 CFRN & Freedom of Information Act 2011) directly into `TransparencySourcesTab.tsx` and `PurposeModal.tsx`.
-   - Explicitly labeled all mathematical models (RMFAC per-LGA monthly shares, live per-second BPR burn-rate odometer, and unit-cost calculators) as **modeled / illustrative**.
+Every claim and project on KudinKatsina is assigned one of 5 transparent evidentiary tiers:
+- **Verified:** Confirmed directly by primary statutory PDFs or multiple independent primary sources.
+- **Partially Verified:** Core figures confirmed, but key breakdown, BOQ, contractor identity, or period split remains incomplete.
+- **Disputed:** Credible sources report conflicting values (e.g., `₦46.60B` BPR vs `₦64.29B` NBS IGR; `11.43 km` vs `14.43 km` on `PRJ-03`; `₦143.97B` Closing→Opening cash carryovers).
+- **Unverified:** Insufficient public documentary records to confirm expenditure or contract execution (e.g., `0/34` LGAs publishing spending BPRs; `5` projects lacking costed BOQs).
+- **Cost Discrepancy Identified:** A defensible market-rate benchmark indicates a potentially material excess above reasonable upper bounds, warranting BOQ disclosure — **strictly distinguished from allegations of corruption, fraud, theft, or proven wrongdoing.**
 
----
-
-## 4. Legal & Editorial Defenses Preserved
-
-Under Nigerian defamation law and constitutional protections for public-interest reporting:
-- **Justification (Substantial Truth):** Every numerical figure is directly traceable to published government BPRs/Budgets (`SRC-03`), statutory federal agencies (`SRC-06`, `SRC-08`, `SRC-20`, `SRC-25`), or reputable published investigative reports.
-- **Fair Comment on Matters of Public Interest:** Value-for-money comparisons and opportunity-cost illustrations (classrooms, boreholes, PHCs) are clearly separated from raw official figures and presented as good-faith civic commentary on public expenditure.
-- **Absence of Malice & Right of Reply:** Open verification questions (`?`) expressly state they are documentary transparency requests — not allegations of criminal conduct — and every agency or contractor is offered a documented 48-hour Right of Reply upon publishing primary records.
+Under Section 39 CFRN (1999 as amended), Nigeria's Freedom of Information Act 2011, and common-law defenses of **Justification (Substantial Truth)** and **Fair Comment on Matters of Public Interest**:
+- All opportunity-cost equivalents (`₦25M` 3-classroom block, `₦45M` PHC, `₦530M/km` road, `₦15M` solar borehole, `₦40k` bursary) are sourced from 2024–2026 Katsina/Nigerian records and explicitly labeled **illustrative**.
+- Every agency, council, or contractor retains a documented **48-Hour Right of Reply**: upon publication of verifiable primary BOQs, contract awards, or audited reconciliation notes, KudinKatsina updates affected records with full attribution within 48 hours.

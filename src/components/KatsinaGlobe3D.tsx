@@ -96,7 +96,7 @@ const STRATEGIC_HUBS: Array<{
   {
     id: 'katsina-state-beacon',
     name: 'Katsina State',
-    metric: '₦2.10T',
+    metric: '₦2.09T Inflows',
     lng: 7.78,
     lat: 12.88,
     accent: '#10f5a8',

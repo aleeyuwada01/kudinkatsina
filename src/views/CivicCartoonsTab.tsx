@@ -271,8 +271,8 @@ export const CivicCartoonsTab: React.FC = () => {
             </h1>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-600 dark:text-slate-300">
               {isHa
-                ? 'Duba, sauke, ko raba katun 10 masu wayar da kai kan kuɗin Jihar Katsina (₦2.10T, LGAs 34, ruwa, tituna) — tare da tambarin kudinkatsina.vercel.app.'
-                : 'Browse, download, and share 10 ready-made Northern Nigerian editorial caricatures grounded in KudinKatsina’s 25 verified sources — stamped with kudinkatsina.vercel.app.'}
+                ? 'Duba, sauke, ko raba katun 10 masu wayar da kai kan kuɗin Jihar Katsina (₦1.25T kashewar Jiha, ₦2.09T shigowa, LGAs 34, ruwa, tituna) — tare da tambarin kudinkatsina.vercel.app.'
+                : 'Browse, download, and share 10 ready-made Northern Nigerian editorial caricatures grounded in KudinKatsina’s 30 direct primary sources — stamped with kudinkatsina.vercel.app.'}
             </p>
           </div>
 

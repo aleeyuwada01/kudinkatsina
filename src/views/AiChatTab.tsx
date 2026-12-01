@@ -707,7 +707,7 @@ export const AiChatTab: React.FC = () => {
                   <h2 className="font-editorial text-xl font-extrabold tracking-tight text-white sm:text-2xl">
                     {isHausaUi
                       ? 'Me Kake So Ka Tambaya Kan Kuɗin Katsina?'
-                      : 'Ask Anything About Katsina’s ₦2.10 Trillion'}
+                      : 'Ask Anything About Katsina’s Audited Public Ledger'}
                   </h2>
                   <p className="mt-1.5 max-w-lg text-xs text-emerald-100/85 sm:text-[13px]">
                     {isHausaUi
@@ -918,7 +918,7 @@ export const AiChatTab: React.FC = () => {
             <div className="mt-1.5 flex items-center justify-center gap-1.5 text-[10.5px] text-slate-400 dark:text-slate-500">
               <ShieldCheck className="h-3 w-3 text-[#008751] dark:text-emerald-400" />
               <span>
-                Non-partisan civic AI · Grounded in 25 verified public sources (SRC-01 to SRC-25) · Works even without Gemini API key
+                Non-partisan civic AI · Grounded in 30 direct primary sources (SRC-01 to SRC-30) · Forensic Audit v3 · Works even without Gemini API key
               </span>
             </div>
           </form>

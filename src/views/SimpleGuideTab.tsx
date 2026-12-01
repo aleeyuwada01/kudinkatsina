@@ -54,8 +54,8 @@ const JARGON_ITEMS = [
   {
     term: 'IGR (Internally Generated Revenue)',
     simple:
-      'Money Katsina State collects inside Katsina itself — taxes from salaries (PAYE), businesses, markets, licenses, and fees. Katsina IGR jumped to ₦64.29 billion in 2025 after cashless POS tax collection started.',
-    sourceIds: ['SRC-06', 'SRC-11'],
+      'Money Katsina State collects inside Katsina itself — taxes from salaries (PAYE), businesses, markets, licenses, and fees. Official Q4 2025 BPR recorded ₦46.60B Independent Revenue while NBS reported ₦64.29B consolidated 2025 IGR (a ₦17.69B reconciliation variance flagged for audit clarity).',
+    sourceIds: ['SRC-27', 'SRC-06', 'SRC-11'],
   },
   {
     term: 'TSA (Treasury Single Account / "One Account")',
@@ -84,8 +84,8 @@ const JARGON_ITEMS = [
   {
     term: 'SJLGA (State–Local Government Joint Account)',
     simple:
-      'The shared account through which federal money for Katsina\'s 34 Local Governments passes. Even though Katsina\'s 34 councils received over ₦574 billion from Abuja since mid-2023, zero councils publish quarterly spending reports online.',
-    sourceIds: ['SRC-05', 'SRC-21', 'SRC-07'],
+      'The shared account through which federal money for Katsina\'s 34 Local Governments passes. Even though Katsina\'s 34 councils received ₦555.66 billion Net (₦574.16B Gross-inclusive) from Abuja since June 2023, zero of the 34 councils publish quarterly spending reports online.',
+    sourceIds: ['SRC-20', 'SRC-21', 'SRC-07'],
   },
   {
     term: 'Debt Servicing',
@@ -120,21 +120,19 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
   const perPersonNgn = Math.round(totalNaira / totalProjPop);
   const perHouseholdNgn = perPersonNgn * 6;
 
-  // "If Katsina's ₦2.10 Trillion Were ₦100"
+  // "If Katsina's ₦2.09 Trillion De-Duplicated Inflows Were ₦100"
   const naira100In = [
-    { label: 'Abuja State FAAC', naira: 40, color: 'bg-[#008751]', desc: '₦851.8B sent to State Govt' },
-    { label: 'Abuja 34-LGA FAAC', naira: 27, color: 'bg-emerald-500', desc: '₦574.2B sent for 34 LGAs' },
-    { label: 'Grants / Loans / Bal', naira: 25, color: 'bg-sky-600', desc: '₦518.2B capital receipts & bal' },
-    { label: 'Katsina Taxes (IGR)', naira: 8, color: 'bg-teal-500', desc: '₦160.5B local taxes' },
+    { label: 'Abuja State FAAC', naira: 46, color: 'bg-[#008751]', desc: '₦960.0B sent to State Govt' },
+    { label: 'Abuja 34-LGA Net FAAC', naira: 27, color: 'bg-emerald-500', desc: '₦555.7B net sent for 34 LGAs' },
+    { label: 'Grants & Cap Receipts', naira: 21, color: 'bg-sky-600', desc: '₦435.9B grants, aid & CDF (excl. OB)' },
+    { label: 'Katsina BPR IGR', naira: 6, color: 'bg-teal-500', desc: '₦138.2B local BPR revenue' },
   ];
 
   const naira100Out = [
-    { label: 'Unitemized State Capital (?)', naira: 30, color: 'bg-amber-500', desc: 'Spent in BPR, contracts not itemized' },
-    { label: 'Unpublished 34-LGA Spend (?)', naira: 26, color: 'bg-violet-600', desc: '0/34 LGAs post quarterly BPRs' },
-    { label: 'Salaries, Overheads & Debt', naira: 22, color: 'bg-slate-600', desc: '₦459.7B running govt & debt' },
-    { label: 'Named Public Projects', naira: 15, color: 'bg-[#008751]', desc: 'Roads, Zobe, tractors, CDP, clinics' },
-    { label: 'Carryover / Unreconciled (?)', naira: 5, color: 'bg-yellow-500', desc: 'Unspent cash / balance gap' },
-    { label: 'Disclosed Security', naira: 2, color: 'bg-rose-600', desc: '₦36.85B KSCWC, APCs, Hilux, bikes' },
+    { label: 'State Capital Cash (BPR)', naira: 44, color: 'bg-[#008751]', desc: '₦913.3B post-inaug (₦892.5B FY24–Q3 26)' },
+    { label: 'Unverified 34-LGA Spend (?)', naira: 26, color: 'bg-violet-600', desc: '₦555.7B net inflows · 0/34 LGA BPRs' },
+    { label: 'Salaries, Overheads & Debt', naira: 20, color: 'bg-slate-600', desc: '₦410.5B post-inaug recurrent cash' },
+    { label: 'Cash Bal & Carryover Var (?)', naira: 10, color: 'bg-amber-500', desc: '₦210.3B incl. ₦144.0B Closing→Opening gap' },
   ];
 
   const fy25MonthlyBars = useMemo(
@@ -142,9 +140,8 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
     []
   );
 
-  const gapBn = k.state_capital_actual_2023_2026q3_bn - k.disclosed_projects_sum_bn;
-  const gapPct = (gapBn / k.state_capital_actual_2023_2026q3_bn) * 100;
-  const disclosedPct = 100 - gapPct;
+  const verifiedInflowPct = Number(((k.strict_verified_inflows_bn / k.combined_inflow_envelope_bn) * 100).toFixed(1));
+  const capPctOfPostInaug = Number(((k.state_capital_actual_2023_2026q3_bn / k.post_inaug_state_exp_bn) * 100).toFixed(1));
 
   return (
     <div className="animate-tab-in space-y-6">
@@ -271,24 +268,24 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               </div>
 
               <div className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-                Total Documented Public Inflows (State + 34 LGAs)
+                De-Duplicated Post-Inauguration Public Inflows (NOT Total Spend)
               </div>
               <div className="font-mono-num mt-1 text-4xl font-bold tracking-tight text-slate-950 dark:text-white">
                 {formatMoneyBn(k.combined_inflow_envelope_bn, currencyMode, fxRate)}
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                Compiled from official Katsina BPRs, monthly Abuja FAAC schedules &amp; NBS publications.
+                <strong className="text-[#006b3f] dark:text-emerald-300">{formatMoneyBn(k.verified_state_exp_fy24_q326_bn, currencyMode, fxRate)}</strong> verified State cash exp (FY24–Q3 26; <strong>{formatMoneyBn(k.post_inaug_state_exp_bn, currencyMode, fxRate)}</strong> post-inaug). Excludes ₦80.36B Opening Balances &amp; pre-Radda H1 2023.
               </p>
             </div>
 
             <OrionActivityBar
-              title={`Public Money Breakdown (${formatMoneyBn(k.combined_inflow_envelope_bn, currencyMode, fxRate)} Split)`}
-              sourceIds={['SRC-03', 'SRC-25', 'SRC-21', 'SRC-06']}
+              title={`De-Duplicated Inflow Split (${formatMoneyBn(k.combined_inflow_envelope_bn, currencyMode, fxRate)})`}
+              sourceIds={['SRC-03', 'SRC-27', 'SRC-24', 'SRC-21']}
               segments={[
-                { label: 'Abuja State FAAC', valueText: formatMoneyBn(851.77, currencyMode, fxRate), pct: 40, color: '#008751' },
-                { label: '34-LGA Monthly FAAC', valueText: formatMoneyBn(574.16, currencyMode, fxRate), pct: 27, color: '#0284c7' },
-                { label: 'Capital Receipts & Bal', valueText: formatMoneyBn(518.15, currencyMode, fxRate), pct: 25, color: '#4f46e5' },
-                { label: 'Katsina Taxes (IGR)', valueText: formatMoneyBn(160.52, currencyMode, fxRate), pct: 8, color: '#d97706' },
+                { label: 'Abuja State FAAC', valueText: formatMoneyBn(960.03, currencyMode, fxRate), pct: 46, color: '#008751' },
+                { label: '34-LGA Net FAAC', valueText: formatMoneyBn(555.66, currencyMode, fxRate), pct: 27, color: '#0284c7' },
+                { label: 'Grants & CDF', valueText: formatMoneyBn(435.92, currencyMode, fxRate), pct: 21, color: '#4f46e5' },
+                { label: 'Katsina BPR IGR', valueText: formatMoneyBn(138.17, currencyMode, fxRate), pct: 6, color: '#d97706' },
               ]}
             />
           </div>
@@ -454,27 +451,27 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
           {/* 3 Clean Radial Progress Rings */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <OrionDonutRingCard
-              pct={gapPct}
-              label="Unitemized Capital Gap (?)"
-              valueText={formatMoneyBn(gapBn, currencyMode, fxRate)}
-              subtext="Of ₦948.38B state capex"
-              strokeColor="#e11d48"
-              onClick={() => onNavigateTab('overview')}
+              pct={verifiedInflowPct}
+              label="Strictly Verified Inflows"
+              valueText={formatMoneyBn(k.strict_verified_inflows_bn, currencyMode, fxRate)}
+              subtext="+₦303.4B partial · ₦1.25T FY24–Q3 26 Exp"
+              strokeColor="#008751"
+              onClick={() => onNavigateTab('transparency')}
             />
             <OrionDonutRingCard
-              pct={84.8}
-              label="FY25 Overheads Velocity"
-              valueText={formatMoneyBn(76.15, currencyMode, fxRate)}
-              subtext="vs. ₦1.69B 9M gov travel"
+              pct={83.1}
+              label="FY25 2202 Overheads"
+              valueText={formatMoneyBn(38.37, currencyMode, fxRate)}
+              subtext="33m H.E. travel: ₦6.86B · Catering: ₦6.66B"
               strokeColor="#d97706"
               onClick={() => onNavigateTab('travels')}
             />
             <OrionDonutRingCard
-              pct={disclosedPct}
-              label="Named Projects Verified"
-              valueText={formatMoneyBn(k.disclosed_projects_sum_bn, currencyMode, fxRate)}
-              subtext={`${k.tracked_projects_count} projects · ${k.open_questions_count} open Qs (?)`}
-              strokeColor="#008751"
+              pct={capPctOfPostInaug}
+              label="Cost Discrepancy Audits"
+              valueText={formatMoneyBn(k.cost_discrepancy_total_bn, currencyMode, fxRate)}
+              subtext={`${k.cost_discrepancy_projects_count} flagged projects · ${k.open_questions_count} open Qs (?)`}
+              strokeColor="#e11d48"
               onClick={() => onNavigateTab('projects')}
             />
           </div>
@@ -483,10 +480,10 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
 
       {/* CLEAN EDITORIAL DYNAMICS STRIP */}
       <OrionDynamicsStrip
-        label="Katsina Public Money Dynamics (2023 → Q3 2026)"
-        headline={`${formatMoneyBn(k.state_exp_actual_2023_2026q3_bn, currencyMode, fxRate)} State Spent`}
-        sublabel={`FY25 Run-Rate: ₦15,297/sec · BudgIT Rank: ${k.budgit_sftl_rank} · Tap to open Live Radar`}
-        badgeText="+34% LGA FAAC"
+        label="Katsina Audited Cash Expenditure (May 2023 → Q3 2026)"
+        headline={`${formatMoneyBn(k.verified_state_exp_fy24_q326_bn, currencyMode, fxRate)} Verified FY24–Q3 26`}
+        sublabel={`₦1.32T Post-Inaug State Exp · FY25 Run-Rate: ₦15,297/sec · BudgIT: ${k.budgit_sftl_rank}`}
+        badgeText="30 Primary Sources"
         onAction={() => onNavigateTab('live')}
       />
 
@@ -495,27 +492,27 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
         <OrionEqualizerCard
           title="2025 34-LGA Monthly FAAC Inflows"
           valueText={formatMoneyBn(208.6, currencyMode, fxRate)}
-          deltaText="+34.4% vs 2024"
-          subtext="Exact 12-month Jan–Dec 2025 federal inflows to 34 Katsina LGAs"
+          deltaText="+52.6% vs 2024 Net"
+          subtext="Exact 12-month Jan–Dec 2025 federal inflows to 34 Katsina LGAs (0/34 BPRs)"
           bars={fy25MonthlyBars}
           sourceIds={['SRC-21', 'SRC-20']}
           rows={[
-            { label: 'Governor Travel (9M 2025)', col1: '₦6.18M/day', col2: '₦1.69B', trend: 'up' },
+            { label: 'H.E. Official Travel (33m BPR)', col1: '₦208M/mo', col2: '₦6.86B', trend: 'up' },
             { label: '9M 2026 Debt Servicing', col1: '55.3% of IGR', col2: '₦24.24B', trend: 'down' },
-            { label: 'Domestic Debt Stock', col1: '₦62B → ₦14B', col2: '₦14.11B', trend: 'up' },
+            { label: 'Domestic Debt Stock (DMO)', col1: '₦62B → ₦14B', col2: '₦14.11B', trend: 'up' },
           ]}
         />
 
         <OrionHorizontalBarsCard
           title="Key Fiscal & Transparency Benchmarks"
-          headline={`${formatMoneyBn(773.88, currencyMode, fxRate)} in FY2025`}
-          delta="State + 34 LGAs"
-          subtext="Comparing annual execution velocity & public disclosure scores"
-          sourceIds={['SRC-03', 'SRC-02', 'SRC-24']}
+          headline={`${formatMoneyBn(736.77, currencyMode, fxRate)} New FY2025 Inflows`}
+          delta="State ₦528.2B + LGAs ₦208.6B"
+          subtext="Comparing primary BPR execution velocity & BudgIT SFTL Q2 2026 scores"
+          sourceIds={['SRC-27', 'SRC-02', 'SRC-24']}
           items={[
-            { label: 'FY2025 Statewide Overheads Execution', valueText: '84.8% (₦76.15B)', pct: 84.8, gradient: '#d97706' },
+            { label: 'FY2025 Statewide 2202 Overheads', valueText: '83.1% (₦38.37B)', pct: 83.1, gradient: '#d97706' },
             { label: 'FY2024 Capital Budget Execution', valueText: '76.2% (₦304.44B)', pct: 76.2, gradient: '#0284c7' },
-            { label: 'FY2025 Capital Budget Execution', valueText: '64.1% (₦342.53B)', pct: 64.1, gradient: '#008751' },
+            { label: 'FY2025 Capital Budget Execution', valueText: '64.1% (₦342.56B)', pct: 64.1, gradient: '#008751' },
             { label: 'BudgIT e-Procurement Openness (OCDS)', valueText: '5 / 11 (45%)', pct: 45, gradient: '#e11d48' },
           ]}
         />
@@ -528,7 +525,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             Ask questions in Hausa or English, or download daily election countdown posters
           </div>
           <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-            Every card and AI answer cites verifiable public sources (SRC-01–SRC-25).
+            Every card and AI answer cites direct primary PDFs &amp; canonical URLs (SRC-01–SRC-30).
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -569,11 +566,11 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             <div className="flex items-center gap-2">
               <Coins className="h-5 w-5 text-[#008751] dark:text-emerald-400" />
               <h3 className="font-editorial text-xl font-bold text-slate-900 dark:text-white">
-                If All ₦2.10 Trillion That Entered Katsina Were Just ₦100...
+                If All ₦2.09 Trillion in De-Duplicated Inflows Were Just ₦100...
               </h3>
             </div>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-              Every ₦100 that entered Katsina State + its 34 LGAs (2023–Q3 2026) came from these 4 pockets and went into these 6 buckets:
+              Every ₦100 of new public money entering Katsina State + its 34 LGAs (H2 2023–Q3 2026, excl. Opening Balances) came from these 4 pockets and went into these 4 audited buckets:
             </p>
           </div>
           <SourcePills ids={['SRC-03', 'SRC-20', 'SRC-21', 'SRC-25']} compact />
@@ -616,9 +613,9 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
           {/* Where ₦100 Went */}
           <div>
             <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-100">
-              <span>2. WHERE EVERY ₦100 WENT (TRACKED vs. UNITEMIZED ?)</span>
+              <span>2. WHERE EVERY ₦100 WENT (AUDITED STATE CASH vs. UNVERIFIED LGA/BALANCES)</span>
               <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                ₦61 of ₦100 lacks contract/LGA line-item visibility (?)
+                ₦36 of ₦100 sits in unverified 34-LGA inflows or cash/carryover balances (?)
               </span>
             </div>
             <div className="flex h-10 w-full overflow-hidden rounded-xl shadow-inner">
@@ -695,7 +692,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             </div>
 
             <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-              This does <em>not</em> mean cash was meant to be handed to families — it funds roads, teachers, clinics, waterworks, security, and civil-service salaries. It simply puts ₦2.10 trillion in everyday human terms so citizens can ask: <strong>&ldquo;Do we see that value in our ward&apos;s schools, roads, water, and safety?&rdquo;</strong>
+              This does <em>not</em> mean cash was meant to be handed to families — it funds roads, teachers, clinics, waterworks, security, and civil-service salaries. It simply puts ₦2.09 trillion in de-duplicated post-inauguration inflows in everyday human terms so citizens can ask: <strong>&ldquo;Do we see that value in our ward&apos;s schools, roads, water, and safety?&rdquo;</strong>
             </p>
           </div>
           <div className="mt-3 border-t border-emerald-100 pt-2.5 dark:border-white/[0.08]">
@@ -713,7 +710,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               </h3>
             </div>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-              Between mid-2023 and Q3 2026, <strong>₦574.2 Billion</strong> in federal allocations went to Katsina&apos;s 34 Local Government Councils. Yet <strong>0 out of 34 councils publish quarterly budgets online</strong>.
+              Between June 2023 and July 2026, <strong>₦555.66 Billion Net</strong> (₦574.16B Gross-incl.) in federal allocations went to Katsina&apos;s 34 Local Government Councils. Yet <strong>0 out of 34 councils publish quarterly budgets online</strong>.
             </p>
 
             <div className="mt-3 space-y-2 rounded-2xl border border-emerald-100 bg-[#f7fbf8] p-3.5 text-xs text-slate-700 dark:border-white/[0.08] dark:bg-[#161922] dark:text-slate-300">
@@ -903,7 +900,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               <SourcePills ids={['SRC-22', 'SRC-05', 'SRC-04']} compact />
             </div>
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-              <strong>What do official reports show?</strong> SolaceBase and WikkiTimes audits of Katsina&apos;s own BPRs show <strong>₦1.69B</strong> spent on Governor&apos;s travel in 9 months of 2025 (₦3B budgeted for 2026), <strong>₦1.80B</strong> on foodstuffs/catering in 2024 (4.6× the rural water agency&apos;s ₦390M capital), and <strong>₦9.39B</strong> budgeted in 2025 for vehicles &amp; lodges — while Health, Education &amp; Water capital lagged below 25% in H1 2025.
+              <strong>What do primary BPR PDFs show?</strong> Direct Table 9 extractions across Q4 2024, Q4 2025, and Q3 2026 BPRs show <strong>₦6.86B</strong> spent on H.E. official travel across 33 months (₦2.41B FY24 + ₦2.61B FY25 + ₦1.84B 9M26), <strong>₦6.66B</strong> on foodstuffs &amp; refreshments (<strong>4.4×</strong> RUWASSA&apos;s ₦1.52B rural water capital), and OHCS official vehicles revised up to <strong>₦9.30B</strong> in FY26.
             </p>
           </div>
         </div>
@@ -923,7 +920,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               <SourcePills ids={['SRC-12', 'SRC-16']} compact />
             </div>
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-              In Funtua, Tsohuwar Kasuwa road cost <strong>₦0.53B per km</strong> (matching standard state asphalt), while the nearby 5.9 km Funtua–Sokoto dualization cost <strong>₦2.17B per km</strong> and Mashi–Daura cost <strong>₦1.80B per km</strong>. Dual lanes, drainage, streetlights, and demolition payouts raise costs — but without published Bills of Quantities (BOQs), citizens cannot verify why.
+              In Funtua, Tsohuwar Kasuwa road cost <strong>₦0.53B/km</strong> (standard state asphalt), while the 5.9 km Funtua–Sokoto dualization cost <strong>₦2.17B/km</strong> and the 1.45 km Kofar Soro–Kofar Guga dualization cost <strong>₦2.43B/km</strong>. Dual lanes, drainage, and right-of-way compensation raise costs — but without published Bills of Quantities (BOQs), our cost audit flags <strong>₦12.56B</strong> in potential discrepancies across 6 projects.
             </p>
           </div>
         </div>

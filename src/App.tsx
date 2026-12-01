@@ -184,10 +184,10 @@ const Shell: React.FC = () => {
       { id: 'overview', label: 'Money Flow', shortLabel: 'Money', desc: 'Sankey diagram & capital disclosure treemap', group: 'audits', icon: Activity },
       { id: 'fiscal', label: 'Budgets & FAAC', shortLabel: 'Budgets', desc: '2023–2026 budgets & monthly Abuja FAAC', group: 'audits', icon: Landmark },
       { id: 'travels', label: 'Travels & Overheads', shortLabel: 'Travels', desc: 'Governor travel, catering, vehicles & lodges', group: 'audits', icon: Plane },
-      { id: 'security', label: 'Security Audit', shortLabel: 'Security', desc: '₦36.85B security spend, fleet & frontline data', group: 'audits', icon: ShieldAlert },
-      { id: 'projects', label: 'Projects (?)', shortLabel: 'Projects', desc: '26 verified projects & 41 open questions', group: 'audits', icon: FileSearch, badge: '41?' },
+      { id: 'security', label: 'Security Audit', shortLabel: 'Security', desc: '₦36.87B security spend, fleet & frontline data', group: 'audits', icon: ShieldAlert },
+      { id: 'projects', label: 'Projects (?)', shortLabel: 'Projects', desc: `26 audited projects · ${LEDGER_DATA.summary_kpis.cost_discrepancy_projects_count} cost flags & ${LEDGER_DATA.summary_kpis.open_questions_count} questions`, group: 'audits', icon: FileSearch, badge: `${LEDGER_DATA.summary_kpis.open_questions_count}?` },
       { id: 'benchmarks', label: 'Cost Simulator', shortLabel: 'Costs', desc: 'Road ₦/km & high-cost benchmark simulator', group: 'audits', icon: Calculator },
-      { id: 'transparency', label: 'TSA & Sources', shortLabel: 'Sources', desc: 'Legal charter, BudgIT SFTL & 25 sources', group: 'audits', icon: Database },
+      { id: 'transparency', label: 'TSA & Sources', shortLabel: 'Sources', desc: `Forensic audit, BudgIT SFTL (44/54) & ${LEDGER_DATA.summary_kpis.total_sources} direct sources`, group: 'audits', icon: Database },
     ],
     [daysToGov]
   );
@@ -408,7 +408,7 @@ const Shell: React.FC = () => {
                   </h1>
                   <span className="h-4 w-px bg-slate-200 dark:bg-white/10" />
                   <span className="font-mono-num text-xs font-semibold text-[#008751] dark:text-emerald-400">
-                    {formatMoneyBn(LEDGER_DATA.summary_kpis.combined_inflow_envelope_bn, currencyMode, fxRate)} Tracked
+                    {formatMoneyBn(LEDGER_DATA.summary_kpis.verified_state_exp_fy24_q326_bn, currencyMode, fxRate)} Verified State Exp · {formatMoneyBn(LEDGER_DATA.summary_kpis.combined_inflow_envelope_bn, currencyMode, fxRate)} Inflows
                   </span>
                 </div>
               </div>
@@ -604,7 +604,7 @@ const Shell: React.FC = () => {
                   </button>
                 </div>
                 <div className="text-[11px]">
-                  25 Verified Sources · INEC 2027 Timetable · geoBoundaries ADM1/ADM2 · FOI Act 2011
+                  {LEDGER_DATA.summary_kpis.total_sources} Direct Primary Sources · Forensic Audit v3 · INEC 2027 Timetable · geoBoundaries ADM1/ADM2 · FOI Act 2011
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11.5px] dark:border-white/[0.06]">

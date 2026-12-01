@@ -56,7 +56,7 @@ function buildSystemInstruction(language: 'auto' | 'en' | 'ha', chunks: Incoming
     `1. LANGUAGE: ${langRule}`,
     '2. STRICT RAG GROUNDING: Base EVERY numerical figure, percentage, date, LGA allocation, project cost, and transparency rating strictly on the VERIFIED KNOWLEDGE BASE DOCUMENTS provided below. NEVER invent, guess, or fabricate Naira figures, contract values, or unverified claims.',
     '3. INLINE SOURCE CITATIONS: Cite exact source IDs in square brackets such as [SRC-03], [SRC-21], [SRC-22], [SRC-08] next to key figures so the UI turns them into clickable verification pills.',
-    '4. OPEN QUESTIONS (?): Whenever data is missing or unitemized (e.g., the ₦595.64B capital disclosure gap, missing BOQs, unpublished TSA live bank ledger, or unitemized security vote), state transparently that it is an Open Verification Question (?) rather than making partisan accusations.',
+    '4. ACCOUNTING RIGOR & NON-DEFAMATORY STANDARDS: Strictly distinguish Verified Cash Expenditure (₦1.25T FY24–Q3 26 / ₦1.32T post-inauguration), De-Duplicated Public Inflows (₦2.09T excl. Opening Balances), Multi-Year Contract Awards (₦275.27B net), Apparent Cost Discrepancies (₦12.56B across 6 projects), and Unverified LGA Allocations (₦555.66B Net; 0/34 BPRs). Never make categorical accusations of corruption, theft, or fraud — frame findings transparently as apparent cost discrepancies, disclosure gaps, or Open Verification Questions (?).',
     '5. FORMATTING: Use clean Markdown — short intro, crisp bullet points with bold Naira figures (₦), and a concise "Bottom Line / Taƙaitawa" takeaway. Keep answers clear, scannable, and mobile-friendly.',
     '',
     '--- VERIFIED KUDINKATSINA OSINT KNOWLEDGE BASE ---',

@@ -60,7 +60,7 @@ export const BenchmarkTab: React.FC<BenchmarkTabProps> = ({ currencyMode, fxRate
         textStyle: { color: t.tooltipText, fontSize: 12 },
       },
       grid: { left: 8, right: 44, top: 34, bottom: 26, containLabel: true },
-      xAxis: { type: 'value', max: 2.6, splitNumber: 3, splitLine: { lineStyle: { color: t.gridLine } }, axisLabel: { color: t.muted, fontSize: 10, formatter: '₦{value}B' } },
+      xAxis: { type: 'value', max: 2.8, splitNumber: 4, splitLine: { lineStyle: { color: t.gridLine } }, axisLabel: { color: t.muted, fontSize: 10, formatter: '₦{value}B' } },
       yAxis: {
         type: 'category',
         inverse: true,
@@ -152,11 +152,11 @@ export const BenchmarkTab: React.FC<BenchmarkTabProps> = ({ currencyMode, fxRate
         alt="Illustrative Northern Nigerian asphalt dual carriageway with lined drainage and solar street lights"
         eyebrow="Unit-Cost Comparator & High-Cost Stress Test"
         title="Road ₦/km & Capital Envelope Simulator"
-        subtitle="Compare all 7 disclosed Katsina road contracts (₦0.53B/km to ₦2.17B/km) against Nigerian benchmarks and stress-test the capital disclosure gap."
+        subtitle={`Compare all ${roadProjects.length} disclosed Katsina road contracts (₦0.53B/km to ₦2.43B/km) against Nigerian market benchmarks and stress-test the capital disclosure gap.`}
         icon={<Route className="h-3.5 w-3.5" />}
         metricLabel="Disclosed Road Range"
-        metricValue="₦0.53B – ₦2.17B/km"
-        sourceIds={['SRC-12', 'SRC-16']}
+        metricValue="₦0.53B – ₦2.43B/km"
+        sourceIds={['SRC-12', 'SRC-16', 'SRC-28']}
         accentColor="amber"
       />
 
@@ -169,7 +169,7 @@ export const BenchmarkTab: React.FC<BenchmarkTabProps> = ({ currencyMode, fxRate
           <SourcePills ids={['SRC-03', 'SRC-12', 'SRC-16', 'SRC-02']} compact />
         </div>
         <p className="mt-1">
-          Compares verified Katsina contracts and State Capital Actuals (<strong>₦892.46B</strong> in FY24–9M 26; <strong>₦948.38B</strong> in FY23–9M 26) against user-adjustable upper-bound assumptions. Residual amounts are classified neutrally as an <strong>Unitemized Capital Disclosure Gap</strong> requiring OCDS e-Procurement publication.
+          Compares verified Katsina contracts and State Capital Cash Actuals (<strong>₦892.49B</strong> in FY24–9M 26; <strong>₦913.28B</strong> post-inauguration H2 23–9M 26) against user-adjustable upper-bound assumptions. Note that multi-year contract award totals are not interchangeable with annual BPR cash disbursements; residual differences denote an <strong>Unitemized Procurement Disclosure Gap</strong> requiring OCDS e-Procurement publication (BudgIT score: 5/11).
         </p>
       </div>
 
@@ -181,7 +181,7 @@ export const BenchmarkTab: React.FC<BenchmarkTabProps> = ({ currencyMode, fxRate
               Part A: Road Construction Cost-per-Kilometer Comparator
             </h2>
             <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-              All 7 verified Katsina road contracts with disclosed lengths vs. Nigerian state asphalt (₦0.50B/km) and adjustable dual-carriageway reference.
+              All {roadProjects.length} disclosed Katsina road contracts with verified lengths (₦0.53B–₦2.43B/km) vs. Nigerian state asphalt (₦0.50B/km) and adjustable dual-carriageway reference.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

@@ -44,43 +44,43 @@ interface FeynmanGameTabProps {
 const BUCKET_SLICES = [
   {
     id: 'state-faac',
-    naira: '₦40',
-    pct: 40,
+    naira: '₦46',
+    pct: 46,
     color: 'bg-[#008751]',
     labelEn: 'State FAAC (Abuja)',
     labelHa: 'FAAC na Jiha (Abuja)',
-    tipEn: '₦851.77B from Abuja federation sharing — the biggest pipe into Katsina State.',
-    tipHa: '₦851.77B daga asusun tarayya na Abuja — babban bututun kuɗin Jihar Katsina.',
+    tipEn: '₦960.03B in post-inauguration Abuja federation sharing — the biggest pipe into Katsina State.',
+    tipHa: '₦960.03B daga asusun tarayya na Abuja (bayan Mayu 2023) — babban bututun kuɗin Jihar Katsina.',
   },
   {
     id: 'lga-faac',
     naira: '₦27',
     pct: 27,
     color: 'bg-emerald-500',
-    labelEn: '34-LGA FAAC',
+    labelEn: '34-LGA Net FAAC',
     labelHa: 'FAAC na LGAs 34',
-    tipEn: '₦574.16B meant for Katsina’s 34 Local Governments (0/34 publish quarterly budgets online yet).',
-    tipHa: '₦574.16B na Ƙananan Hukumomi 34 (amma 0/34 ne ke wallafa kasafi a yanar gizo).',
+    tipEn: '₦555.66B Net (₦574.16B Gross-incl.) meant for Katsina’s 34 Local Governments (0/34 publish quarterly BPRs online).',
+    tipHa: '₦555.66B Net (₦574.16B Gross) na Ƙananan Hukumomi 34 (amma 0/34 ne ke wallafa BPR a yanar gizo).',
   },
   {
     id: 'grants',
-    naira: '₦25',
-    pct: 25,
+    naira: '₦21',
+    pct: 21,
     color: 'bg-sky-500',
-    labelEn: 'Grants & Balances',
-    labelHa: 'Tallafi & Ragowa',
-    tipEn: '₦518.15B from development grants, loans, and opening cash balances.',
-    tipHa: '₦518.15B daga tallafi, lamuni, da ragowar kuɗin asusun shekarar baya.',
+    labelEn: 'Grants & CDF',
+    labelHa: 'Tallafi & CDF',
+    tipEn: '₦435.92B from grants, aid, and capital receipts (strictly excluding ₦80.36B carried-over Opening Balances).',
+    tipHa: '₦435.92B daga tallafi da kuɗin ayyuka (ba tare da maimaita ₦80.36B na Opening Balances ba).',
   },
   {
     id: 'igr',
-    naira: '₦8',
-    pct: 8,
+    naira: '₦6',
+    pct: 6,
     color: 'bg-amber-500',
-    labelEn: 'Katsina IGR',
-    labelHa: 'Harajin IGR',
-    tipEn: '₦160.52B raised inside Katsina from local taxes & markets (tripled under cashless reform!).',
-    tipHa: '₦160.52B harajin cikin gida (ya ninka sau uku saboda tsarin biyan kuɗi na zamani!).',
+    labelEn: 'Katsina BPR IGR',
+    labelHa: 'Harajin IGR (BPR)',
+    tipEn: '₦138.17B BPR Independent Revenue raised inside Katsina (FY25 BPR = ₦46.60B vs. NBS ₦64.29B — ₦17.69B variance).',
+    tipHa: '₦138.17B harajin cikin gida a BPR (FY25 BPR = ₦46.60B; NBS = ₦64.29B — bambancin ₦17.69B).',
   },
 ];
 
@@ -434,8 +434,8 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
 
             <h1 className="font-editorial mt-1.5 text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl dark:text-white">
               {isHa
-                ? 'Tafiyar Gobarau 3D — Fahimci Kuɗin Katsina (₦2.10T)'
-                : 'The Gobarau Money Road — Play & Master Katsina’s ₦2.10T'}
+                ? 'Tafiyar Gobarau 3D — Fahimci Kuɗin Katsina (₦2.09T Inflows · ₦1.25T Kashewa)'
+                : 'The Gobarau Money Road — Play & Master Katsina’s Audited Ledger'}
             </h1>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
               {isHa
@@ -622,11 +622,11 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
             })}
           </div>
 
-          {/* Interactive Mini-Toy: Katsina's ₦2.10T Shrunk to a ₦100 Note */}
+          {/* Interactive Mini-Toy: Katsina's ₦2.09T De-Duplicated Inflows Shrunk to a ₦100 Note */}
           <div className="civic-card rounded-2xl p-3.5">
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold text-slate-800 dark:text-slate-100">
-                {isHa ? 'Danna Ka Ga Yadda ₦2.10T Ya Zama ₦100:' : 'Tap to Split Katsina’s ₦2.10T into One ₦100 Note:'}
+                {isHa ? 'Danna Ka Ga Yadda ₦2.09T na Kuɗin Shiga Ya Zama ₦100:' : 'Tap to Split Katsina’s ₦2.09T Inflows into One ₦100 Note:'}
               </span>
               <span className="font-mono-num text-[10.5px] font-bold text-amber-700 dark:text-amber-300">
                 {activeSlice.naira} / ₦100

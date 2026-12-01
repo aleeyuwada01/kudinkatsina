@@ -30,6 +30,7 @@ import {
 import { LEDGER_DATA } from '../data/ledgerData';
 import { getSectorVisual, SITE_VISUALS } from '../data/projectVisuals';
 import { SectionVisualBanner } from '../components/SectionVisualBanner';
+import { LegalProtectionBanner } from '../components/LegalProtectionBanner';
 import { SourcePills } from '../components/SourcePills';
 import { type CurrencyMode, formatMoneyBn } from '../utils/format';
 import { haptics } from '../utils/haptics';
@@ -766,6 +767,11 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({
       </div>
 
       {/* Court-Defensible Legal & Methodological Distinction Banner */}
+      <LegalProtectionBanner
+        variant="compact"
+        contextNote="All project figures, road costs, and procurement records below are compiled strictly via Open-Source Intelligence (OSINT) from Katsina BPRs, official announcements, and independent civic/media platforms. KudinKatsina cannot independently verify unpublished internal BOQs or bank vouchers and makes ZERO allegations of fraud, theft, or corruption — every Cost Discrepancy flag is a good-faith market benchmark inquiry (Sec. 39 CFRN · FOI Act 2011)."
+      />
+
       <div className="rounded-2xl border border-emerald-200/90 bg-emerald-50/75 px-4 py-3 text-[11.5px] leading-relaxed text-slate-700 dark:border-white/[0.1] dark:bg-[#141720] dark:text-slate-300">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-bold text-[#006b3f] dark:text-emerald-300">

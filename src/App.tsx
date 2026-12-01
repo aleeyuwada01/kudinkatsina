@@ -3,6 +3,7 @@ import {
   Activity,
   Calculator,
   CalendarClock,
+  Compass,
   Database,
   FileSearch,
   Gamepad2,
@@ -30,10 +31,13 @@ import { SourceProvider } from './components/SourceContext';
 import { TabContentSkeleton, TopProgressBar } from './components/LoadingSkeleton';
 import { PurposeModal, PURPOSE_SEEN_KEY } from './components/PurposeModal';
 import { HadithOpeningModal, HADITH_SEEN_SESSION_KEY } from './components/HadithOpeningModal';
+import { FearItselfTagline } from './components/FearItselfTagline';
+import { LegalProtectionBanner } from './components/LegalProtectionBanner';
 import { haptics, initGlobalMobileHaptics } from './utils/haptics';
 import { trackEvent } from './utils/tracker';
 import { trySilentGpsRefresh } from './utils/geoPrecision';
 import { SimpleGuideTab } from './views/SimpleGuideTab';
+import { AlternateRealityTab } from './views/AlternateRealityTab';
 import { DailyDecideTab } from './views/DailyDecideTab';
 import { ShareCardsTab } from './views/ShareCardsTab';
 import { LiveTrackerTab } from './views/LiveTrackerTab';
@@ -53,6 +57,7 @@ const AdminAnalyticsView = React.lazy(() => import('./views/AdminAnalyticsView')
 
 type TabId =
   | 'simple'
+  | 'alternate'
   | 'learn'
   | 'cartoons'
   | 'decide'
@@ -81,6 +86,7 @@ interface TabMeta {
 
 const MOBILE_PRIMARY_TABS: TabId[] = ['simple', 'decide', 'lgas', 'chat'];
 const MOBILE_MORE_TABS: TabId[] = [
+  'alternate',
   'learn',
   'cartoons',
   'cards',
@@ -174,6 +180,7 @@ const Shell: React.FC = () => {
   const allTabs: TabMeta[] = useMemo(
     () => [
       { id: 'simple', label: 'Overview', shortLabel: 'Home', desc: '3D globe, key statistics & plain ₦100 guide', group: 'primary', icon: Sparkles },
+      { id: 'alternate', label: 'Alternate Reality', shortLabel: 'What If', desc: '2023→2027 Katsina transformation blueprint w/ solar, clinics & schools', group: 'primary', icon: Compass, badge: 'NEW' },
       { id: 'learn', label: 'Learn A–Z (3D)', shortLabel: 'Learn 3D', desc: 'Interactive 3D Money Road game & Feynman A–Z guide', group: 'primary', icon: Gamepad2, badge: '3D' },
       { id: 'cartoons', label: 'Civic Cartoons', shortLabel: 'Cartoons', desc: 'AI Northern Nigerian editorial caricatures (2 free/day)', group: 'primary', icon: Palette, badge: 'AI' },
       { id: 'decide', label: 'Daily Decide', shortLabel: 'Decide', desc: `${daysToGov} daily INEC election countdown posters`, group: 'primary', icon: CalendarClock, badge: `${daysToGov}d` },
@@ -551,6 +558,9 @@ const Shell: React.FC = () => {
                 {activeTab === 'simple' && (
                   <SimpleGuideTab currencyMode={currencyMode} fxRate={fxRate} onNavigateTab={(t) => selectTab(t as TabId)} />
                 )}
+                {activeTab === 'alternate' && (
+                  <AlternateRealityTab currencyMode={currencyMode} fxRate={fxRate} onNavigateTab={(t) => selectTab(t as TabId)} />
+                )}
                 {activeTab === 'learn' && (
                   <Suspense fallback={<TabContentSkeleton variant="game3d" label="Building Gobarau Minaret 3D World…" />}>
                     <FeynmanGameTab onNavigateTab={(t) => selectTab(t as TabId)} />
@@ -583,10 +593,16 @@ const Shell: React.FC = () => {
             )}
           </main>
 
-          {/* Clean Editorial Footer */}
-          <footer className="mt-8 border-t border-slate-200/90 bg-white py-5 dark:border-white/[0.08] dark:bg-[#0c0e13]">
-            <div className="mx-auto max-w-[1380px] space-y-2.5 px-4 text-xs text-slate-500 sm:px-6 dark:text-slate-400">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Clean Editorial Footer w/ Iconic 1933 "Fear Itself" Motto & OSINT Court-Protection Disclaimer */}
+          <footer className="mt-8 border-t border-slate-200/90 bg-white py-6 dark:border-white/[0.08] dark:bg-[#0c0e13]">
+            <div className="mx-auto max-w-[1380px] space-y-4 px-4 text-xs text-slate-500 sm:px-6 dark:text-slate-400">
+              {/* Pirate-Bay-style Civic Tagline: The Fifth Estate Opening Archival Speech (FDR 1933) */}
+              <FearItselfTagline variant="epigraph" />
+
+              {/* Permanent Site-Wide Court-Defensible OSINT Safe-Harbor Disclaimer */}
+              <LegalProtectionBanner variant="footer" />
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span>
                     <strong className="text-slate-900 dark:text-white">KudinKatsina</strong> (

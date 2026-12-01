@@ -40,6 +40,15 @@ export const SITE_VISUALS = {
   transparencyBg: '/images/transparency-open-data-bg.webp',
 } as const;
 
+export const ALT_REALITY_VISUALS = {
+  solar: '/images/alt-reality/solar-minigrid.jpg',
+  health: '/images/alt-reality/health-phc.jpg',
+  education: '/images/alt-reality/education-school.jpg',
+  water: '/images/alt-reality/water-irrigation.jpg',
+  roads: '/images/alt-reality/roads-mobility.jpg',
+  agro: '/images/alt-reality/agro-security.jpg',
+} as const;
+
 export const SECTOR_VISUALS: Record<string, SectorVisualMeta> = {
   'Works & Roads': {
     sector: 'Works & Roads',

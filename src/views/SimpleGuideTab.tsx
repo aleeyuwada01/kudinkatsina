@@ -7,6 +7,7 @@ import {
   ChevronRight,
   ChevronUp,
   Coins,
+  Compass,
   Gamepad2,
   Globe,
   HelpCircle,
@@ -20,9 +21,10 @@ import {
 } from 'lucide-react';
 import { LEDGER_DATA } from '../data/ledgerData';
 import { INEC_2027_ELECTIONS } from '../data/dailyDecideCards';
-import { getSectorVisual, SITE_VISUALS } from '../data/projectVisuals';
+import { ALT_REALITY_VISUALS, getSectorVisual, SITE_VISUALS } from '../data/projectVisuals';
 import { useInecCountdown } from '../hooks/useInecCountdown';
 import { useMyLga } from '../hooks/useMyLga';
+import { FearItselfTagline } from '../components/FearItselfTagline';
 import { KatsinaGlobe3D } from '../components/KatsinaGlobe3D';
 import { KatsinaMapboxMap } from '../components/KatsinaMapboxMap';
 import { ProminentLgaChecker } from '../components/ProminentLgaChecker';
@@ -243,6 +245,47 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
             </span>
           </figcaption>
         </figure>
+      </section>
+
+      {/* THE FIFTH ESTATE OPENING BROADCAST TAGLINE (FDR 1933) + ALTERNATE REALITY KATSINA TEASER */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <FearItselfTagline variant="hero" />
+        </div>
+
+        <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-amber-400/35 bg-slate-950 p-4 text-white shadow-md sm:p-5 lg:col-span-5">
+          <img
+            src={ALT_REALITY_VISUALS.solar}
+            alt="Alternate Reality Katsina community solar mini-grid preview"
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-35"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/75 to-slate-950/55" />
+
+          <div className="relative z-10 space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-200">
+              <Compass className="h-3 w-3" />
+              <span>New · Alternate Reality Katsina (2023 → 2027)</span>
+            </span>
+            <h2 className="font-editorial text-lg leading-snug font-bold text-white">
+              What If Transparent Leadership Spent the Exact Same ₦892.49B Capital Cash?
+            </h2>
+            <p className="text-xs leading-relaxed text-slate-200/90">
+              Explore our photorealistic 6-sector civic timeline: <strong>722 community solar mini-grids</strong> across all 361 wards, <strong>361 Model PHCs</strong>, <strong>12,000 classrooms</strong>, <strong>3,610 solar boreholes</strong> &amp; <strong>220 km rural farm roads</strong>.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              haptics.select();
+              onNavigateTab('alternate');
+            }}
+            className="touch-press relative z-10 mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-md hover:bg-amber-300"
+          >
+            <span>Explore Alternate Reality Katsina</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </section>
 
       {/* EDITORIAL GENERAL STATISTICS + INTERACTIVE 3D GLOBE / KATSINA BORDERS HERO */}

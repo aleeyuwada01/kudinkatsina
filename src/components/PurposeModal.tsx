@@ -249,14 +249,16 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
             </div>
           </div>
 
-          {/* Integrity & Legal Protection Callout */}
+          {/* Integrity & Court-Protective OSINT Legal Disclaimer Callout */}
           <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/8 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-700 dark:bg-emerald-500/12 dark:text-slate-200">
             <strong className="text-[#006b3f] dark:text-emerald-300">
-              {isHa ? 'Ka’idar Bincike da Hakkin Martani (FOI Act 2011):' : 'Evidentiary Standard & Right of Reply (FOI Act 2011):'}
+              {isHa
+                ? 'Kariyar Shari’a, Tushen OSINT da Haƙƙin Martani (FOI Act 2011):'
+                : 'OSINT Legal Disclaimer, Independent Sources & Right of Reply (FOI Act 2011):'}
             </strong>{' '}
             {isHa
-              ? "Wannan dandali ba na jam'iyya ba ne kuma ba ya zargin kowa da laifi. Tambayoyi (?) suna nufin bukatar bayanan gwamnati (BOQ, sunayen 'yan kwangila, rasitai) bisa dokar 'Yancin Bayani ta 2011. Da zarar an wallafa sahihan takardu, za a sabunta dandali cikin awa 48."
-              : 'This platform is strictly non-partisan and makes no judicial accusation against any person. Flagged questions (?) denote public-interest requests for documentary records (BOQs, contractor registries, completion audits) under Nigeria’s FOI Act 2011. Any agency or contractor publishing verifiable primary records will be updated with attribution within 48 hours.'}
+              ? "Dukkan bayanan da ke wannan dandali an tattara su ne ta hanyar OSINT daga shafukan gwamnati na jama’a da ƙungiyoyi masu zaman kansu (BudgIT, OpenStates, Nigeria Open Data, SolaceBase, WikkiTimes, DMO, NBS). Ba mu da ikon tabbatar da sahihancin takardun cikin gida na waɗannan tushe — muna dogaro ne da su da kyakkyawar niyya ba tare da zargin kowa da sata ko laifi ba. Da zarar an wallafa sahihan takardu (BOQ, rasitai), za a sabunta dandali cikin awa 48."
+              : 'All data on KudinKatsina is gathered strictly via Open-Source Intelligence (OSINT) from public official portals and independent civic/journalism platforms (BudgIT, OpenStates, Nigeria Open Data, OurNigeria, SolaceBase, WikkiTimes, DMO, NBS). KudinKatsina cannot independently authenticate internal non-public records behind cited sources and makes zero allegations of fraud, theft, or corruption. Flagged questions (?) are good-faith public-interest inquiries under Sec. 39 CFRN & FOI Act 2011, with a guaranteed 48-hour Right of Reply.'}
           </div>
         </div>
 

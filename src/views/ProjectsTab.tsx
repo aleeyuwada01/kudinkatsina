@@ -545,7 +545,7 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({
                     <div className="font-mono-num text-sm font-black text-slate-950 dark:text-white">
                       {eq.quantity.toLocaleString()}
                     </div>
-                    <div className="truncate text-[10.5px] font-semibold text-slate-700 dark:text-slate-200">
+                    <div className="leading-snug text-[10.5px] font-semibold text-slate-700 dark:text-slate-200">
                       {eq.label}
                     </div>
                     <div className="text-[9.5px] text-slate-500 dark:text-slate-400">

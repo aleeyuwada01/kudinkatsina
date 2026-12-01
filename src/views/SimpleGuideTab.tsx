@@ -454,7 +454,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               pct={verifiedInflowPct}
               label="Strictly Verified Inflows"
               valueText={formatMoneyBn(k.strict_verified_inflows_bn, currencyMode, fxRate)}
-              subtext="+₦303.4B partial · ₦1.25T FY24–Q3 26 Exp"
+              subtext="+₦303.4B partial · ₦1.25T Exp"
               strokeColor="#008751"
               onClick={() => onNavigateTab('transparency')}
             />
@@ -462,7 +462,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               pct={83.1}
               label="FY25 2202 Overheads"
               valueText={formatMoneyBn(38.37, currencyMode, fxRate)}
-              subtext="33m H.E. travel: ₦6.86B · Catering: ₦6.66B"
+              subtext="33m travel ₦6.86B · meals ₦6.66B"
               strokeColor="#d97706"
               onClick={() => onNavigateTab('travels')}
             />
@@ -470,7 +470,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               pct={capPctOfPostInaug}
               label="Cost Discrepancy Audits"
               valueText={formatMoneyBn(k.cost_discrepancy_total_bn, currencyMode, fxRate)}
-              subtext={`${k.cost_discrepancy_projects_count} flagged projects · ${k.open_questions_count} open Qs (?)`}
+              subtext={`${k.cost_discrepancy_projects_count} flagged · ${k.open_questions_count} open Qs (?)`}
               strokeColor="#e11d48"
               onClick={() => onNavigateTab('projects')}
             />

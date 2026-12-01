@@ -91,8 +91,8 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
     return {
       backgroundColor: 'transparent',
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: t.tooltipBg, borderColor: t.tooltipBorder, textStyle: { color: t.tooltipText, fontSize: 12 } },
-      grid: { left: 8, right: 46, top: 12, bottom: 24, containLabel: true },
-      xAxis: { type: 'value', max: 115, splitLine: { lineStyle: { color: t.gridLine } }, axisLabel: { color: t.muted, formatter: '{value}%' } },
+      grid: { left: 8, right: 54, top: 24, bottom: 24, containLabel: true },
+      xAxis: { type: 'value', max: 120, splitLine: { lineStyle: { color: t.gridLine } }, axisLabel: { color: t.muted, formatter: '{value}%' } },
       yAxis: { type: 'category', inverse: true, data: rows.map((r) => r.name), axisLine: { lineStyle: { color: t.axisLine } }, axisLabel: { color: t.text, fontSize: 10 } },
       series: [
         {
@@ -100,7 +100,11 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
           barMaxWidth: 18,
           data: rows.map((r) => ({ value: r.pct, itemStyle: { color: r.color, borderRadius: [0, 4, 4, 0] } })),
           label: { show: true, position: 'right', color: t.text, fontFamily: 'IBM Plex Mono', fontSize: 10.5, formatter: '{c}%' },
-          markLine: { symbol: 'none', lineStyle: { color: t.muted, type: 'dashed' }, data: [{ xAxis: 100, label: { formatter: '100%', color: t.muted, fontSize: 10 } }] },
+          markLine: {
+            symbol: 'none',
+            lineStyle: { color: t.muted, type: 'dashed' },
+            data: [{ xAxis: 100, label: { formatter: '100% Target', position: 'insideEndTop', color: t.muted, fontSize: 9.5 } }],
+          },
         },
       ],
     };
@@ -115,7 +119,7 @@ export const ExecutiveTravelTab: React.FC<ExecutiveTravelTabProps> = ({
         alt="Illustrative Northern Nigerian civic government plaza and official avenue"
         eyebrow="Primary BPR Table 9 Executive Audit (FY24–9M 2026)"
         title="Government House Overheads vs. Social Delivery"
-        subtitle="Direct Table 9 extractions from primary BPR PDFs: ₦6.86B H.E. official travel (33 mos), ₦6.66B catering/refreshments (4.4× RUWASSA water capital), ₦9.30B FY26 OHCS vehicles revised budget, and corrected ₦38.37B FY25 2202 Overheads."
+        subtitle="Primary BPR PDFs: ₦6.86B H.E. travel (33m), ₦6.66B catering (4.4× RUWASSA water), ₦9.30B FY26 OHCS vehicles & corrected ₦38.37B FY25 2202 Overheads."
         icon={<Plane className="h-3.5 w-3.5" />}
         metricLabel="33-Mo H.E. Travel Actual"
         metricValue={formatMoneyBn(6.86, currencyMode, fxRate)}

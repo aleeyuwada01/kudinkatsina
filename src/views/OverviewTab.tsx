@@ -231,8 +231,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               : p.data?.nodeType === 'gap'
                 ? 'Click to inspect the Unitemized Capital Gap ↓'
                 : 'Click to zoom into sector projects';
+          const roundedVal = currencyMode === 'NGN_M' ? Math.round(p.value ?? 0) : Number((p.value ?? 0).toFixed(2));
           return `<div style="font-weight:700">${p.name}</div>
-            <div class="font-mono mt-1" style="color:#10b981">${(p.value ?? 0).toLocaleString()} ${unit}</div>
+            <div class="font-mono mt-1" style="color:#10b981">${roundedVal.toLocaleString()} ${unit}</div>
             <div style="font-size:10.5px;opacity:0.8;margin-top:3px">${hint}</div>`;
         },
       },
@@ -245,8 +246,29 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             show: true,
             itemStyle: { color: isDark ? '#0b2a1d' : '#008751', borderColor: 'transparent', textStyle: { color: '#ffffff', fontSize: 11 } },
           },
-          label: { show: true, formatter: '{b}\n{c} ' + unit, fontSize: 10, color: '#ffffff', fontWeight: 600 },
-          upperLabel: { show: true, height: 22, color: '#ffffff', fontSize: 11, fontWeight: 'bold' },
+          label: {
+            show: true,
+            formatter: (params: unknown) => {
+              const p = params as { name: string; value?: number };
+              const v = currencyMode === 'NGN_M' ? Math.round(p.value ?? 0) : Number((p.value ?? 0).toFixed(2));
+              return `${p.name}\n${v.toLocaleString()} ${unit}`;
+            },
+            fontSize: 10,
+            color: '#ffffff',
+            fontWeight: 600,
+          },
+          upperLabel: {
+            show: true,
+            height: 22,
+            color: '#ffffff',
+            fontSize: 11,
+            fontWeight: 'bold',
+            formatter: (params: unknown) => {
+              const p = params as { name: string; value?: number };
+              const v = currencyMode === 'NGN_M' ? Math.round(p.value ?? 0) : Number((p.value ?? 0).toFixed(2));
+              return `${p.name} · ${v.toLocaleString()} ${unit}`;
+            },
+          },
           levels: [
             { itemStyle: { borderColor: isDark ? '#04100b' : '#ffffff', borderWidth: 3, gapWidth: 3 } },
             { itemStyle: { borderColor: isDark ? '#071c13' : '#f3f7f4', borderWidth: 1.5, gapWidth: 1.5 } },

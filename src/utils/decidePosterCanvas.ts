@@ -477,7 +477,7 @@ export function drawKenteStrip(ctx: CanvasRenderingContext2D, x: number, y: numb
 /**
  * Renders a 1080×1350 HD PNG Poster for any Daily Election Decide Card
  * featuring the Katsina State Heritage Emblem, Nigerian Flag, Official INEC Countdown,
- * DECIDE callout, verified OSINT comparison, and kudinkatsina.vercel.app.
+ * DECIDE callout, verified OSINT comparison, and kudinkatsina.com.ng.
  */
 export async function renderDecidePosterToBlob(
   card: DailyDecideCard,
@@ -681,7 +681,7 @@ export async function renderDecidePosterToBlob(
   ctx.fillStyle = p.muted;
   ctx.fillText(srcText, ix, cardY + cardH - 38);
 
-  // Footer Bar with kudinkatsina.vercel.app, DECIDE stamp & Prophetic Hadith Strip
+  // Footer Bar with kudinkatsina.com.ng, DECIDE stamp & Prophetic Hadith Strip
   const fY = H - 148;
   ctx.fillStyle = p.footerBg;
   ctx.fillRect(0, fY, W, 148);

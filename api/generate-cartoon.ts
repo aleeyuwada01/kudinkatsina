@@ -361,7 +361,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   // GET: check daily quota & remaining generations for this device
   if (req.method === 'GET') {
-    const urlObj = new URL(req.url || '/api/generate-cartoon', 'https://kudinkatsina.vercel.app');
+    const urlObj = new URL(req.url || '/api/generate-cartoon', 'https://kudinkatsina.com.ng');
     const deviceId = sanitizeDeviceId(urlObj.searchParams.get('device_id') || '', ipHash);
     const state = await querySupabaseDailyState(deviceId, ipHash);
     res.status(200).json({

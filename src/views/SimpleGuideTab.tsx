@@ -355,7 +355,7 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               variant="violet"
               label="111+ Shareable Fact Cards"
               valueText="Download HD PNG"
-              subtext="kudinkatsina.vercel.app · EN & Hausa"
+              subtext="kudinkatsina.com.ng · EN & Hausa"
               onClick={() => onNavigateTab('cards')}
             />
             <OrionIconStatTile

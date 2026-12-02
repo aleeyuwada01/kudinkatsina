@@ -398,8 +398,8 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
         onClose={() => setShowVictory(false)}
         onShare={() => {
           const text = isHa
-            ? 'Na zama Sarkin Gaskiya (800/800) a wasan Kuɗin Katsina! Gwada ka ma: https://kudinkatsina.vercel.app'
-            : 'I became Sarkin Gaskiya (800/800) in the KudinKatsina Money Road game! Try it: https://kudinkatsina.vercel.app';
+            ? 'Na zama Sarkin Gaskiya (800/800) a wasan Kuɗin Katsina! Gwada ka ma: https://kudinkatsina.com.ng'
+            : 'I became Sarkin Gaskiya (800/800) in the KudinKatsina Money Road game! Try it: https://kudinkatsina.com.ng';
           trackEvent('card_share', 'learn', 'Shared Sarkin Gaskiya victory');
           window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
         }}

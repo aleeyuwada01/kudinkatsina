@@ -182,7 +182,7 @@ const Shell: React.FC = () => {
   const allTabs: TabMeta[] = useMemo(
     () => [
       { id: 'simple', label: 'Overview', shortLabel: 'Home', desc: '3D globe, key statistics & plain ₦100 guide', group: 'primary', icon: Sparkles },
-      { id: 'alternate', label: 'Alternate Reality', shortLabel: 'What If', desc: '2023→2027 Katsina transformation blueprint w/ solar, clinics & schools', group: 'primary', icon: Compass, badge: 'NEW' },
+      { id: 'alternate', label: 'Alternate Reality', shortLabel: 'What If', desc: '2023→2027 non-partisan 7-sector allocation model: security, solar, clinics & schools', group: 'primary', icon: Compass, badge: 'NEW' },
       { id: 'learn', label: 'Learn A–Z (3D)', shortLabel: 'Learn 3D', desc: 'Interactive 3D Money Road game & Feynman A–Z guide', group: 'primary', icon: Gamepad2, badge: '3D' },
       { id: 'cartoons', label: 'Civic Cartoons', shortLabel: 'Cartoons', desc: 'AI Northern Nigerian editorial caricatures (2 free/day)', group: 'primary', icon: Palette, badge: 'AI' },
       { id: 'decide', label: 'Daily Decide', shortLabel: 'Decide', desc: `${daysToGov} daily INEC election countdown posters`, group: 'primary', icon: CalendarClock, badge: `${daysToGov}d` },

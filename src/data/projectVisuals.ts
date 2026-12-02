@@ -41,6 +41,7 @@ export const SITE_VISUALS = {
 } as const;
 
 export const ALT_REALITY_VISUALS = {
+  security: '/images/security-frontline.webp',
   solar: '/images/alt-reality/solar-minigrid.jpg',
   health: '/images/alt-reality/health-phc.jpg',
   education: '/images/alt-reality/education-school.jpg',

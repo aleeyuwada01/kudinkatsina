@@ -11,21 +11,25 @@ import {
   Droplets,
   GraduationCap,
   HeartPulse,
+  Info,
   Languages,
   Layers,
+  Radio,
   Route,
   Scale,
+  Shield,
   Sparkles,
   Sun,
   Tractor,
+  Users,
   Zap,
 } from 'lucide-react';
 import {
   ALT_REALITY_SCENARIOS,
   ALT_REALITY_SECTORS,
   ALT_REALITY_TIMELINE,
-  EFFICIENCY_DIVIDEND_BN,
-  EFFICIENCY_DIVIDEND_EQUIVALENTS,
+  REALLOCATION_SLICE_BN,
+  REALLOCATION_SLICE_EQUIVALENTS,
   type AltRealityScenarioId,
   type AltRealitySector,
 } from '../data/alternateRealityData';
@@ -47,6 +51,8 @@ interface AlternateRealityTabProps {
 
 const sectorIcon = (id: AltRealitySector['id']) => {
   switch (id) {
+    case 'security':
+      return <Shield className="h-4.5 w-4.5" />;
     case 'solar':
       return <Sun className="h-4.5 w-4.5" />;
     case 'health':
@@ -75,6 +81,7 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
   const [activeYearIdx, setActiveYearIdx] = useState<number>(2);
   const [sectorFilter, setSectorFilter] = useState<'all' | AltRealitySector['id']>('all');
   const [expandedCosts, setExpandedCosts] = useState<Record<string, boolean>>({
+    security: true,
     solar: true,
     health: false,
     education: false,
@@ -111,14 +118,14 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
           const item = sorted[arr[0]?.dataIndex ?? 0];
           if (!item) return '';
           const pct = ((item.effectiveBn / scenario.totalBn) * 100).toFixed(1);
-          return `<div style="max-width:280px">
+          return `<div style="max-width:290px">
             <strong>${item.shortTitle}</strong><br/>
-            Allocation: <strong>${formatMoneyBn(item.effectiveBn, currencyMode, fxRate)}</strong> (${pct}%)<br/>
+            Modeled Allocation: <strong>${formatMoneyBn(item.effectiveBn, currencyMode, fxRate)}</strong> (${pct}%)<br/>
             <span style="opacity:0.85;font-size:12px">${item.headlineDeliverable}</span>
           </div>`;
         },
       },
-      grid: { left: 8, right: 86, top: 10, bottom: 20, containLabel: true },
+      grid: { left: 8, right: 92, top: 10, bottom: 20, containLabel: true },
       xAxis: {
         type: 'value',
         splitLine: { lineStyle: { color: t.gridLine } },
@@ -138,7 +145,7 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
       series: [
         {
           type: 'bar',
-          barMaxWidth: 28,
+          barMaxWidth: 26,
           data: sorted.map((s) => ({
             value: s.effectiveBn,
             itemStyle: { color: s.colorHex, borderRadius: [0, 7, 7, 0] },
@@ -154,7 +161,7 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
               const p = params as { dataIndex: number };
               const item = sorted[p.dataIndex];
               if (!item) return '';
-              const pct = Math.round((item.effectiveBn / scenario.totalBn) * 100);
+              const pct = ((item.effectiveBn / scenario.totalBn) * 100).toFixed(1);
               return `₦${item.effectiveBn.toFixed(0)}B (${pct}%)`;
             },
           },
@@ -182,11 +189,11 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
 
   return (
     <div className="animate-tab-in space-y-7">
-      {/* MONUMENTAL HERO BANNER — ALTERNATE REALITY KATSINA */}
+      {/* MONUMENTAL HERO BANNER — NON-PARTISAN ALTERNATIVE ALLOCATION MODEL */}
       <section className="relative overflow-hidden rounded-3xl border-2 border-emerald-400/35 bg-slate-950 text-white shadow-2xl">
         <img
           src={ALT_REALITY_VISUALS.solar}
-          alt="Illustrative Alternate Reality Katsina solar-powered community landscape"
+          alt="Illustrative Katsina community solar and development scenario landscape"
           className="absolute inset-0 h-full w-full object-cover object-center opacity-45"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#041811]/95 via-[#071915]/85 to-[#09121a]/70" />
@@ -199,7 +206,7 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
                 <span>Alternate Reality Katsina · 2023 → 2027</span>
               </span>
               <span className="rounded-full border border-emerald-400/40 bg-emerald-500/20 px-3 py-1.5 text-xs font-bold text-emerald-200">
-                Illustrative Civic Model · Real 2024–2026 Market Rates
+                Non-Partisan Policy Scenario · 2024–2026 Market Rates
               </span>
             </div>
 
@@ -217,15 +224,15 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
           </div>
 
           <div className="max-w-4xl space-y-3">
-            <h1 className="font-editorial text-3xl leading-[1.12] font-black tracking-tight text-white sm:text-4xl lg:text-[44px]">
+            <h1 className="font-editorial text-3xl leading-[1.12] font-black tracking-tight text-white sm:text-4xl lg:text-[42px]">
               {isHa
-                ? 'Katsina a Duniyar Shugabanci Mai Gaskiya: Abin da Kuɗin da Aka Riga Aka Kashe Zai Iya Ginawa'
-                : 'What If the Exact Same Money Were Spent Under Transparent, Visionary Leadership?'}
+                ? 'Tsarin Raba Kasafin Ayyuka: Yadda ₦892.49B Zai Iya Taimaka wa Sassa 7 na Katsina'
+                : 'Alternative Capital Allocation Model: Spreading ₦892.49B Across 7 Core Katsina Sectors'}
             </h1>
             <p className="text-sm leading-relaxed text-emerald-50/95 sm:text-base lg:text-[17px]">
               {isHa
-                ? 'Ba tare da ƙarin bashi ko taɓa albashin ma’aikata ba, ga yadda ainihin ₦892.49B na kuɗin ayyuka da Jihar Katsina ta kashe a FY24–Q3 2026 za su iya samar da tashoshin wutar sola 722 a dukkan gundumomi 361, asibitoci 395, sabbin ajujuwa 12,000, rijiyoyin sola 3,610, da titunan noma kilomita 220.'
-                : 'Without borrowing one extra naira or touching salaries, pensions, or debt service, this realistic blueprint spreads Katsina State’s EXACT verified FY24–Q3 2026 capital cash (₦892.49B) using sourced Nigerian market rates — showing how community solar mini-grids, healthcare, classrooms, water, roads, and agro-hubs transform all 361 wards.'}
+                ? 'Wannan misali ne na tsarin kasafin kuɗi maras son kai wanda ke nuna yadda za a iya raba ainihin ₦892.49B na kuɗin ayyukan Jihar Katsina (FY24–Q3 2026) bisa farashin kasuwa a fannoni 7: Tsaron Al’umma (₦120B), Wutar Sola mai inganci (awa 12–16/rana), Asibitoci, Makarantu, Ruwan Sha, Tituna da Sarrafa Amfanin Gona.'
+                : 'A non-partisan civic budget exercise illustrating one realistic way to allocate Katsina State’s verified FY24–Q3 2026 capital cash envelope (₦892.49B) using sourced Nigerian market benchmarks across 7 sectors: Frontline Security (₦120B), realistic 12–16 hr/day Community Solar, Healthcare, Education, Water, Roads, and Agro-MSMEs.'}
             </p>
           </div>
 
@@ -263,110 +270,134 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
               );
             })}
           </div>
+
+          {/* Explicit Non-Partisan Scope & Real-World Trade-Offs Note */}
+          <div className="flex items-start gap-2.5 rounded-2xl border border-white/15 bg-black/45 px-4 py-3 text-xs leading-relaxed text-slate-200/95">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+            <span>
+              <strong className="text-white">
+                {isHa ? 'Bayanin Daidaito da Tsaka-Tsaki:' : 'Neutrality & Real-World Trade-Offs:'}
+              </strong>{' '}
+              {isHa
+                ? 'Wannan lissafi misali ne na ilimin tattalin arziki kawai, ba suka ba ne ga wani shugaba. A zahiri, kowace gwamnati tana fuskantar tsofaffin kwangiloli, tsadar kaya, ƙa’idojin gwamnatin tarayya (kamar umurnin sojoji da wutar NEPA), da matsalolin gaggawa.'
+                : 'This scenario is an illustrative public-finance model, not a partisan critique of any administration. Every real-world state budget navigates legacy multi-year contracts, inflation, FX shifts, emergency shocks, and federal constitutional boundaries (such as national grid transmission and armed-forces command).'}
+            </span>
+          </div>
         </div>
       </section>
 
-      {/* TOP 4 TRANSFORMATION HEADLINE METRICS */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="civic-card rounded-2xl border-t-4 border-t-amber-500 p-5">
-          <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-            <span>Ward Solar Mini-Grids</span>
-            <Zap className="h-5 w-5" />
+      {/* TOP 5 TRANSFORMATION HEADLINE METRICS (INCLUDING DEDICATED SECURITY) */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="civic-card rounded-2xl border-t-4 border-t-rose-500 p-4 sm:p-5">
+          <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+            <span>Frontline Security</span>
+            <Shield className="h-5 w-5" />
           </div>
-          <div className="font-mono-num mt-2 text-3xl font-black text-slate-950 sm:text-4xl dark:text-white">
-            {includeLga ? '972' : '722'} <span className="text-sm font-bold text-slate-500">Grids</span>
+          <div className="font-mono-num mt-2 text-2xl font-black text-slate-950 sm:text-3xl dark:text-white">
+            {formatMoneyBn(includeLga ? 148 : 120, currencyMode, fxRate)}
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-300">
-            {includeLga ? '~2.7 per ward + 30 MW agro-parks' : '2 × 100 kWp per ward (all 361 wards) + 395 solar clinics'}
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            85 outposts, 20 APCs, 180 pickups, 60 comms masts &amp; 4,500 KSCWC cover
           </p>
         </div>
 
-        <div className="civic-card rounded-2xl border-t-4 border-t-teal-500 p-5">
+        <div className="civic-card rounded-2xl border-t-4 border-t-amber-500 p-4 sm:p-5">
+          <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+            <span>Ward Solar Grids</span>
+            <Zap className="h-5 w-5" />
+          </div>
+          <div className="font-mono-num mt-2 text-2xl font-black text-slate-950 sm:text-3xl dark:text-white">
+            {includeLga ? '700' : '520'} <span className="text-xs font-bold text-slate-500">Grids</span>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            Realistic 12–16 hr/day metered service + 395 clinic backups &amp; 20 MWp agro-solar
+          </p>
+        </div>
+
+        <div className="civic-card rounded-2xl border-t-4 border-t-teal-500 p-4 sm:p-5">
           <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300">
             <span>Health Facilities</span>
             <HeartPulse className="h-5 w-5" />
           </div>
-          <div className="font-mono-num mt-2 text-3xl font-black text-slate-950 sm:text-4xl dark:text-white">
-            398 <span className="text-sm font-bold text-slate-500">Centres</span>
+          <div className="font-mono-num mt-2 text-2xl font-black text-slate-950 sm:text-3xl dark:text-white">
+            398 <span className="text-xs font-bold text-slate-500">Centres</span>
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-300">
-            361 Model Ward PHCs + 34 General Hospitals + 3 Zonal Centres + 102 ambulances
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            361 Ward PHCs + 34 General Hospitals + 3 Zonal Centres + 102 ambulances
           </p>
         </div>
 
-        <div className="civic-card rounded-2xl border-t-4 border-t-indigo-500 p-5">
+        <div className="civic-card rounded-2xl border-t-4 border-t-indigo-500 p-4 sm:p-5">
           <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
             <span>New Classrooms</span>
             <GraduationCap className="h-5 w-5" />
           </div>
-          <div className="font-mono-num mt-2 text-3xl font-black text-slate-950 sm:text-4xl dark:text-white">
-            {includeLga ? '17,040' : '12,000'}
+          <div className="font-mono-num mt-2 text-2xl font-black text-slate-950 sm:text-3xl dark:text-white">
+            {includeLga ? '15,360' : '10,800'}
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-300">
-            {includeLga ? '5,680 UBEC blocks + 34 STEM hubs + 300k bursaries' : '4,000 UBEC 3-room blocks + 34 STEM hubs + 300k bursaries/yr'}
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            {includeLga ? '5,120 UBEC blocks + 34 STEM hubs + 275k bursaries' : '3,600 UBEC 3-room blocks + 34 STEM hubs + 275k bursaries/yr'}
           </p>
         </div>
 
-        <div className="civic-card rounded-2xl border-t-4 border-t-sky-500 p-5">
+        <div className="civic-card rounded-2xl border-t-4 border-t-sky-500 p-4 sm:p-5 sm:col-span-2 lg:col-span-1">
           <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">
-            <span>Solar Water Stations</span>
+            <span>Solar Water</span>
             <Droplets className="h-5 w-5" />
           </div>
-          <div className="font-mono-num mt-2 text-3xl font-black text-slate-950 sm:text-4xl dark:text-white">
-            {includeLga ? '5,610' : '3,610'}
+          <div className="font-mono-num mt-2 text-2xl font-black text-slate-950 sm:text-3xl dark:text-white">
+            {includeLga ? '5,109' : '3,249'}
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-300">
-            {includeLga ? '15+ solar boreholes/ward + Zobe Phase 1B finished' : '10 solar boreholes/ward + Zobe Phase 1B & urban reticulation'}
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            {includeLga ? '14+ solar boreholes/ward + Zobe Phase 1B completed' : '9 solar boreholes/ward + Zobe Phase 1B & urban reticulation'}
           </p>
         </div>
       </section>
 
-      {/* BUDGET SPREAD CHART + EFFICIENCY DIVIDEND CALLOUT */}
+      {/* BUDGET SPREAD CHART + NEUTRAL ₦20B REALLOCATION SENSITIVITY CARD */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="civic-card rounded-3xl p-5 sm:p-6 lg:col-span-7">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#006b3f] dark:text-emerald-400">
                 <Layers className="h-4 w-4" />
-                <span>Realistic Capital Spread · 100% Reconciled</span>
+                <span>Balanced 7-Sector Capital Spread · 100% Reconciled</span>
               </div>
               <h2 className="font-editorial mt-1 text-xl font-extrabold text-slate-950 sm:text-2xl dark:text-white">
-                How {formatMoneyBn(scenario.totalBn, currencyMode, fxRate)} Transforms All 6 Core Sectors
+                How {formatMoneyBn(scenario.totalBn, currencyMode, fxRate)} Is Distributed Across All 7 Sectors
               </h2>
             </div>
-            <SourcePills ids={['SRC-03', 'SRC-27', 'SRC-24', 'SRC-28']} compact />
+            <SourcePills ids={['SRC-03', 'SRC-09', 'SRC-27', 'SRC-28']} compact />
           </div>
           <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Every sector below sums to the exact verified capital envelope (
+            All 7 sector allocations reconcile to the exact verified capital envelope (
             <strong className="font-mono-num text-slate-950 dark:text-white">
               {formatMoneyBn(scenario.totalBn, currencyMode, fxRate)}
             </strong>
-            ). Energy &amp; Community Solar receives the #1 share (24.7%) because reliable power unlocks hospitals, water pumps, schools, and agro-industry simultaneously.
+            ), dedicating <strong>13.4% (₦120B)</strong> specifically to state-level security logistics, mobility, comms, and community watch welfare alongside power, education, roads, health, water, and agro-MSMEs.
           </p>
           <div className="mt-4">
-            <EChartBox option={allocationChartOption} height={260} />
+            <EChartBox option={allocationChartOption} height={295} />
           </div>
         </div>
 
-        {/* Efficiency Dividend Mini-Card */}
+        {/* Neutral Reallocation Sensitivity Mini-Card */}
         <div className="civic-card flex flex-col justify-between rounded-3xl border-l-4 border-l-amber-500 p-5 sm:p-6 lg:col-span-5">
           <div className="space-y-3.5">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
               <Scale className="h-4 w-4" />
-              <span>Even Small Reforms Deliver Massive Impact</span>
+              <span>Budget Sensitivity Benchmark</span>
             </div>
             <h3 className="font-editorial text-xl font-extrabold text-slate-950 sm:text-2xl dark:text-white">
-              What Just {formatMoneyBn(EFFICIENCY_DIVIDEND_BN, currencyMode, fxRate)} in Procurement &amp; Overhead Savings Buys Alone
+              What Every {formatMoneyBn(REALLOCATION_SLICE_BN, currencyMode, fxRate)} (~2.2% of Capital) Can Fund
             </h3>
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Even without restructuring the entire budget, closing the{' '}
-              <strong>₦12.56B</strong> flagged cost discrepancies and trimming{' '}
-              <strong>₦8.00B</strong> in executive overheads unlocks{' '}
-              <strong>₦20.56B</strong> — enough to fund <em>any ONE</em> of these outright:
+              To make large state figures tangible, a single <strong>2.2%</strong> allocation slice (
+              <strong>₦20.00B</strong>) at 2024–2026 Nigerian market benchmarks funds <em>any ONE</em> of these concrete packages:
             </p>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {EFFICIENCY_DIVIDEND_EQUIVALENTS.map((eq) => (
+              {REALLOCATION_SLICE_EQUIVALENTS.map((eq) => (
                 <div
                   key={eq.label}
                   className="rounded-xl border border-amber-200/80 bg-amber-50/75 p-3 dark:border-amber-500/20 dark:bg-amber-950/20"
@@ -385,28 +416,28 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
             type="button"
             onClick={() => {
               haptics.select();
-              onNavigateTab('projects');
+              onNavigateTab('security');
             }}
             className="touch-press mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-extrabold text-white hover:bg-slate-800 dark:bg-white/10 dark:hover:bg-white/15"
           >
-            <span>Inspect the ₦12.56B Flagged Cost Analyses</span>
+            <span>Explore Published Katsina Security Ledger</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
       </section>
 
-      {/* INTERACTIVE 4-YEAR ALTERNATE REALITY TIMELINE (2023 -> 2027) */}
+      {/* INTERACTIVE 4-YEAR SCENARIO TIMELINE (2023 -> 2027) */}
       <section className="civic-card overflow-hidden rounded-3xl p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#006b3f] dark:text-emerald-300">
               <CalendarRange className="h-4 w-4" />
-              <span>Interactive 4-Year Transformation Timeline</span>
+              <span>Phased 4-Year Implementation Model</span>
             </div>
             <h2 className="font-editorial mt-1.5 text-2xl font-extrabold text-slate-950 sm:text-3xl dark:text-white">
               {isHa
-                ? 'Taswirar Shekaru 4 (2023 → 2027): Yadda Katsina Za Ta Sauya Shekara Bayan Shekara'
-                : '2023 → 2027 Alternate Reality Timeline: Year-by-Year Transformation'}
+                ? 'Taswirar Shekaru 4 (2023 → 2027): Yadda Za A Fara Da Tsaro, Ruwa da Sola'
+                : '2023 → 2027 Phased Rollout: Sequencing Security, Power, Water & Social Capital'}
             </h2>
           </div>
           <div className="font-mono-num rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-sm font-extrabold text-[#006b3f] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
@@ -487,17 +518,17 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
         </div>
       </section>
 
-      {/* SECTOR FILTER PILLS + 6 VISUAL TRANSFORMATION CARDS */}
+      {/* SECTOR FILTER PILLS + 7 VISUAL ALLOCATION CARDS */}
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-editorial text-2xl font-extrabold text-slate-950 sm:text-3xl dark:text-white">
               {isHa
-                ? 'Cikakken Taswirar Sassa 6 (Hoto, Kwatanci & Lissafin Kasuwa)'
-                : '6-Sector Transformation Blueprint — Current Record vs. Alternate Reality'}
+                ? 'Cikakken Taswirar Sassa 7 (Tsaro, Sola, Kiwon Lafiya, Ilimi, Ruwa, Tituna & Noma)'
+                : '7-Sector Allocation Blueprint — Baseline Context & Modeled Breakdown'}
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Explore every photorealistic Katsina transformation visual, compare side-by-side, and inspect transparent unit-cost math.
+              Review published baseline context alongside sourced 2024–2026 Nigerian unit-cost calculations for each sector.
             </p>
           </div>
 
@@ -514,7 +545,7 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
                   : 'border border-slate-200 bg-white text-slate-700 hover:bg-emerald-50 dark:border-white/10 dark:bg-[#151821] dark:text-slate-300'
               }`}
             >
-              All 6 Sectors
+              All 7 Sectors
             </button>
             {ALT_REALITY_SECTORS.map((s) => (
               <button
@@ -537,7 +568,7 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
           </div>
         </div>
 
-        {/* 6 FULL VISUAL SECTOR TRANSFORMATION CARDS */}
+        {/* 7 FULL VISUAL SECTOR ALLOCATION CARDS */}
         <div className="grid grid-cols-1 gap-7">
           {visibleSectors.map((sector, idx) => {
             const pctShare = ((sector.effectiveBn / scenario.totalBn) * 100).toFixed(1);
@@ -568,7 +599,7 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
                     </div>
                     <div className="absolute right-4 bottom-4 left-4">
                       <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                        Illustrative Concept Visual · Alternate Reality Katsina
+                        Illustrative Concept Visual · Policy Scenario
                       </div>
                       <div className="mt-1 text-base font-black text-white sm:text-lg">
                         {sector.headlineDeliverable}
@@ -604,46 +635,95 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
                         </div>
                       </div>
 
-                      {/* Special 3-Tier Decentralized Solar Power Architecture Strip on Solar Sector */}
-                      {sector.id === 'solar' && (
-                        <div className="mt-4 grid grid-cols-1 gap-3 rounded-2xl border border-amber-300/70 bg-amber-50/80 p-4 sm:grid-cols-3 dark:border-amber-500/25 dark:bg-amber-950/25">
-                          <div className="flex items-start gap-2.5">
-                            <BatteryCharging className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
-                            <div>
-                              <div className="text-xs font-black text-amber-950 dark:text-amber-200">
-                                Tier 1: Ward Mini-Grids
+                      {/* Special 3-Layer Security Allocation Architecture Strip on Security Sector */}
+                      {sector.id === 'security' && (
+                        <div className="mt-4 space-y-2.5 rounded-2xl border border-rose-300/70 bg-rose-50/80 p-4 dark:border-rose-500/25 dark:bg-rose-950/25">
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            <div className="flex items-start gap-2.5">
+                              <Shield className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
+                              <div>
+                                <div className="text-xs font-black text-rose-950 dark:text-rose-200">
+                                  Layer 1: Mobility &amp; Outposts (₦63B)
+                                </div>
+                                <div className="mt-0.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                                  20 APCs, 180 pickups, 1,500 bikes, 3 repair depots, 85 frontline outposts &amp; 160 safe schools
+                                </div>
                               </div>
-                              <div className="mt-0.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                                722 × 100 kWp hybrid solar + battery grids (72.2 MWp) across all 361 wards
+                            </div>
+                            <div className="flex items-start gap-2.5">
+                              <Radio className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                              <div>
+                                <div className="text-xs font-black text-rose-950 dark:text-rose-200">
+                                  Layer 2: Early-Warning Comms (₦21B)
+                                </div>
+                                <div className="mt-0.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                                  60 solar VHF/UHF &amp; emergency cellular masts in rural blind spots + recon drones &amp; 3 command rooms
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-start gap-2.5">
+                              <Users className="mt-0.5 h-5 w-5 shrink-0 text-[#008751] dark:text-emerald-400" />
+                              <div>
+                                <div className="text-xs font-black text-rose-950 dark:text-rose-200">
+                                  Layer 3: Welfare &amp; Joint Ops (₦36B)
+                                </div>
+                                <div className="mt-0.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                                  Biometric stipends, vests &amp; life insurance for 4,500 watch personnel + Police/Military joint logistics
+                                </div>
                               </div>
                             </div>
                           </div>
-                          <div className="flex items-start gap-2.5">
-                            <HeartPulse className="mt-0.5 h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />
-                            <div>
-                              <div className="text-xs font-black text-amber-950 dark:text-amber-200">
-                                Tier 2: 24/7 Health Microgrids
-                              </div>
-                              <div className="mt-0.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                                Dedicated solar-battery arrays on all 34 General Hospitals &amp; 361 Ward PHCs
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex items-start gap-2.5">
-                            <Zap className="mt-0.5 h-5 w-5 shrink-0 text-[#008751] dark:text-emerald-400" />
-                            <div>
-                              <div className="text-xs font-black text-amber-950 dark:text-amber-200">
-                                Tier 3: 30 MW Agro-Parks
-                              </div>
-                              <div className="mt-0.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                                3 × 10 MW industrial solar parks in Katsina, Funtua &amp; Daura for mills &amp; SMEs
-                              </div>
-                            </div>
+                          <div className="border-t border-rose-200/80 pt-2 text-[11.5px] leading-relaxed text-rose-950/85 dark:border-rose-500/20 dark:text-rose-200/85">
+                            <strong>Constitutional Scope:</strong> Because armed policing and military command are federal, state capital is modeled around logistics, communications, patrol sustainability, watch welfare, and joint-taskforce coordination.
                           </div>
                         </div>
                       )}
 
-                      {/* Side-by-Side: Audited Reality vs. Alternate Reality */}
+                      {/* Special 3-Tier Realistic Solar Architecture Strip on Solar Sector */}
+                      {sector.id === 'solar' && (
+                        <div className="mt-4 space-y-2.5 rounded-2xl border border-amber-300/70 bg-amber-50/80 p-4 dark:border-amber-500/25 dark:bg-amber-950/25">
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            <div className="flex items-start gap-2.5">
+                              <BatteryCharging className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                              <div>
+                                <div className="text-xs font-black text-amber-950 dark:text-amber-200">
+                                  Tier 1: Ward Mini-Grids (12–16 hr/day)
+                                </div>
+                                <div className="mt-0.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                                  520 × 100 kWp hybrid solar + LiFePO4 grids (52 MWp) serving daytime mills &amp; evening lighting
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-start gap-2.5">
+                              <HeartPulse className="mt-0.5 h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />
+                              <div>
+                                <div className="text-xs font-black text-amber-950 dark:text-amber-200">
+                                  Tier 2: Critical-Load Health Backup
+                                </div>
+                                <div className="mt-0.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                                  Solar-battery arrays for maternity, labs &amp; cold chains across 395 clinics (65–75% less diesel)
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-start gap-2.5">
+                              <Zap className="mt-0.5 h-5 w-5 shrink-0 text-[#008751] dark:text-emerald-400" />
+                              <div>
+                                <div className="text-xs font-black text-amber-950 dark:text-amber-200">
+                                  Tier 3: 20 MWp Daytime Agro-Solar
+                                </div>
+                                <div className="mt-0.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                                  3 zonal solar-hybrid parks (Katsina, Funtua, Daura) synced w/ grid for daytime processing + ₦6.5B O&amp;M
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="border-t border-amber-200/80 pt-2 text-[11.5px] leading-relaxed text-amber-950/85 dark:border-amber-500/20 dark:text-amber-200/85">
+                            <strong>Engineering Reality Note:</strong> Off-grid mini-grids do not promise unlimited 24/7 power everywhere — reliable 12–16 hr/day service depends on private operator tariffs, Harmattan dust cleaning, 7–10 yr battery replacement reserves, and grid/generator backup for heavy loads.
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Side-by-Side: Baseline Context vs. Modeled Scenario */}
                       <div className="mt-5 grid grid-cols-1 gap-3.5 md:grid-cols-2">
                         <div className="rounded-2xl border border-slate-200 bg-slate-50/90 p-4 dark:border-white/[0.08] dark:bg-[#141720]">
                           <div className="text-sm font-extrabold text-slate-900 dark:text-amber-300">
@@ -667,7 +747,7 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
                           </ul>
                           {includeLga && (
                             <div className="mt-3 rounded-xl border border-amber-400/45 bg-amber-400/20 px-3 py-2 text-xs font-extrabold text-amber-950 dark:text-amber-200">
-                              +40% LGA FAAC Bonus: {sector.lgaBonusDeliverable}
+                              +40% LGA FAAC Co-Investment: {sector.lgaBonusDeliverable}
                             </div>
                           )}
                         </div>
@@ -683,7 +763,7 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
                       >
                         {isCostOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                         <span>
-                          {isCostOpen ? 'Hide' : 'Inspect'} Transparent Cost Math ({sector.lineItems.length} Line Items · ₦
+                          {isCostOpen ? 'Hide' : 'Inspect'} Unit-Cost Math ({sector.lineItems.length} Line Items · ₦
                           {sector.allocationBn.toFixed(2)}B)
                         </span>
                       </button>
@@ -698,7 +778,7 @@ export const AlternateRealityTab: React.FC<AlternateRealityTabProps> = ({
                   <div className="border-t border-slate-200/90 bg-slate-50/80 p-5 sm:px-7 dark:border-white/[0.08] dark:bg-[#0e1118]">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                        Transparent Unit-Cost Breakdown (Base State Capex: ₦{sector.allocationBn.toFixed(2)}B)
+                        Sourced Unit-Cost Breakdown (Base State Capex: ₦{sector.allocationBn.toFixed(2)}B)
                       </span>
                       <span className="font-mono-num text-xs text-slate-500 dark:text-slate-400">
                         2024–2026 Nigerian market &amp; Katsina BPR benchmarks

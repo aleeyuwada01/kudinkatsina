@@ -226,13 +226,13 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
           <div className="relative z-10 space-y-3">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/50 bg-emerald-500/25 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-emerald-200">
               <Compass className="h-3.5 w-3.5" />
-              <span>Alternate Reality Katsina · 2023 → 2027</span>
+              <span>Alternate Reality Katsina · 7-Sector Model</span>
             </span>
             <h2 className="font-editorial text-2xl leading-tight font-extrabold text-white sm:text-[26px]">
-              What If Transparent Leadership Spent the Exact Same ₦892.49B?
+              How ₦892.49B Could Be Spread Across 7 Core Katsina Sectors
             </h2>
             <p className="text-sm leading-relaxed text-slate-100/95 sm:text-[15px]">
-              See how Katsina State transforms across 6 sectors: <strong className="text-amber-300">722 community solar mini-grids</strong> across all 361 wards, <strong className="text-emerald-300">361 Model PHCs</strong>, <strong className="text-sky-300">12,000 classrooms</strong>, <strong className="text-cyan-300">3,610 solar boreholes</strong> &amp; <strong className="text-white">220 km farm roads</strong>.
+              Non-partisan budget allocation model across 7 priorities: <strong className="text-rose-300">₦120B frontline security</strong> (85 outposts &amp; fleet), <strong className="text-amber-300">520 community solar grids</strong> (12–16 hr/day), <strong className="text-emerald-300">361 Ward PHCs</strong>, <strong className="text-sky-300">10,800 classrooms</strong>, <strong className="text-cyan-300">3,249 boreholes</strong> &amp; <strong className="text-white">180 km farm roads</strong>.
             </p>
           </div>
 

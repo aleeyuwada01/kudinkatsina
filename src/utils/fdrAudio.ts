@@ -96,6 +96,7 @@ class FdrAudioManager {
     el.addEventListener('ended', () => {
       this.state.isPlaying = false;
       this.state.currentTime = START_OFFSET_SEC;
+      window.dispatchEvent(new CustomEvent('kudinkatsina-fdr-stop'));
       this.emit();
     });
 
@@ -207,6 +208,7 @@ class FdrAudioManager {
     utter.onend = () => {
       this.state.isPlaying = false;
       this.state.usingSpeechFallback = false;
+      window.dispatchEvent(new CustomEvent('kudinkatsina-fdr-stop'));
       this.emit();
     };
     utter.onerror = () => {
@@ -222,7 +224,8 @@ class FdrAudioManager {
     window.speechSynthesis.speak(utter);
   }
 
-  public pause() {
+  public pause(silent = false) {
+    const wasPlaying = this.state.isPlaying || this.state.usingSpeechFallback;
     this.userPaused = true;
     this.detachFirstGestureUnlock();
     if (this.audio) {
@@ -234,6 +237,9 @@ class FdrAudioManager {
     this.state.isPlaying = false;
     this.state.awaitingGesture = false;
     this.state.usingSpeechFallback = false;
+    if (!silent && wasPlaying && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('kudinkatsina-fdr-stop'));
+    }
     this.emit();
   }
 

@@ -28,7 +28,7 @@ import { SourcePills } from '../components/SourcePills';
 import { useTheme } from '../components/ThemeContext';
 import { haptics } from '../utils/haptics';
 import { fdrAudioManager } from '../utils/fdrAudio';
-import { gameAudio, type GameSoundMode } from '../utils/gameAudio';
+import { gameAudio, useGameAudioState, type GameSoundMode } from '../utils/gameAudio';
 import {
   ConfettiBurst,
   GameStartScreen,
@@ -181,7 +181,8 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
   const [activeGateId, setActiveGateId] = useState<KatsinaGateInfo['id']>('kofar-soro');
   const [focusGateT, setFocusGateT] = useState<number | null>(null);
   const [selectedGateLga, setSelectedGateLga] = useState<string | null>(null);
-  const [soundMode, setSoundMode] = useState<GameSoundMode>(() => gameAudio.getMode());
+  const audioState = useGameAudioState();
+  const soundMode: GameSoundMode = !audioState.globalEnabled ? 'muted' : audioState.mode;
   const soundOn = soundMode !== 'muted';
   const [started, setStarted] = useState(false);
   const [confettiTick, setConfettiTick] = useState(0);
@@ -191,28 +192,26 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
 
   const handleStartGame = () => {
     haptics.success();
-    fdrAudioManager.pause();
+    fdrAudioManager.pause(true);
+    // Clean single-stream handoff from Global Ambient -> 3D Game (zero overlap!)
+    gameAudio.setGameSessionActive(true);
     gameAudio.playEngineStart();
     setStarted(true);
     trackEvent('feynman_play', 'learn', 'Pressed Start Driving');
-    // Kick off the soothing Afro-kalimba groove after the warm welcome chord
-    setTimeout(() => {
-      if (gameAudio.getMode() === 'full') gameAudio.startMusic();
-    }, 520);
   };
 
   const handleCycleSoundMode = () => {
     haptics.tap();
-    const next = gameAudio.cycleMode();
-    setSoundMode(next);
-    if (next === 'full') {
-      fdrAudioManager.pause();
+    if (!audioState.globalEnabled) {
+      gameAudio.setGlobalEnabled(true);
+      gameAudio.setMode('full');
       gameAudio.playGameStart(true);
-      if (started) {
-        setTimeout(() => {
-          if (gameAudio.getMode() === 'full') gameAudio.startMusic();
-        }, 420);
-      }
+      return;
+    }
+    const next = gameAudio.cycleMode();
+    if (next === 'full') {
+      fdrAudioManager.pause(true);
+      gameAudio.playGameStart(true);
     } else if (next === 'sfx') {
       gameAudio.playDriveStep();
     }
@@ -220,12 +219,12 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
 
   const handleToggleSoundFromStart = () => {
     haptics.tap();
-    const next: GameSoundMode = soundMode === 'muted' ? 'full' : 'muted';
-    gameAudio.setMode(next);
-    setSoundMode(next);
-    if (next === 'full') {
-      fdrAudioManager.pause();
+    if (!soundOn) {
+      gameAudio.setGlobalEnabled(true);
+      gameAudio.setMode('full');
       gameAudio.playGameStart(true);
+    } else {
+      gameAudio.setMode('muted');
     }
   };
 
@@ -257,11 +256,12 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     setConfettiTick((t) => t + 1);
   };
 
-  // Pause FDR 1933 broadcast when entering the 3D game tab & stop game music on exit
+  // Hand audio cleanly from Global Ambient -> 3D Game on entering tab, and back to Global Ambient on exit (zero overlap!)
   useEffect(() => {
-    fdrAudioManager.pause();
+    fdrAudioManager.pause(true);
+    gameAudio.setGameSessionActive(true);
     return () => {
-      gameAudio.stopMusic();
+      gameAudio.setGameSessionActive(false);
     };
   }, []);
 
@@ -413,7 +413,6 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
 
   const handleResetGame = () => {
     haptics.tap();
-    gameAudio.stopMusic();
     setStarted(false);
     setResetTick((r) => r + 1);
     setActiveIndex(0);

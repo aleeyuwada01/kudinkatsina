@@ -20,6 +20,8 @@ import {
   ShieldAlert,
   Sparkles,
   Sun,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import { LEDGER_DATA } from './data/ledgerData';
@@ -34,7 +36,8 @@ import { HadithOpeningModal, HADITH_SEEN_SESSION_KEY } from './components/Hadith
 import { FearItselfTagline } from './components/FearItselfTagline';
 import { LegalProtectionBanner } from './components/LegalProtectionBanner';
 import { haptics, initGlobalMobileHaptics } from './utils/haptics';
-import { fdrAudioManager } from './utils/fdrAudio';
+import { fdrAudioManager, useFdrAudio } from './utils/fdrAudio';
+import { gameAudio, useGameAudioState } from './utils/gameAudio';
 import { trackEvent } from './utils/tracker';
 import { trySilentGpsRefresh } from './utils/geoPrecision';
 import { SimpleGuideTab } from './views/SimpleGuideTab';
@@ -103,6 +106,9 @@ const MOBILE_MORE_TABS: TabId[] = [
 
 const Shell: React.FC = () => {
   const { isDark, setThemeMode } = useTheme();
+  const audioState = useGameAudioState();
+  const fdrState = useFdrAudio();
+  const isGlobalSoundActive = audioState.globalEnabled || fdrState.isPlaying;
   const [activeTab, setActiveTab] = useState<TabId>('simple');
   const [currencyMode, setCurrencyMode] = useState<CurrencyMode>('NGN_BN');
   const [fxRate, setFxRate] = useState<number>(LEDGER_DATA.metadata.default_fx_ngn_per_usd);
@@ -155,10 +161,10 @@ const Shell: React.FC = () => {
     };
   }, []);
 
-  // Track initial landing page view (skip hidden admin route) & silently refresh GPS if already granted
+  // Track initial landing page view (skip hidden admin route) & start continuous global Afro-Kalimba soundtrack
   useEffect(() => {
     if (isEagleEyeRoute) return;
-    fdrAudioManager.initAutoplay();
+    gameAudio.initGlobalAmbient();
     const fromUrl = lgaFromUrl();
     trySilentGpsRefresh().finally(() => {
       trackEvent('page_view', 'simple', fromUrl ? `LGA deep-link: ${fromUrl.name}` : 'Home landing');
@@ -424,6 +430,57 @@ const Shell: React.FC = () => {
 
               {/* Right Utilities */}
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                {/* Global Continuous Soundtrack Toggle (Mobile + Desktop — never overlaps with 3D Game or FDR Speech) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.tap();
+                    if (fdrState.isPlaying) {
+                      fdrAudioManager.pause(true);
+                      gameAudio.setGlobalEnabled(false);
+                    } else {
+                      gameAudio.toggleGlobal();
+                    }
+                  }}
+                  aria-label={isGlobalSoundActive ? 'Turn off global sound' : 'Turn on global sound'}
+                  aria-pressed={isGlobalSoundActive}
+                  title={
+                    fdrState.isPlaying
+                      ? '1933 Broadcast Playing — Click to Mute Global Sound'
+                      : audioState.globalEnabled
+                        ? audioState.gameSessionActive
+                          ? '3D Game Audio Active (Global Yielded) — Click to Mute Global Sound'
+                          : 'Global Afro-Kalimba Soundtrack ON — Click to Turn Off'
+                        : 'Global Sound OFF — Click to Play Soothing Soundtrack'
+                  }
+                  className={`touch-press inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border px-2 text-[11px] font-bold transition sm:px-2.5 ${
+                    isGlobalSoundActive
+                      ? 'border-emerald-500/45 bg-emerald-500/12 text-[#006b3f] hover:bg-emerald-500/20 dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-300'
+                      : 'border-slate-200 bg-white text-slate-500 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-slate-400 dark:hover:text-white'
+                  }`}
+                >
+                  {isGlobalSoundActive ? (
+                    <>
+                      <Volume2 className="h-3.5 w-3.5 shrink-0" />
+                      <span className="hidden items-center gap-1.5 sm:inline-flex">
+                        <span>
+                          {fdrState.isPlaying
+                            ? '1933 Audio'
+                            : audioState.gameSessionActive
+                              ? 'Game Audio'
+                              : 'Sound On'}
+                        </span>
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500 dark:bg-emerald-400" />
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <VolumeX className="h-3.5 w-3.5 shrink-0" />
+                      <span className="hidden sm:inline">Sound Off</span>
+                    </>
+                  )}
+                </button>
+
                 <button
                   type="button"
                   onClick={cycleCurrencyMobile}
@@ -645,7 +702,7 @@ const Shell: React.FC = () => {
       <HadithOpeningModal
         open={hadithOpen}
         onContinue={() => {
-          fdrAudioManager.triggerOnUserContinue();
+          gameAudio.unlockGlobalAmbient();
           setHadithOpen(false);
           setPurposeOpen(true);
         }}

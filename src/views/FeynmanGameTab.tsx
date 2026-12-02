@@ -176,6 +176,7 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
   const [bestStreak, setBestStreak] = useState(initial.bestStreak);
   const [celebrateTick, setCelebrateTick] = useState(0);
   const [turboTick, setTurboTick] = useState(0);
+  const [resetTick, setResetTick] = useState(0);
   const [activeSliceId, setActiveSliceId] = useState<string>('state-faac');
   const [activeGateId, setActiveGateId] = useState<KatsinaGateInfo['id']>('kofar-soro');
   const [focusGateT, setFocusGateT] = useState<number | null>(null);
@@ -414,6 +415,7 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     haptics.tap();
     gameAudio.stopMusic();
     setStarted(false);
+    setResetTick((r) => r + 1);
     setActiveIndex(0);
     setCompletedIds([]);
     setCollectedRoadCoins([]);
@@ -626,6 +628,8 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
             isDark={isDark}
             celebrateTick={celebrateTick}
             turboTick={turboTick}
+            resetTick={resetTick}
+            paused={!started}
             collectedRoadCoins={collectedRoadCoins}
             onCollectRoadCoin={handleCollectRoadCoin}
             focusGateT={focusGateT}

@@ -17,6 +17,10 @@ interface MoneyJourney3DProps {
   celebrateTick?: number;
   /** Increment to trigger a dramatic turbo nitro rush to the next stop */
   turboTick?: number;
+  /** Increment on game reset to teleport the truck cleanly back to Start without sweeping coins */
+  resetTick?: number;
+  /** True while the Start Screen overlay is open so road coins aren't collected before driving starts */
+  paused?: boolean;
   /** Already collected road coin indices (0..19) */
   collectedRoadCoins?: number[];
   /** Callback fired live whenever the truck drives through a collectible 3D Naira coin */
@@ -121,6 +125,8 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   isDark,
   celebrateTick = 0,
   turboTick = 0,
+  resetTick = 0,
+  paused = false,
   collectedRoadCoins = [],
   onCollectRoadCoin,
   landmarkLabel,
@@ -191,6 +197,8 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   const burstTriggerRef = useRef(0);
   const manualDriveRef = useRef(false);
   const selfTriggeredStationRef = useRef<number | null>(null);
+  const pausedRef = useRef(paused);
+  const resetSnapRef = useRef(false);
   const controlsRef = useRef({ gas: false, rev: false, turbo: false });
   const turboBurstTimerRef = useRef(0);
   const lastCoinPickupTimeRef = useRef(0);
@@ -251,6 +259,23 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       setTurboActiveUi(true);
     }
   }, [turboTick]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
+
+  useEffect(() => {
+    if (resetTick > 0) {
+      resetSnapRef.current = true;
+      manualDriveRef.current = false;
+      turboBurstTimerRef.current = 0;
+      controlsRef.current = { gas: false, rev: false, turbo: false };
+      coinComboRef.current = 0;
+      setTurboActiveUi(false);
+      setCoinPopup(null);
+      setSpeedKmh(0);
+    }
+  }, [resetTick]);
 
   const triggerHorn = () => {
     haptics.tap();
@@ -357,7 +382,7 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     renderer.domElement.style.display = 'block';
     renderer.shadowMap.enabled = profile.shadows;
     if (profile.shadows) {
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
     }
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
@@ -1330,6 +1355,14 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       }
       flowPulseInst.instanceMatrix.needsUpdate = true;
 
+      // Instant clean snap back to Start on Restart Journey (prevents sweeping coins backward!)
+      if (resetSnapRef.current) {
+        currentT = stations[0]?.roadT ?? 0.04;
+        truckVelT = 0;
+        lastAutoStationIdx = 0;
+        resetSnapRef.current = false;
+      }
+
       // HYBRID ARCADE PHYSICS: Manual Driving (W/S/↑/↓/Turbo/Pedals) OR Autopilot to Selected Landmark!
       if (turboBurstTimerRef.current > 0) {
         turboBurstTimerRef.current = Math.max(0, turboBurstTimerRef.current - dt);
@@ -1436,8 +1469,8 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
           continue;
         }
         const cp = roadCoinPositions[i];
-        // Proximity pickup check!
-        if (Math.abs(clampedT - roadCoinTs[i]) < 0.024) {
+        // Proximity pickup check (only while actively playing, never behind Start Screen)
+        if (!pausedRef.current && Math.abs(clampedT - roadCoinTs[i]) < 0.024) {
           collectedCoinsRef.current.add(i);
           const sinceLast = nowTs - lastCoinPickupTimeRef.current;
           coinComboRef.current = sinceLast < 2800 ? coinComboRef.current + 1 : 1;
@@ -1628,10 +1661,10 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       )}
 
       {/* Top-Left: Landmark Culture Tag + Road Coins + Live Speedometer */}
-      <div className="pointer-events-none absolute top-2.5 left-2.5 flex max-w-[60%] flex-wrap items-center gap-1.5">
+      <div className="pointer-events-none absolute top-2.5 left-2.5 flex max-w-[52%] flex-wrap items-center gap-1.5">
         <div className="flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-black/65 px-2.5 py-1 text-[10.5px] font-bold text-amber-100 backdrop-blur-md">
           <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
-          <span className="max-w-[145px] truncate sm:max-w-[200px]">
+          <span className="max-w-[115px] truncate sm:max-w-[155px]">
             {landmarkLabel || 'Gobarau Minaret · Katsina 3D'}
           </span>
         </div>
@@ -1762,8 +1795,8 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
         </button>
       </div>
 
-      {/* Bottom-Left subtle gesture hint (desktop only so arcade console stays clean on mobile) */}
-      <div className="pointer-events-none absolute bottom-2.5 left-2.5 hidden rounded-full bg-black/50 px-2.5 py-0.5 text-[9.5px] font-medium text-white/80 backdrop-blur-xs xl:block">
+      {/* Bottom-Left subtle gesture hint (wide desktop only so it never overlaps Arcade Drive Console) */}
+      <div className="pointer-events-none absolute bottom-2.5 left-2.5 hidden rounded-full bg-black/50 px-2.5 py-0.5 text-[9.5px] font-medium text-white/80 backdrop-blur-xs 2xl:block">
         W/S Drive · Space Turbo · H Horn · Drag Orbit
       </div>
 

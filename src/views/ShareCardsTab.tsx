@@ -249,7 +249,7 @@ export const ShareCardsTab: React.FC = () => {
             <p className="max-w-3xl text-sm font-medium leading-relaxed text-emerald-50/90">
               {isHa
                 ? 'Kowane kati yana nuna ainihin alkaluman kashe kuɗi da ke da tambaya (?), tare da kwatanta ainihin ci gaban da za a samu idan aka kashe kuɗin da gaskiya — a shirye don WhatsApp, X, Instagram da Facebook.'
-                : 'Every card spotlights a verified spending item, disclosure gap, or LGA inflow that feels off — paired with what true transformation that exact money could deliver instead. Download crisp 1080×1350 PNG posters stamped with kudinkatsina.com.ng and share everywhere.'}
+                : 'Every card spotlights a verified spending item, disclosure gap, or LGA inflow that feels off — paired with what true transformation that exact money could deliver instead. Download crisp 1080×1350 PNG posters stamped with kudinkatsina.com and share everywhere.'}
             </p>
           </div>
 

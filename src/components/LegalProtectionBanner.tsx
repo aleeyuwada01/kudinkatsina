@@ -27,7 +27,7 @@ const LEGAL_PILLARS: Pillar[] = [
     titleEn: '1. Strictly Open-Source Intelligence (OSINT) & Independent Platform Ecosystem',
     titleHa: '1. Bayanan Buɗaɗɗen Tushe (OSINT) da Ƙungiyoyi Masu Zaman Kansu',
     bodyEn:
-      'All financial tables, budget summaries, FAAC allocations, and project records on KudinKatsina (kudinkatsina.com.ng) are aggregated strictly through Open-Source Intelligence (OSINT) from publicly accessible official government repositories (katsinastate.gov.ng, dmo.gov.ng, nigerianstat.gov.ng, OAGF/FAAC) and independent civic-tech, open-data, and investigative platforms (BudgIT, OpenStates.ng, SolaceBase, WikkiTimes, Nigeria Open Data, OurNigeria, ACLED, SBM Intelligence, and licensed national media).',
+      'All financial tables, budget summaries, FAAC allocations, and project records on KudinKatsina (kudinkatsina.com) are aggregated strictly through Open-Source Intelligence (OSINT) from publicly accessible official government repositories (katsinastate.gov.ng, dmo.gov.ng, nigerianstat.gov.ng, OAGF/FAAC) and independent civic-tech, open-data, and investigative platforms (BudgIT, OpenStates.ng, SolaceBase, WikkiTimes, Nigeria Open Data, OurNigeria, ACLED, SBM Intelligence, and licensed national media).',
     bodyHa:
       'Dukkan alkaluman kasafin kuɗi, FAAC, da ayyuka a KudinKatsina an tattara su ne kai-tsaye ta hanyar OSINT daga shafukan gwamnati na jama’a (katsinastate.gov.ng, dmo.gov.ng, NBS, OAGF) da ƙungiyoyin sa-ido masu zaman kansu (BudgIT, OpenStates.ng, SolaceBase, WikkiTimes, Nigeria Open Data, OurNigeria, ACLED, SBM da jaridun ƙasa).',
   },

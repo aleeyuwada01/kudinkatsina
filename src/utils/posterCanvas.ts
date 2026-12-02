@@ -382,7 +382,7 @@ export async function renderShareCardToBlob(
     frameY + frameH - 28
   );
 
-  // 6. Bold Footer Bar with kudinkatsina.com.ng + Prophetic Hadith Strip
+  // 6. Bold Footer Bar with kudinkatsina.com + Prophetic Hadith Strip
   const footerY = H - 148;
   ctx.fillStyle = p.footerBg;
   ctx.fillRect(0, footerY, W, 148);

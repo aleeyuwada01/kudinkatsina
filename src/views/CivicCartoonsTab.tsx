@@ -278,7 +278,7 @@ export const CivicCartoonsTab: React.FC = () => {
   const handleShare = async (item: DisplayCartoon) => {
     haptics.tap();
     setDownloading(true);
-    const caption = `${isHa ? item.titleHa : item.titleEn} (${item.statBadge}) — Verified on https://kudinkatsina.com.ng`;
+    const caption = `${isHa ? item.titleHa : item.titleEn} (${item.statBadge}) — Verified on https://kudinkatsina.com`;
     try {
       const exportUrl = await getExportDataUrl(item, includeFooter);
       const suffix = includeFooter ? '' : '_clean';
@@ -328,8 +328,8 @@ export const CivicCartoonsTab: React.FC = () => {
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {isHa
-                ? 'Duba, sauke, ko raba katun 10 masu wayar da kai kan kuɗin Jihar Katsina (₦1.25T kashewar Jiha, ₦2.09T shigowa, LGAs 34, ruwa, tituna) — tare da tambarin kudinkatsina.com.ng.'
-                : 'Browse, download, and share 10 hand-inked Northern Nigerian editorial caricatures grounded in KudinKatsina’s 30 verified primary sources — stamped with kudinkatsina.com.ng on export.'}
+                ? 'Duba, sauke, ko raba katun 10 masu wayar da kai kan kuɗin Jihar Katsina (₦1.25T kashewar Jiha, ₦2.09T shigowa, LGAs 34, ruwa, tituna) — tare da tambarin kudinkatsina.com.'
+                : 'Browse, download, and share 10 hand-inked Northern Nigerian editorial caricatures grounded in KudinKatsina’s 30 verified primary sources — stamped with kudinkatsina.com on export.'}
             </p>
           </div>
 
@@ -536,7 +536,7 @@ export const CivicCartoonsTab: React.FC = () => {
                 <div className="pointer-events-none absolute right-2.5 bottom-2.5 flex items-end gap-2">
                   <div className="rounded-md bg-white/92 px-2.5 py-1 text-right shadow-xs ring-1 ring-slate-900/15 backdrop-blur-xs">
                     <div className="font-mono-num text-[10.5px] font-extrabold text-slate-900">
-                      kudinkatsina.com.ng
+                      kudinkatsina.com
                     </div>
                     <div className="font-mono-num text-[10px] font-bold text-[#006b3f]">{todayDisplay}</div>
                   </div>
@@ -554,7 +554,7 @@ export const CivicCartoonsTab: React.FC = () => {
               <div className="border-t-4 border-t-[#008751] bg-[#041b14] px-4 py-3 text-white sm:px-6 sm:py-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-editorial text-sm font-black tracking-tight text-white sm:text-base">
-                    kudinkatsina.com.ng
+                    kudinkatsina.com
                   </span>
                   <span className="font-mono-num text-xs font-bold text-emerald-300">
                     {activeCartoon.statBadge} · SOURCES: {activeCartoon.sourceIds.join(' · ')}

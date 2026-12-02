@@ -1,4 +1,4 @@
-# KudinKatsina (`https://kudinkatsina.com.ng`) — Forensic Evidentiary, Mathematical & Legal Safety Audit (v3.0)
+# KudinKatsina (`https://kudinkatsina.com`) — Forensic Evidentiary, Mathematical & Legal Safety Audit (v3.0)
 
 **Audit Date:** December 1, 2026  
 **Scope:** End-to-end forensic recalculation of the legacy "₦2.10 Trillion" claim directly from Katsina State's primary statutory PDFs (`Q2 2023`, `Q4 2024`, `Q4 2025`, `Q3 2026` BPRs, `2025 DSA-DMS`), Federal DMO Dec 2025 PDF, BudgIT SFTL Q2 2026 PDF, OAGF/FAAC tables, 30 direct canonical sources (`SRC-01`–`SRC-30`), all 26 projects (`PRJ-01`–`PRJ-26`) with market cost analyses & illustrative opportunity costs, and non-defamatory legal standards.

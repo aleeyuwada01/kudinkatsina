@@ -34,6 +34,7 @@ import { HadithOpeningModal, HADITH_SEEN_SESSION_KEY } from './components/Hadith
 import { FearItselfTagline } from './components/FearItselfTagline';
 import { LegalProtectionBanner } from './components/LegalProtectionBanner';
 import { haptics, initGlobalMobileHaptics } from './utils/haptics';
+import { fdrAudioManager } from './utils/fdrAudio';
 import { trackEvent } from './utils/tracker';
 import { trySilentGpsRefresh } from './utils/geoPrecision';
 import { SimpleGuideTab } from './views/SimpleGuideTab';
@@ -157,6 +158,7 @@ const Shell: React.FC = () => {
   // Track initial landing page view (skip hidden admin route) & silently refresh GPS if already granted
   useEffect(() => {
     if (isEagleEyeRoute) return;
+    fdrAudioManager.initAutoplay();
     const fromUrl = lgaFromUrl();
     trySilentGpsRefresh().finally(() => {
       trackEvent('page_view', 'simple', fromUrl ? `LGA deep-link: ${fromUrl.name}` : 'Home landing');
@@ -593,17 +595,14 @@ const Shell: React.FC = () => {
             )}
           </main>
 
-          {/* Clean Editorial Footer w/ Iconic 1933 "Fear Itself" Motto & OSINT Court-Protection Disclaimer */}
+          {/* Clean Editorial Footer w/ Iconic 1933 "Fear Itself" Motto & Quiet Legal Link */}
           <footer className="mt-8 border-t border-slate-200/90 bg-white py-6 dark:border-white/[0.08] dark:bg-[#0c0e13]">
-            <div className="mx-auto max-w-[1380px] space-y-4 px-4 text-xs text-slate-500 sm:px-6 dark:text-slate-400">
+            <div className="mx-auto max-w-[1380px] space-y-5 px-4 text-xs text-slate-500 sm:px-6 dark:text-slate-400">
               {/* Pirate-Bay-style Civic Tagline: The Fifth Estate Opening Archival Speech (FDR 1933) */}
               <FearItselfTagline variant="epigraph" />
 
-              {/* Permanent Site-Wide Court-Defensible OSINT Safe-Harbor Disclaimer */}
-              <LegalProtectionBanner variant="footer" />
-
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <span>
                     <strong className="text-slate-900 dark:text-white">KudinKatsina</strong> (
                     <span className="font-mono-num font-semibold text-[#008751] dark:text-emerald-400">kudinkatsina.vercel.app</span>) · {LEDGER_DATA.summary_kpis.as_of_date}
@@ -616,11 +615,12 @@ const Shell: React.FC = () => {
                     }}
                     className="font-semibold text-slate-700 underline underline-offset-2 hover:text-[#008751] dark:text-slate-300"
                   >
-                    Legal &amp; Mission Charter
+                    Mission &amp; Charter
                   </button>
+                  <LegalProtectionBanner variant="link" />
                 </div>
                 <div className="text-[11px]">
-                  {LEDGER_DATA.summary_kpis.total_sources} Direct Primary Sources · Forensic Audit v3 · INEC 2027 Timetable · geoBoundaries ADM1/ADM2 · FOI Act 2011
+                  {LEDGER_DATA.summary_kpis.total_sources} Direct Primary Sources · Forensic Audit v3 · INEC 2027 Timetable · geoBoundaries ADM1/ADM2
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11.5px] dark:border-white/[0.06]">
@@ -643,6 +643,7 @@ const Shell: React.FC = () => {
       <HadithOpeningModal
         open={hadithOpen}
         onContinue={() => {
+          fdrAudioManager.triggerOnUserContinue();
           setHadithOpen(false);
           setPurposeOpen(true);
         }}

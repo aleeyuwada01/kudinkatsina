@@ -11,7 +11,7 @@ import {
 import { haptics } from '../utils/haptics';
 
 interface LegalProtectionBannerProps {
-  variant?: 'footer' | 'compact' | 'full';
+  variant?: 'footer' | 'compact' | 'full' | 'link';
   contextNote?: string;
 }
 
@@ -159,7 +159,18 @@ export const LegalProtectionBanner: React.FC<LegalProtectionBannerProps> = ({
 
   return (
     <>
-      {variant === 'footer' ? (
+      {variant === 'link' ? (
+        <button
+          type="button"
+          onClick={() => {
+            haptics.tap();
+            setModalOpen(true);
+          }}
+          className="font-medium text-slate-500 underline underline-offset-2 hover:text-[#008751] dark:text-slate-400 dark:hover:text-emerald-400"
+        >
+          Legal Notice &amp; Disclaimer
+        </button>
+      ) : variant === 'footer' ? (
         <div className="rounded-xl border border-slate-200/90 bg-slate-50/85 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-400">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2">

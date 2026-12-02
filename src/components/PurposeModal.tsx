@@ -249,16 +249,14 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
             </div>
           </div>
 
-          {/* Integrity & Court-Protective OSINT Legal Disclaimer Callout */}
-          <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/8 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-700 dark:bg-emerald-500/12 dark:text-slate-200">
+          {/* Clean Non-Partisan Right-of-Reply Note */}
+          <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/8 px-3.5 py-2.5 text-xs leading-relaxed text-slate-700 dark:bg-emerald-500/12 dark:text-slate-200">
             <strong className="text-[#006b3f] dark:text-emerald-300">
-              {isHa
-                ? 'Kariyar Shari’a, Tushen OSINT da Haƙƙin Martani (FOI Act 2011):'
-                : 'OSINT Legal Disclaimer, Independent Sources & Right of Reply (FOI Act 2011):'}
+              {isHa ? 'Tsarin Bincike da Hakkin Martani:' : 'Public Record Standard & Right of Reply:'}
             </strong>{' '}
             {isHa
-              ? "Dukkan bayanan da ke wannan dandali an tattara su ne ta hanyar OSINT daga shafukan gwamnati na jama’a da ƙungiyoyi masu zaman kansu (BudgIT, OpenStates, Nigeria Open Data, SolaceBase, WikkiTimes, DMO, NBS). Ba mu da ikon tabbatar da sahihancin takardun cikin gida na waɗannan tushe — muna dogaro ne da su da kyakkyawar niyya ba tare da zargin kowa da sata ko laifi ba. Da zarar an wallafa sahihan takardu (BOQ, rasitai), za a sabunta dandali cikin awa 48."
-              : 'All data on KudinKatsina is gathered strictly via Open-Source Intelligence (OSINT) from public official portals and independent civic/journalism platforms (BudgIT, OpenStates, Nigeria Open Data, OurNigeria, SolaceBase, WikkiTimes, DMO, NBS). KudinKatsina cannot independently authenticate internal non-public records behind cited sources and makes zero allegations of fraud, theft, or corruption. Flagged questions (?) are good-faith public-interest inquiries under Sec. 39 CFRN & FOI Act 2011, with a guaranteed 48-hour Right of Reply.'}
+              ? "Wannan dandali na jama’a ne ba na jam’iyya ba — dukkan alkaluma sun fito ne daga takardun gwamnati na jama’a da ƙungiyoyi masu zaman kansu. Da zarar an wallafa sabbin takardu (BOQ ko rasitai), za a sabunta dandali cikin awa 48."
+              : 'KudinKatsina is non-partisan and compiles public official records and independent open-data reports for civic awareness. Any agency or contractor publishing verifiable primary documentation will be updated with attribution within 48 hours.'}
           </div>
         </div>
 

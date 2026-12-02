@@ -209,68 +209,30 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
         </button>
       </div>
 
-      {/* EDITORIAL MORAL & CIVIC CALL TO ACTION (PROPHETIC HADITH + EINSTEIN) */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Prophetic Hadith Sanctuary Card */}
-        <figure className="relative overflow-hidden rounded-2xl border border-amber-400/35 bg-gradient-to-br from-[#06241b] via-[#051d16] to-[#03130e] p-4 text-white shadow-sm sm:p-5 lg:col-span-7">
-          <div className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-amber-400/10 blur-2xl" />
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-400/12 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-200 uppercase">
-              <span>ﷺ Prophetic Guidance</span>
-            </span>
-            <span className="text-[10.5px] font-medium text-emerald-200/75">Sahih Muslim 49</span>
-          </div>
-          <blockquote className="font-editorial text-sm leading-relaxed font-semibold text-white sm:text-[15.5px]">
-            “Whoever among you sees an evil, let him change it with his hand; and if he is not able to do so, then with his tongue; and if he is not able to do so, then with his heart — and that is the weakest of faith.”
-          </blockquote>
-          <figcaption className="mt-2.5 text-xs font-bold text-amber-300">
-            — Prophet Muhammad (ﷺ)
-          </figcaption>
-        </figure>
-
-        {/* Albert Einstein Civic Action Card */}
-        <figure className="civic-card relative flex flex-col justify-between overflow-hidden rounded-2xl border-l-4 border-l-amber-500 p-4 sm:p-5 lg:col-span-5">
-          <div>
-            <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-800 uppercase dark:text-amber-300">
-              Why Citizens Must Act
-            </span>
-            <blockquote className="font-editorial mt-2 text-sm leading-relaxed font-semibold text-slate-900 italic sm:text-[15px] dark:text-slate-100">
-              “The world is a dangerous place to live; not because of the people who are evil, but because of the people who don&apos;t do anything about it.”
-            </blockquote>
-          </div>
-          <figcaption className="mt-2.5 flex items-center justify-between text-xs font-bold text-slate-700 dark:text-amber-300">
-            <span>— Albert Einstein</span>
-            <span className="text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
-              Speak with facts · Act peacefully
-            </span>
-          </figcaption>
-        </figure>
-      </section>
-
-      {/* THE FIFTH ESTATE OPENING BROADCAST TAGLINE (FDR 1933) + ALTERNATE REALITY KATSINA TEASER */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      {/* THE FIFTH ESTATE OPENING BROADCAST TAGLINE (FDR 1933) + ALTERNATE REALITY KATSINA HERO SHOWCASE */}
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <FearItselfTagline variant="hero" />
         </div>
 
-        <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-amber-400/35 bg-slate-950 p-4 text-white shadow-md sm:p-5 lg:col-span-5">
+        <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-emerald-400/45 bg-slate-950 p-5 text-white shadow-xl sm:p-7 lg:col-span-5">
           <img
             src={ALT_REALITY_VISUALS.solar}
             alt="Alternate Reality Katsina community solar mini-grid preview"
-            className="absolute inset-0 h-full w-full object-cover object-center opacity-35"
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-45"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/75 to-slate-950/55" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-slate-950/45" />
 
-          <div className="relative z-10 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-200">
-              <Compass className="h-3 w-3" />
-              <span>New · Alternate Reality Katsina (2023 → 2027)</span>
+          <div className="relative z-10 space-y-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/50 bg-emerald-500/25 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-emerald-200">
+              <Compass className="h-3.5 w-3.5" />
+              <span>Alternate Reality Katsina · 2023 → 2027</span>
             </span>
-            <h2 className="font-editorial text-lg leading-snug font-bold text-white">
-              What If Transparent Leadership Spent the Exact Same ₦892.49B Capital Cash?
+            <h2 className="font-editorial text-2xl leading-tight font-extrabold text-white sm:text-[26px]">
+              What If Transparent Leadership Spent the Exact Same ₦892.49B?
             </h2>
-            <p className="text-xs leading-relaxed text-slate-200/90">
-              Explore our photorealistic 6-sector civic timeline: <strong>722 community solar mini-grids</strong> across all 361 wards, <strong>361 Model PHCs</strong>, <strong>12,000 classrooms</strong>, <strong>3,610 solar boreholes</strong> &amp; <strong>220 km rural farm roads</strong>.
+            <p className="text-sm leading-relaxed text-slate-100/95 sm:text-[15px]">
+              See how Katsina State transforms across 6 sectors: <strong className="text-amber-300">722 community solar mini-grids</strong> across all 361 wards, <strong className="text-emerald-300">361 Model PHCs</strong>, <strong className="text-sky-300">12,000 classrooms</strong>, <strong className="text-cyan-300">3,610 solar boreholes</strong> &amp; <strong className="text-white">220 km farm roads</strong>.
             </p>
           </div>
 
@@ -280,12 +242,50 @@ export const SimpleGuideTab: React.FC<SimpleGuideTabProps> = ({
               haptics.select();
               onNavigateTab('alternate');
             }}
-            className="touch-press relative z-10 mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-md hover:bg-amber-300"
+            className="touch-press relative z-10 mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-400 px-5 py-3.5 text-sm font-black text-slate-950 shadow-lg hover:bg-amber-300"
           >
             <span>Explore Alternate Reality Katsina</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-4 w-4" />
           </button>
         </div>
+      </section>
+
+      {/* EDITORIAL MORAL & CIVIC CALL TO ACTION (PROPHETIC HADITH + EINSTEIN) */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Prophetic Hadith Sanctuary Card */}
+        <figure className="relative overflow-hidden rounded-2xl border border-amber-400/35 bg-gradient-to-br from-[#06241b] via-[#051d16] to-[#03130e] p-5 text-white shadow-sm sm:p-6 lg:col-span-7">
+          <div className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-amber-400/10 blur-2xl" />
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-400/12 px-3 py-0.5 text-[11px] font-bold tracking-wider text-amber-200 uppercase">
+              <span>ﷺ Prophetic Guidance</span>
+            </span>
+            <span className="text-xs font-medium text-emerald-200/80">Sahih Muslim 49</span>
+          </div>
+          <blockquote className="font-editorial text-base leading-relaxed font-semibold text-white sm:text-lg">
+            “Whoever among you sees an evil, let him change it with his hand; and if he is not able to do so, then with his tongue; and if he is not able to do so, then with his heart — and that is the weakest of faith.”
+          </blockquote>
+          <figcaption className="mt-3 text-sm font-bold text-amber-300">
+            — Prophet Muhammad (ﷺ)
+          </figcaption>
+        </figure>
+
+        {/* Albert Einstein Civic Action Card */}
+        <figure className="civic-card relative flex flex-col justify-between overflow-hidden rounded-2xl border-l-4 border-l-amber-500 p-5 sm:p-6 lg:col-span-5">
+          <div>
+            <span className="inline-flex items-center rounded-full bg-amber-500/15 px-3 py-0.5 text-[11px] font-bold tracking-wider text-amber-800 uppercase dark:text-amber-300">
+              Why Citizens Must Act
+            </span>
+            <blockquote className="font-editorial mt-2.5 text-base leading-relaxed font-semibold text-slate-900 italic sm:text-lg dark:text-slate-100">
+              “The world is a dangerous place to live; not because of the people who are evil, but because of the people who don&apos;t do anything about it.”
+            </blockquote>
+          </div>
+          <figcaption className="mt-3 flex items-center justify-between text-sm font-bold text-slate-700 dark:text-amber-300">
+            <span>— Albert Einstein</span>
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Speak with facts · Act peacefully
+            </span>
+          </figcaption>
+        </figure>
       </section>
 
       {/* EDITORIAL GENERAL STATISTICS + INTERACTIVE 3D GLOBE / KATSINA BORDERS HERO */}

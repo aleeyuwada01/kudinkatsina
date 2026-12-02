@@ -14,7 +14,6 @@ import {
 import { LEDGER_DATA } from '../data/ledgerData';
 import { SITE_VISUALS } from '../data/projectVisuals';
 import { EChartBox } from '../components/EChartBox';
-import { LegalProtectionBanner } from '../components/LegalProtectionBanner';
 import { SectionVisualBanner } from '../components/SectionVisualBanner';
 import { SourcePills } from '../components/SourcePills';
 import { useTheme } from '../components/ThemeContext';
@@ -279,10 +278,7 @@ export const TransparencySourcesTab: React.FC = () => {
         </div>
       </div>
 
-      {/* COURT-DEFENSIBLE OSINT SAFE-HARBOR & LEGAL PROTECTION CHARTER (EN/HA) */}
-      <LegalProtectionBanner variant="full" />
-
-      {/* COURT-DEFENSIBLE LEGAL, EVIDENTIARY & RIGHT-OF-REPLY CHARTER (FOI ACT 2011) */}
+      {/* EVIDENTIARY & RIGHT-OF-REPLY CHARTER (FOI ACT 2011) */}
       <div className="civic-card rounded-3xl border-l-4 border-l-[#008751] p-5 sm:p-6 dark:border-l-[#10f5a8]">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Clock,
   Download,
+  Image as ImageIcon,
   Languages,
   Moon,
   Palette,
@@ -25,6 +26,7 @@ import { trackEvent } from '../utils/tracker';
 interface DisplayCartoon {
   id: string;
   imageSrc: string;
+  cleanImageSrc: string;
   alreadyBranded?: boolean;
   titleEn: string;
   titleHa: string;
@@ -50,6 +52,7 @@ export const CivicCartoonsTab: React.FC = () => {
   const [lang, setLang] = useState<'en' | 'ha'>('en');
   const [topic, setTopic] = useState<CartoonTopic>('random');
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [includeFooter, setIncludeFooter] = useState(true);
   const [loading, setLoading] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [geminiConfigured, setGeminiConfigured] = useState(false);
@@ -135,6 +138,7 @@ export const CivicCartoonsTab: React.FC = () => {
       filteredScenarios.map((sc) => ({
         id: sc.id,
         imageSrc: sc.imageUrl,
+        cleanImageSrc: sc.imageUrl,
         alreadyBranded: false,
         titleEn: sc.titleEn,
         titleHa: sc.titleHa,
@@ -203,6 +207,7 @@ export const CivicCartoonsTab: React.FC = () => {
       const created: DisplayCartoon = {
         id: `ai-${json.scenario.id}-${Date.now()}`,
         imageSrc: stamped,
+        cleanImageSrc: json.imageDataUrl,
         alreadyBranded: true,
         titleEn: json.scenario.titleEn,
         titleHa: json.scenario.titleHa,
@@ -230,27 +235,41 @@ export const CivicCartoonsTab: React.FC = () => {
     setSelectedIdx(next);
   };
 
-  const getBrandedExportDataUrl = async (item: DisplayCartoon): Promise<string> => {
+  const getExportDataUrl = async (item: DisplayCartoon, withFooter: boolean): Promise<string> => {
+    if (!withFooter) {
+      return stampCartoonWithBranding(item.cleanImageSrc, {
+        statBadge: item.statBadge,
+        sourceIds: item.sourceIds,
+        lang,
+        includeFooter: false,
+      });
+    }
     if (item.alreadyBranded) return item.imageSrc;
-    return stampCartoonWithBranding(item.imageSrc, {
+    return stampCartoonWithBranding(item.cleanImageSrc, {
       statBadge: item.statBadge,
       sourceIds: item.sourceIds,
       lang,
+      includeFooter: true,
     });
   };
 
-  const handleDownload = async (item: DisplayCartoon) => {
+  const handleDownload = async (item: DisplayCartoon, withFooter: boolean) => {
     haptics.success();
     setDownloading(true);
     try {
-      const brandedUrl = await getBrandedExportDataUrl(item);
+      const exportUrl = await getExportDataUrl(item, withFooter);
+      const suffix = withFooter ? '' : '_clean';
       const a = document.createElement('a');
-      a.href = brandedUrl;
-      a.download = `kudinkatsina_cartoon_${item.id}.png`;
+      a.href = exportUrl;
+      a.download = `kudinkatsina_cartoon_${item.id}${suffix}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      trackEvent('card_download', 'cartoons', `Downloaded Cartoon: ${item.titleEn}`);
+      trackEvent(
+        'card_download',
+        'cartoons',
+        `Downloaded Cartoon (${withFooter ? 'branded' : 'clean'}): ${item.titleEn}`
+      );
     } finally {
       setDownloading(false);
     }
@@ -261,18 +280,19 @@ export const CivicCartoonsTab: React.FC = () => {
     setDownloading(true);
     const caption = `${isHa ? item.titleHa : item.titleEn} (${item.statBadge}) — Verified on https://kudinkatsina.vercel.app`;
     try {
-      const brandedUrl = await getBrandedExportDataUrl(item);
-      const res = await fetch(brandedUrl);
+      const exportUrl = await getExportDataUrl(item, includeFooter);
+      const suffix = includeFooter ? '' : '_clean';
+      const res = await fetch(exportUrl);
       const blob = await res.blob();
-      const file = new File([blob], `kudinkatsina_cartoon_${item.id}.png`, { type: 'image/png' });
+      const file = new File([blob], `kudinkatsina_cartoon_${item.id}${suffix}.png`, { type: 'image/png' });
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ title: item.titleEn, text: caption, files: [file] });
         trackEvent('card_share', 'cartoons', `Shared Cartoon: ${item.titleEn}`);
         return;
       }
       const a = document.createElement('a');
-      a.href = brandedUrl;
-      a.download = `kudinkatsina_cartoon_${item.id}.png`;
+      a.href = exportUrl;
+      a.download = `kudinkatsina_cartoon_${item.id}${suffix}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -432,11 +452,26 @@ export const CivicCartoonsTab: React.FC = () => {
               <button
                 type="button"
                 disabled={downloading}
-                onClick={() => void handleDownload(activeCartoon)}
+                onClick={() => void handleDownload(activeCartoon, true)}
                 className="touch-press inline-flex items-center gap-2 rounded-xl bg-[#008751] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-[#006b3f] disabled:opacity-60 sm:text-sm"
               >
                 <Download className="h-4 w-4" />
-                <span>{downloading ? 'Preparing PNG…' : 'Download Branded PNG'}</span>
+                <span>
+                  {downloading
+                    ? 'Preparing PNG…'
+                    : isHa
+                      ? 'Sauke da Tambarin Ƙasa'
+                      : 'Download with Footer'}
+                </span>
+              </button>
+              <button
+                type="button"
+                disabled={downloading}
+                onClick={() => void handleDownload(activeCartoon, false)}
+                className="touch-press inline-flex items-center gap-2 rounded-xl border-2 border-amber-400/70 bg-amber-50 px-4 py-2.5 text-xs font-extrabold text-amber-950 shadow-xs hover:bg-amber-100 disabled:opacity-60 sm:text-sm dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25"
+              >
+                <ImageIcon className="h-4 w-4" />
+                <span>{isHa ? 'Sauke Tsantsa (Babu Footer)' : 'Download Clean (No Footer)'}</span>
               </button>
               <button
                 type="button"
@@ -450,17 +485,54 @@ export const CivicCartoonsTab: React.FC = () => {
             </div>
           </div>
 
+          {/* Live Preview Footer Toggle */}
+          <div className="mx-auto mb-3 flex max-w-4xl flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              {isHa ? 'Zaɓi yanayin hoton da kake so:' : 'Preview & WhatsApp export style:'}
+            </span>
+            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1 text-xs font-bold dark:border-white/10 dark:bg-white/[0.05]">
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tap();
+                  setIncludeFooter(true);
+                }}
+                className={`rounded-lg px-3 py-1 transition ${
+                  includeFooter
+                    ? 'bg-white text-slate-950 shadow-xs dark:bg-[#008751] dark:text-white'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                }`}
+              >
+                {isHa ? 'Da Footer & Hadisi' : 'With Footer & Hadith'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tap();
+                  setIncludeFooter(false);
+                }}
+                className={`rounded-lg px-3 py-1 transition ${
+                  !includeFooter
+                    ? 'bg-white text-slate-950 shadow-xs dark:bg-amber-400 dark:text-slate-950'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                }`}
+              >
+                {isHa ? 'Tsantsar Hoto (Babu Footer)' : 'Clean Image (No Footer)'}
+              </button>
+            </div>
+          </div>
+
           {/* Crisp Newspaper Framed Editorial Cartoon Canvas */}
           <div className="mx-auto max-w-4xl overflow-hidden rounded-2xl border-2 border-slate-900 bg-white shadow-xl dark:border-white/15">
             <div className="relative bg-[#f7f4ec]">
               <img
-                src={activeCartoon.imageSrc}
+                src={includeFooter ? activeCartoon.imageSrc : activeCartoon.cleanImageSrc}
                 alt={activeCartoon.titleEn}
                 className="mx-auto max-h-[680px] w-full object-contain"
               />
 
-              {/* Signature Newspaper Vertical KudinKatsina Badge (for raw illustrated cartoons) */}
-              {!activeCartoon.alreadyBranded && (
+              {/* Signature Newspaper Vertical KudinKatsina Badge (shown only when With Footer is enabled) */}
+              {includeFooter && !activeCartoon.alreadyBranded && (
                 <div className="pointer-events-none absolute right-2.5 bottom-2.5 flex items-end gap-2">
                   <div className="rounded-md bg-white/92 px-2.5 py-1 text-right shadow-xs ring-1 ring-slate-900/15 backdrop-blur-xs">
                     <div className="font-mono-num text-[10.5px] font-extrabold text-slate-900">
@@ -477,8 +549,8 @@ export const CivicCartoonsTab: React.FC = () => {
               )}
             </div>
 
-            {/* Official KudinKatsina Emerald Footer Strip */}
-            {!activeCartoon.alreadyBranded && (
+            {/* Official KudinKatsina Emerald Footer Strip (hidden in Clean Image mode) */}
+            {includeFooter && !activeCartoon.alreadyBranded && (
               <div className="border-t-4 border-t-[#008751] bg-[#041b14] px-4 py-3 text-white sm:px-6 sm:py-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-editorial text-sm font-black tracking-tight text-white sm:text-base">

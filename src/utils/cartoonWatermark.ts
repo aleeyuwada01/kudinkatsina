@@ -63,15 +63,17 @@ export async function stampCartoonWithBranding(
     statBadge: string;
     sourceIds: string[];
     lang: 'en' | 'ha';
+    includeFooter?: boolean;
   }
 ): Promise<string> {
+  const includeFooter = meta.includeFooter !== false;
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       const W = Math.max(960, img.naturalWidth || 1024);
       const imgH = Math.round((img.naturalHeight || 768) * (W / (img.naturalWidth || 1024)));
-      const footerH = 112;
+      const footerH = includeFooter ? 112 : 0;
       const H = imgH + footerH;
 
       const canvas = document.createElement('canvas');
@@ -90,8 +92,13 @@ export async function stampCartoonWithBranding(
 
       // Subtle newspaper ink border around the cartoon panel
       ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 4;
+      ctx.lineWidth = includeFooter ? 4 : 3;
       ctx.strokeRect(2, 2, W - 4, imgH - 4);
+
+      if (!includeFooter) {
+        resolve(canvas.toDataURL('image/png'));
+        return;
+      }
 
       // Bottom-right vertical brand strip (mirroring Bulama's signature newspaper badge!)
       const stripW = 34;

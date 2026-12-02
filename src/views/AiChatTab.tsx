@@ -451,6 +451,9 @@ export const AiChatTab: React.FC = () => {
       <div className="relative mb-2.5">
         <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
         <input
+          id="ai-prompt-search"
+          name="aiPromptSearch"
+          aria-label="Search pre-built AI prompts"
           type="text"
           value={promptSearch}
           onChange={(e) => {
@@ -669,6 +672,10 @@ export const AiChatTab: React.FC = () => {
                 Optional Gemini API Key (session only):
               </span>
               <input
+                id="ai-session-api-key"
+                name="sessionApiKey"
+                aria-label="Optional Gemini API Key"
+                autoComplete="off"
                 type="password"
                 value={sessionApiKey}
                 onChange={(e) => handleSaveKey(e.target.value)}
@@ -877,6 +884,9 @@ export const AiChatTab: React.FC = () => {
           >
             <div className="flex items-end gap-2 rounded-3xl border border-slate-300 bg-slate-50/90 px-3.5 py-2 shadow-xs transition focus-within:border-[#008751] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#008751]/15 dark:border-white/15 dark:bg-[#181b23] dark:focus-within:border-emerald-400 dark:focus-within:bg-[#1a1e28]">
               <textarea
+                id="ai-chat-composer"
+                name="aiChatPrompt"
+                aria-label="Ask KudinKatsina AI"
                 ref={inputRef}
                 rows={1}
                 value={input}

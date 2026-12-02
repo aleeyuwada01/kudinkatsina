@@ -218,26 +218,26 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ currencyMode, fxRate }
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs dark:border-white/[0.08] dark:bg-[#161922]">
               <div className="flex justify-between font-semibold"><span className="text-slate-700 dark:text-slate-100">10 APCs (Unit)</span><span className="font-mono-num text-violet-700 dark:text-violet-300">₦{apcPriceM}M</span></div>
-              <input type="range" min={200} max={550} step={25} value={apcPriceM} onChange={(e) => { haptics.tick(); setApcPriceM(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
+              <input id="sec-apc-price" name="apcPriceM" type="range" min={200} max={550} step={25} value={apcPriceM} onChange={(e) => { haptics.tick(); setApcPriceM(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
             </label>
             <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs dark:border-white/[0.08] dark:bg-[#161922]">
               <div className="flex justify-between font-semibold"><span className="text-slate-700 dark:text-slate-100">70 Hilux Pickups</span><span className="font-mono-num text-sky-700 dark:text-sky-300">₦{hiluxPriceM}M</span></div>
-              <input type="range" min={75} max={180} step={5} value={hiluxPriceM} onChange={(e) => { haptics.tick(); setHiluxPriceM(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
+              <input id="sec-hilux-price" name="hiluxPriceM" type="range" min={75} max={180} step={5} value={hiluxPriceM} onChange={(e) => { haptics.tick(); setHiluxPriceM(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
             </label>
             <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs dark:border-white/[0.08] dark:bg-[#161922]">
               <div className="flex justify-between font-semibold"><span className="text-slate-700 dark:text-slate-100">700 Motorcycles</span><span className="font-mono-num text-[#006b3f] dark:text-emerald-300">₦{motoPriceM.toFixed(1)}M</span></div>
-              <input type="range" min={1.0} max={3.5} step={0.1} value={motoPriceM} onChange={(e) => { haptics.tick(); setMotoPriceM(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
+              <input id="sec-moto-price" name="motoPriceM" type="range" min={1.0} max={3.5} step={0.1} value={motoPriceM} onChange={(e) => { haptics.tick(); setMotoPriceM(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
             </label>
             <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs dark:border-white/[0.08] dark:bg-[#161922]">
               <div className="flex justify-between font-semibold"><span className="text-slate-700 dark:text-slate-100">2,000 KSCWC (30m)</span><span className="font-mono-num text-[#006b3f] dark:text-emerald-300">₦{stipendMonthlyK}k/mo</span></div>
-              <input type="range" min={50} max={160} step={10} value={stipendMonthlyK} onChange={(e) => { haptics.tick(); setStipendMonthlyK(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
+              <input id="sec-stipend-monthly" name="stipendMonthlyK" type="range" min={50} max={160} step={10} value={stipendMonthlyK} onChange={(e) => { haptics.tick(); setStipendMonthlyK(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
             </label>
             <label className="rounded-xl border border-emerald-100 bg-[#f7fbf8] p-3 text-xs sm:col-span-2 dark:border-white/[0.08] dark:bg-[#161922]">
               <div className="flex justify-between font-semibold">
                 <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-100"><Sliders className="h-3.5 w-3.5 text-[#008751]" /> Drones, Comms, Trackers &amp; Arms</span>
                 <span className="font-mono-num text-teal-700 dark:text-cyan-300">₦{commsDronesBn.toFixed(1)}B</span>
               </div>
-              <input type="range" min={1.0} max={7.0} step={0.5} value={commsDronesBn} onChange={(e) => { haptics.tick(); setCommsDronesBn(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
+              <input id="sec-comms-drones" name="commsDronesBn" type="range" min={1.0} max={7.0} step={0.5} value={commsDronesBn} onChange={(e) => { haptics.tick(); setCommsDronesBn(Number(e.target.value)); }} className="mt-2 w-full accent-[#008751]" />
             </label>
           </div>
 

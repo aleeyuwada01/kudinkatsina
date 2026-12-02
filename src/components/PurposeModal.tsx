@@ -172,6 +172,9 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
                 </span>
               </div>
               <select
+                id="welcome-lga-select"
+                name="welcomeLga"
+                aria-label={isHa ? 'Zaɓi Ƙaramar Hukumarka' : 'Check your local council'}
                 value={myLga.name}
                 onChange={(e) => {
                   haptics.select();
@@ -264,6 +267,8 @@ export const PurposeModal: React.FC<PurposeModalProps> = ({ open, onClose, onNav
         <div className="flex flex-col gap-3 border-t border-emerald-200/80 bg-[#f7fbf8] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-white/[0.09] dark:bg-[#0c0e13]">
           <label className="inline-flex cursor-pointer items-center gap-2 text-[11.5px] font-medium text-slate-600 select-none dark:text-slate-400">
             <input
+              id="welcome-dont-show-again"
+              name="dontShowAgain"
               type="checkbox"
               checked={dontShowAgain}
               onChange={(e) => setDontShowAgain(e.target.checked)}

@@ -188,7 +188,7 @@ export const BenchmarkTab: React.FC<BenchmarkTabProps> = ({ currencyMode, fxRate
             <SourcePills ids={['SRC-12', 'SRC-16']} compact />
             <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs dark:border-white/[0.1] dark:bg-[#161922]">
               <span className="text-slate-600 dark:text-slate-300">Ref:</span>
-              <input type="range" min={0.5} max={2.2} step={0.05} value={roadRefLine} onChange={(e) => { haptics.tick(); setRoadRefLine(Number(e.target.value)); }} className="w-24 accent-[#008751]" />
+              <input id="benchmark-road-ref" name="roadRefLine" aria-label="Road cost reference benchmark per km" type="range" min={0.5} max={2.2} step={0.05} value={roadRefLine} onChange={(e) => { haptics.tick(); setRoadRefLine(Number(e.target.value)); }} className="w-24 accent-[#008751]" />
               <span className="font-mono-num font-bold text-rose-700 dark:text-rose-300">₦{roadRefLine.toFixed(2)}B</span>
             </div>
           </div>
@@ -245,6 +245,9 @@ export const BenchmarkTab: React.FC<BenchmarkTabProps> = ({ currencyMode, fxRate
                   <div className="mt-2 flex items-center gap-2.5">
                     <Sliders className="h-3.5 w-3.5 text-slate-400" />
                     <input
+                      id={`sim-range-${item.id}`}
+                      name={`sim_${item.id}`}
+                      aria-label={item.label}
                       type="range"
                       min={item.min_bn}
                       max={item.max_bn}

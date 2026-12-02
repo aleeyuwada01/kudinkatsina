@@ -23,11 +23,12 @@ import {
 } from '../data/feynmanJourneyData';
 import { KATSINA_GATES, type KatsinaGateInfo } from '../data/katsinaGatesData';
 import { LEDGER_DATA } from '../data/ledgerData';
-import { MoneyJourney3D } from '../components/MoneyJourney3D';
+import { MoneyJourney3D, TOTAL_ROAD_COINS } from '../components/MoneyJourney3D';
 import { SourcePills } from '../components/SourcePills';
 import { useTheme } from '../components/ThemeContext';
 import { haptics } from '../utils/haptics';
-import { gameAudio } from '../utils/gameAudio';
+import { fdrAudioManager } from '../utils/fdrAudio';
+import { gameAudio, type GameSoundMode } from '../utils/gameAudio';
 import {
   ConfettiBurst,
   GameStartScreen,
@@ -120,6 +121,7 @@ const FEYNMAN_STORAGE_KEY = 'kudinkatsina-feynman-progress-v1';
 interface SavedFeynmanProgress {
   activeIndex: number;
   completedIds: string[];
+  collectedRoadCoins: number[];
   selectedAnswers: Record<string, number>;
   streak: number;
   bestStreak: number;
@@ -129,6 +131,7 @@ function loadSavedProgress(): SavedFeynmanProgress {
   const fallback: SavedFeynmanProgress = {
     activeIndex: 0,
     completedIds: [],
+    collectedRoadCoins: [],
     selectedAnswers: {},
     streak: 0,
     bestStreak: 0,
@@ -144,6 +147,9 @@ function loadSavedProgress(): SavedFeynmanProgress {
           ? Math.max(0, Math.min(FEYNMAN_STATIONS.length - 1, parsed.activeIndex))
           : 0,
       completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
+      collectedRoadCoins: Array.isArray(parsed.collectedRoadCoins)
+        ? parsed.collectedRoadCoins.filter((n): n is number => typeof n === 'number' && n >= 0 && n < TOTAL_ROAD_COINS)
+        : [],
       selectedAnswers:
         parsed.selectedAnswers && typeof parsed.selectedAnswers === 'object'
           ? parsed.selectedAnswers
@@ -163,16 +169,19 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
   const [lang, setLang] = useState<'en' | 'ha'>('en');
   const [activeIndex, setActiveIndex] = useState(initial.activeIndex);
   const [completedIds, setCompletedIds] = useState<string[]>(initial.completedIds);
+  const [collectedRoadCoins, setCollectedRoadCoins] = useState<number[]>(initial.collectedRoadCoins);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>(initial.selectedAnswers);
   const [activeLetter, setActiveLetter] = useState<string>('A');
   const [streak, setStreak] = useState(initial.streak);
   const [bestStreak, setBestStreak] = useState(initial.bestStreak);
   const [celebrateTick, setCelebrateTick] = useState(0);
+  const [turboTick, setTurboTick] = useState(0);
   const [activeSliceId, setActiveSliceId] = useState<string>('state-faac');
   const [activeGateId, setActiveGateId] = useState<KatsinaGateInfo['id']>('kofar-soro');
   const [focusGateT, setFocusGateT] = useState<number | null>(null);
   const [selectedGateLga, setSelectedGateLga] = useState<string | null>(null);
-  const [soundOn, setSoundOn] = useState<boolean>(() => gameAudio.isEnabled());
+  const [soundMode, setSoundMode] = useState<GameSoundMode>(() => gameAudio.getMode());
+  const soundOn = soundMode !== 'muted';
   const [started, setStarted] = useState(false);
   const [confettiTick, setConfettiTick] = useState(0);
   const [bigConfetti, setBigConfetti] = useState(false);
@@ -181,26 +190,64 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
 
   const handleStartGame = () => {
     haptics.success();
+    fdrAudioManager.pause();
     gameAudio.playEngineStart();
     setStarted(true);
     trackEvent('feynman_play', 'learn', 'Pressed Start Driving');
-    // 🎵 Kick off the Afrobeats background loop after the engine-rev SFX
+    // Kick off the soothing Afro-kalimba groove after the warm welcome chord
     setTimeout(() => {
-      if (gameAudio.isEnabled()) gameAudio.startMusic();
-    }, 600);
+      if (gameAudio.getMode() === 'full') gameAudio.startMusic();
+    }, 520);
   };
 
-  const handleToggleSound = () => {
-    const next = !soundOn;
-    setSoundOn(next);
-    gameAudio.setEnabled(next);
-    if (next) {
+  const handleCycleSoundMode = () => {
+    haptics.tap();
+    const next = gameAudio.cycleMode();
+    setSoundMode(next);
+    if (next === 'full') {
+      fdrAudioManager.pause();
       gameAudio.playGameStart(true);
       if (started) {
         setTimeout(() => {
-          if (gameAudio.isEnabled()) gameAudio.startMusic();
-        }, 600);
+          if (gameAudio.getMode() === 'full') gameAudio.startMusic();
+        }, 420);
       }
+    } else if (next === 'sfx') {
+      gameAudio.playDriveStep();
+    }
+  };
+
+  const handleToggleSoundFromStart = () => {
+    haptics.tap();
+    const next: GameSoundMode = soundMode === 'muted' ? 'full' : 'muted';
+    gameAudio.setMode(next);
+    setSoundMode(next);
+    if (next === 'full') {
+      fdrAudioManager.pause();
+      gameAudio.playGameStart(true);
+    }
+  };
+
+  const handleCollectRoadCoin = (coinIdx: number, combo: number) => {
+    if (collectedRoadCoins.includes(coinIdx)) return;
+    const nextCount = collectedRoadCoins.length + 1;
+    setCollectedRoadCoins((prev) => (prev.includes(coinIdx) ? prev : [...prev, coinIdx]));
+    if (nextCount === TOTAL_ROAD_COINS) {
+      gameAudio.playRankUp();
+      fireConfetti(true);
+      setToast({
+        id: Date.now(),
+        emoji: '🪙',
+        title: lang === 'ha' ? 'Dukkan Tsabar Hanya 20/20!' : 'All 20 Road Coins Collected!',
+        subtitle: lang === 'ha' ? '+200 Kari akan maki! Gwarzon Tuƙi!' : '+200 Road Bonus unlocked — Katsina Road Master!',
+      });
+    } else if (nextCount === 10) {
+      setToast({
+        id: Date.now(),
+        emoji: '⚡',
+        title: lang === 'ha' ? 'Rabin Hanya (10/20)!' : 'Halfway Road Coins (10/20)!',
+        subtitle: combo >= 3 ? `🔥 x${combo} Coin Combo!` : 'Keep driving with GAS / TURBO!',
+      });
     }
   };
 
@@ -209,17 +256,21 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     setConfettiTick((t) => t + 1);
   };
 
-  // 🎵 Stop music when user navigates away from the game tab
+  // Pause FDR 1933 broadcast when entering the 3D game tab & stop game music on exit
   useEffect(() => {
-    return () => { gameAudio.stopMusic(); };
+    fdrAudioManager.pause();
+    return () => {
+      gameAudio.stopMusic();
+    };
   }, []);
 
-  // Persist streak, best streak, unlocked badges & active station in localStorage
+  // Persist streak, best streak, road coins, unlocked badges & active station in localStorage
   useEffect(() => {
     try {
       const payload: SavedFeynmanProgress = {
         activeIndex,
         completedIds,
+        collectedRoadCoins,
         selectedAnswers,
         streak,
         bestStreak,
@@ -228,13 +279,13 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     } catch {
       // ignore private-mode storage failures
     }
-  }, [activeIndex, completedIds, selectedAnswers, streak, bestStreak]);
+  }, [activeIndex, completedIds, collectedRoadCoins, selectedAnswers, streak, bestStreak]);
 
   const isHa = lang === 'ha';
   const station = FEYNMAN_STATIONS[activeIndex];
   const chosenOpt = selectedAnswers[station.id];
   const isCorrect = chosenOpt === station.quiz.correctIndex;
-  const totalCoins = completedIds.length * 100;
+  const totalCoins = completedIds.length * 100 + collectedRoadCoins.length * 10;
   const allComplete = completedIds.length === FEYNMAN_STATIONS.length;
   const rank = getKatsinaRank(completedIds.length, isHa);
 
@@ -347,12 +398,25 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
     }
   };
 
+  const handleTurboNext = () => {
+    const nextIdx = activeIndex < FEYNMAN_STATIONS.length - 1 ? activeIndex + 1 : 0;
+    haptics.select();
+    gameAudio.playTurboBoost();
+    setFocusGateT(null);
+    setSelectedGateLga(null);
+    setTurboTick((t) => t + 1);
+    setActiveIndex(nextIdx);
+    const target = FEYNMAN_STATIONS[nextIdx];
+    trackEvent('feynman_play', 'learn', `Turbo Stop ${nextIdx + 1}: ${target.heritageTagEn}`);
+  };
+
   const handleResetGame = () => {
     haptics.tap();
-    gameAudio.stopMusic();   // 🎵 fade out music on reset
+    gameAudio.stopMusic();
     setStarted(false);
     setActiveIndex(0);
     setCompletedIds([]);
+    setCollectedRoadCoins([]);
     setSelectedAnswers({});
     setStreak(0);
     setShowVictory(false);
@@ -367,6 +431,7 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
         JSON.stringify({
           activeIndex: 0,
           completedIds: [],
+          collectedRoadCoins: [],
           selectedAnswers: {},
           streak: 0,
           bestStreak,
@@ -388,18 +453,19 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
         solved={completedIds.length}
         total={FEYNMAN_STATIONS.length}
         soundOn={soundOn}
-        onToggleSound={handleToggleSound}
+        onToggleSound={handleToggleSoundFromStart}
         onStart={handleStartGame}
       />
       <VictoryModal
         open={showVictory}
         isHa={isHa}
         bestStreak={bestStreak}
+        totalCoins={totalCoins}
         onClose={() => setShowVictory(false)}
         onShare={() => {
           const text = isHa
-            ? 'Na zama Sarkin Gaskiya (800/800) a wasan Kuɗin Katsina! Gwada ka ma: https://kudinkatsina.com'
-            : 'I became Sarkin Gaskiya (800/800) in the KudinKatsina Money Road game! Try it: https://kudinkatsina.com';
+            ? `Na zama Sarkin Gaskiya (${totalCoins}/1000) a wasan Kuɗin Katsina! Gwada ka ma: https://kudinkatsina.com`
+            : `I became Sarkin Gaskiya (${totalCoins}/1000) in the KudinKatsina Money Road 3D game! Try it: https://kudinkatsina.com`;
           trackEvent('card_share', 'learn', 'Shared Sarkin Gaskiya victory');
           window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
         }}
@@ -446,10 +512,10 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
 
           {/* Right HUD: Rank + Coins + Streak + Language */}
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/15 px-2.5 py-1.5">
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/15 px-3 py-1.5">
               <Coins className="h-4 w-4 text-amber-500" />
-              <span className="font-mono-num text-xs font-extrabold text-amber-900 dark:text-amber-300">
-                {totalCoins}/800
+              <span className="font-mono-num text-xs font-black text-amber-900 dark:text-amber-300">
+                {totalCoins}/1000
               </span>
             </div>
 
@@ -499,18 +565,21 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
 
             <button
               type="button"
-              onClick={handleToggleSound}
-              title={soundOn ? 'Mute game sounds' : 'Enable game sounds'}
-              className={`touch-press flex h-8 w-8 items-center justify-center rounded-xl border transition ${
-                soundOn
-                  ? 'border-emerald-500/40 bg-emerald-500/12 text-[#006b3f] dark:text-emerald-300'
-                  : 'border-slate-200 bg-white text-slate-400 dark:border-white/10 dark:bg-white/5'
+              onClick={handleCycleSoundMode}
+              title="Switch sound mode: Afro-Kalimba Music + SFX / SFX Only / Muted"
+              className={`touch-press inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition ${
+                soundMode === 'full'
+                  ? 'border-emerald-500/45 bg-emerald-500/15 text-[#006b3f] dark:text-emerald-300'
+                  : soundMode === 'sfx'
+                    ? 'border-amber-500/45 bg-amber-500/15 text-amber-900 dark:text-amber-300'
+                    : 'border-slate-200 bg-white text-slate-400 dark:border-white/10 dark:bg-white/5'
               }`}
             >
-              {soundOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+              {soundMode === 'muted' ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+              <span>{soundMode === 'full' ? 'Music + SFX' : soundMode === 'sfx' ? 'SFX Only' : 'Muted'}</span>
             </button>
 
-            {completedIds.length > 0 && (
+            {(completedIds.length > 0 || collectedRoadCoins.length > 0) && (
               <button
                 type="button"
                 onClick={handleResetGame}
@@ -556,6 +625,9 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
             onSelectStation={handleSelectStation}
             isDark={isDark}
             celebrateTick={celebrateTick}
+            turboTick={turboTick}
+            collectedRoadCoins={collectedRoadCoins}
+            onCollectRoadCoin={handleCollectRoadCoin}
             focusGateT={focusGateT}
             landmarkLabel={
               selectedGateLga
@@ -570,25 +642,33 @@ export const FeynmanGameTab: React.FC<FeynmanGameTabProps> = ({ onNavigateTab })
             }
           />
 
-          {/* Tactile Drive Controls */}
-          <div className="flex items-center justify-between gap-2">
+          {/* Tactile Drive & Turbo Boost Controls */}
+          <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               disabled={activeIndex === 0}
               onClick={() => handleSelectStation(activeIndex - 1)}
-              className="touch-press inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 disabled:opacity-40 dark:border-white/10 dark:bg-[#111318] dark:text-slate-200"
+              className="touch-press inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-extrabold text-slate-700 disabled:opacity-40 dark:border-white/10 dark:bg-[#111318] dark:text-slate-200"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>{isHa ? 'Tashar Baya' : 'Previous'}</span>
+              <span>{isHa ? 'Baya' : 'Previous'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleTurboNext}
+              className="touch-press inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 px-3 py-2.5 text-xs font-black text-slate-950 shadow-sm hover:brightness-110"
+            >
+              <span>🔥 {isHa ? 'Turbo Gaba' : 'Turbo Boost'}</span>
             </button>
 
             <button
               type="button"
               disabled={activeIndex === FEYNMAN_STATIONS.length - 1}
               onClick={() => handleSelectStation(activeIndex + 1)}
-              className="touch-press inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#008751] to-emerald-600 px-3 py-2.5 text-xs font-bold text-white shadow-xs hover:brightness-105 disabled:opacity-40"
+              className="touch-press inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#008751] to-emerald-600 px-3 py-2.5 text-xs font-extrabold text-white shadow-xs hover:brightness-105 disabled:opacity-40"
             >
-              <span>{isHa ? 'Tuƙa Gaba' : 'Drive Next Stop'}</span>
+              <span>{isHa ? 'Tasha Ta Gaba' : 'Next Stop'}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>

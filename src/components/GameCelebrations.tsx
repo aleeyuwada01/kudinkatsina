@@ -186,9 +186,15 @@ export const GameStartScreen: React.FC<{
         </h2>
         <p className="mt-1.5 text-xs leading-relaxed text-emerald-100/85">
           {isHa
-            ? 'Wuce Kofar Soro, Gobarau da ƙofofin Katsina. Ka amsa tambayoyi, ka tara tsabar kuɗi, ka zama Sarkin Gaskiya!'
-            : 'Roll past Kofar Soro, Gobarau and the ancient gates. Answer each landmark quiz, collect coins and rise to Sarkin Gaskiya!'}
+            ? 'Tuƙa motar Katsina da GAS da TURBO, tattara tsabar Naira 20 a hanya, sauya rana/dare, ka amsa tambayoyin tashoshi 8 don zama Sarkin Gaskiya!'
+            : 'Drive manually with GAS, 🔥 TURBO & 📯 Horn, grab 20 spinning Naira road coins, switch Day/Sunset/Night sky & conquer all 8 landmarks to become Sarkin Gaskiya!'}
         </p>
+
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold text-amber-200/95">
+          <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5">▲ Gas &amp; 🔥 Turbo</span>
+          <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5">🪙 20 Road Coins</span>
+          <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5">☀️🌅🌙 Sky Switch</span>
+        </div>
 
         {hasProgress && (
           <div className="font-mono-num mt-3 inline-flex rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-200">
@@ -204,8 +210,8 @@ export const GameStartScreen: React.FC<{
           <span>{hasProgress ? (isHa ? 'Ci Gaba Da Tuƙi' : 'Continue Driving') : isHa ? 'Fara Tuƙi' : 'Start Driving'}</span>
           <ArrowRight className="h-4 w-4" />
         </button>
-        <p className="mt-2.5 text-[10.5px] text-emerald-200/60">
-          {isHa ? 'Sauti yana kunne — za ka iya kashe shi a sama' : 'Sound is on — tap the speaker to mute'}
+        <p className="mt-2.5 text-[10.5px] text-emerald-200/65">
+          {isHa ? 'Kiɗan Afro-Kalimba mai daɗi yana kunne — za ka iya canzawa ko kashewa a sama' : 'Soothing Afro-Kalimba soundtrack ready — tap speaker to switch Music / SFX / Mute'}
         </p>
       </div>
     </div>
@@ -217,10 +223,11 @@ export const VictoryModal: React.FC<{
   open: boolean;
   isHa: boolean;
   bestStreak: number;
+  totalCoins?: number;
   onClose: () => void;
   onShare: () => void;
   onCheckLga?: () => void;
-}> = ({ open, isHa, bestStreak, onClose, onShare, onCheckLga }) => {
+}> = ({ open, isHa, bestStreak, totalCoins = 800, onClose, onShare, onCheckLga }) => {
   if (!open) return null;
   return (
     <div
@@ -235,7 +242,7 @@ export const VictoryModal: React.FC<{
         onClick={(e) => e.stopPropagation()}
       >
         <Trophy className="mx-auto h-14 w-14 text-amber-300 drop-shadow" />
-        <div className="font-mono-num mt-2 text-xs font-bold tracking-widest text-amber-300">800 / 800</div>
+        <div className="font-mono-num mt-2 text-xs font-bold tracking-widest text-amber-300">{totalCoins} / 1000 COINS</div>
         <h2 className="font-editorial mt-1 text-2xl font-extrabold">Sarkin Gaskiya 🏆</h2>
         <p className="mt-2 text-xs leading-relaxed text-emerald-100/90">
           {isHa

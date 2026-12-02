@@ -275,6 +275,9 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
                 <div className="mt-2 flex items-center gap-2">
                   <MapPin className="h-5 w-5 text-[#008751] dark:text-emerald-400" />
                   <select
+                    id="lga-explorer-select"
+                    name="lgaExplorerSelect"
+                    aria-label="Select Local Government Area"
                     value={selectedLga.name}
                     onChange={(e) => {
                       haptics.select();
@@ -450,13 +453,13 @@ export const LgaExplorerTab: React.FC<LgaExplorerTabProps> = ({
             </div>
           </div>
           <div className="flex flex-wrap gap-2 text-xs">
-            <select value={zoneFilter} onChange={(e) => { haptics.tap(); setZoneFilter(e.target.value); }} className="rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-slate-800 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-100">
+            <select id="lga-zone-filter" name="lgaZoneFilter" aria-label="Filter LGAs by senatorial zone" value={zoneFilter} onChange={(e) => { haptics.tap(); setZoneFilter(e.target.value); }} className="rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-slate-800 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-100">
               <option value="All">All 3 Senatorial Zones</option>
               <option value="Katsina North (Daura)">Daura Zone (12)</option>
               <option value="Katsina Central">Katsina Central (11)</option>
               <option value="Katsina South (Funtua)">Funtua Zone (11)</option>
             </select>
-            <select value={tierFilter} onChange={(e) => { haptics.tap(); setTierFilter(e.target.value); }} className="rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-slate-800 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-100">
+            <select id="lga-tier-filter" name="lgaTierFilter" aria-label="Filter LGAs by security tier" value={tierFilter} onChange={(e) => { haptics.tap(); setTierFilter(e.target.value); }} className="rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-slate-800 dark:border-white/[0.1] dark:bg-[#161922] dark:text-slate-100">
               <option value="All">All Security Tiers</option>
               <option value="Frontline">Primary Frontline (8)</option>
               <option value="Adjacent / Vulnerable">Adjacent / Vulnerable (9)</option>

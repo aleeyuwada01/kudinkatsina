@@ -321,6 +321,9 @@ export const ShareCardsTab: React.FC = () => {
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-400" />
               <input
+                id="share-cards-search"
+                name="shareCardsSearch"
+                aria-label="Search shareable fact cards"
                 type="text"
                 value={search}
                 onChange={(e) => {

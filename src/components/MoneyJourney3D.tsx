@@ -2,6 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { FeynmanStation } from '../data/feynmanJourneyData';
 import { KATSINA_GATES } from '../data/katsinaGatesData';
+import { gameAudio } from '../utils/gameAudio';
+import { haptics } from '../utils/haptics';
+
+export const TOTAL_ROAD_COINS = 20;
 
 interface MoneyJourney3DProps {
   stations: FeynmanStation[];
@@ -11,11 +15,19 @@ interface MoneyJourney3DProps {
   isDark: boolean;
   /** Increment whenever a quiz is solved to trigger a 3D golden coin burst */
   celebrateTick?: number;
+  /** Increment to trigger a dramatic turbo nitro rush to the next stop */
+  turboTick?: number;
+  /** Already collected road coin indices (0..19) */
+  collectedRoadCoins?: number[];
+  /** Callback fired live whenever the truck drives through a collectible 3D Naira coin */
+  onCollectRoadCoin?: (coinIdx: number, combo: number) => void;
   /** Current landmark label shown subtly in the 3D HUD */
   landmarkLabel?: string;
   /** Optional spline target override when inspecting a specific Katsina Gate / LGA */
   focusGateT?: number | null;
 }
+
+type SkyAtmosphere = 'day' | 'sunset' | 'night';
 
 type PerfTier = 'eco' | 'balanced' | 'high';
 
@@ -108,6 +120,9 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   onSelectStation,
   isDark,
   celebrateTick = 0,
+  turboTick = 0,
+  collectedRoadCoins = [],
+  onCollectRoadCoin,
   landmarkLabel,
   focusGateT = null,
 }) => {
@@ -117,8 +132,18 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   const [sceneReady, setSceneReady] = useState(false);
   const [perfMode, setPerfMode] = useState<'auto' | 'eco'>('auto');
   const [camMode, setCamMode] = useState<'truck' | 'gobarau'>('truck');
+  const [skyMode, setSkyMode] = useState<SkyAtmosphere>(() => (isDark ? 'sunset' : 'day'));
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [activeTierLabel, setActiveTierLabel] = useState<string>('Auto 3D');
+  const [speedKmh, setSpeedKmh] = useState<number>(0);
+  const [turboActiveUi, setTurboActiveUi] = useState<boolean>(false);
+  const [coinPopup, setCoinPopup] = useState<{ id: number; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!coinPopup) return;
+    const t = window.setTimeout(() => setCoinPopup(null), 1150);
+    return () => window.clearTimeout(t);
+  }, [coinPopup]);
 
   useEffect(() => {
     const onFsChange = () => {
@@ -157,17 +182,33 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   const targetIndexRef = useRef(activeIndex);
   const focusGateTRef = useRef<number | null>(focusGateT);
   const completedRef = useRef<Set<string>>(new Set(completedIds));
+  const collectedCoinsRef = useRef<Set<number>>(new Set(collectedRoadCoins));
   const onSelectRef = useRef(onSelectStation);
+  const onCollectCoinRef = useRef(onCollectRoadCoin);
   const isDarkRef = useRef(isDark);
   const camModeRef = useRef(camMode);
+  const skyModeRef = useRef<SkyAtmosphere>(skyMode);
   const burstTriggerRef = useRef(0);
+  const manualDriveRef = useRef(false);
+  const selfTriggeredStationRef = useRef<number | null>(null);
+  const controlsRef = useRef({ gas: false, rev: false, turbo: false });
+  const turboBurstTimerRef = useRef(0);
+  const lastCoinPickupTimeRef = useRef(0);
+  const coinComboRef = useRef(0);
+  const hornBounceRef = useRef(0);
 
   useEffect(() => {
     targetIndexRef.current = activeIndex;
+    if (selfTriggeredStationRef.current === activeIndex) {
+      selfTriggeredStationRef.current = null;
+      return;
+    }
+    manualDriveRef.current = false;
   }, [activeIndex]);
 
   useEffect(() => {
     focusGateTRef.current = focusGateT;
+    if (focusGateT !== null) manualDriveRef.current = false;
   }, [focusGateT]);
 
   useEffect(() => {
@@ -175,8 +216,16 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   }, [completedIds]);
 
   useEffect(() => {
+    collectedCoinsRef.current = new Set(collectedRoadCoins);
+  }, [collectedRoadCoins]);
+
+  useEffect(() => {
     onSelectRef.current = onSelectStation;
   }, [onSelectStation]);
+
+  useEffect(() => {
+    onCollectCoinRef.current = onCollectRoadCoin;
+  }, [onCollectRoadCoin]);
 
   useEffect(() => {
     isDarkRef.current = isDark;
@@ -187,10 +236,90 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
   }, [camMode]);
 
   useEffect(() => {
+    skyModeRef.current = skyMode;
+  }, [skyMode]);
+
+  useEffect(() => {
     if (celebrateTick > 0) {
       burstTriggerRef.current = 1;
     }
   }, [celebrateTick]);
+
+  useEffect(() => {
+    if (turboTick > 0) {
+      turboBurstTimerRef.current = 1.15;
+      setTurboActiveUi(true);
+    }
+  }, [turboTick]);
+
+  const triggerHorn = () => {
+    haptics.tap();
+    gameAudio.playHorn();
+    hornBounceRef.current = 1.0;
+  };
+
+  const triggerManualTurbo = () => {
+    haptics.select();
+    gameAudio.playTurboBoost();
+    manualDriveRef.current = true;
+    turboBurstTimerRef.current = Math.max(turboBurstTimerRef.current, 1.35);
+    setTurboActiveUi(true);
+  };
+
+  // Keyboard arcade driving controls (W/S/ArrowUp/ArrowDown/Space/H)
+  useEffect(() => {
+    const isTypingTarget = (el: EventTarget | null) =>
+      el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return;
+      if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') {
+        if (e.key === 'ArrowUp') e.preventDefault();
+        manualDriveRef.current = true;
+        controlsRef.current.gas = true;
+      } else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') {
+        if (e.key === 'ArrowDown') e.preventDefault();
+        manualDriveRef.current = true;
+        controlsRef.current.rev = true;
+      } else if (e.key === ' ' || e.key === 'Shift') {
+        if (e.key === ' ') e.preventDefault();
+        if (!controlsRef.current.turbo) {
+          gameAudio.playTurboBoost();
+          setTurboActiveUi(true);
+        }
+        manualDriveRef.current = true;
+        controlsRef.current.turbo = true;
+        turboBurstTimerRef.current = 0.85;
+      } else if (e.key === 'h' || e.key === 'H') {
+        triggerHorn();
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') {
+        controlsRef.current.gas = false;
+      } else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') {
+        controlsRef.current.rev = false;
+      } else if (e.key === ' ' || e.key === 'Shift') {
+        controlsRef.current.turbo = false;
+      }
+    };
+
+    const onBlur = () => {
+      controlsRef.current.gas = false;
+      controlsRef.current.rev = false;
+      controlsRef.current.turbo = false;
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, []);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -276,6 +405,60 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       dirLight.shadow.camera.bottom = -d;
     }
     scene.add(dirLight);
+
+    // =========================================================================
+    // ATMOSPHERIC SKY PROPS: GOLDEN SAHEL SUN, DRIFTING CLOUDS & NIGHT STARS
+    // =========================================================================
+    const sunOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(2.6, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xfde047 })
+    );
+    sunOrb.position.set(22, 16, -34);
+    scene.add(sunOrb);
+
+    const cloudGroup = new THREE.Group();
+    const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78 });
+    const cloudPuffGeo = new THREE.SphereGeometry(1.4, 10, 8);
+    const cloudEntries: { grp: THREE.Group; baseX: number; speed: number }[] = [];
+    [
+      [-24, 14.5, -24, 0.35],
+      [-8, 16.5, -30, 0.28],
+      [10, 15.2, -26, 0.42],
+      [25, 13.8, -18, 0.31],
+      [-18, 15.0, 12, 0.25],
+      [14, 16.0, 10, 0.38],
+      [0, 17.5, -14, 0.22],
+    ].forEach(([cx, cy, cz, spd], ci) => {
+      const cg = new THREE.Group();
+      const p1 = new THREE.Mesh(cloudPuffGeo, cloudMat);
+      const p2 = new THREE.Mesh(cloudPuffGeo, cloudMat);
+      p2.scale.set(0.75, 0.65, 0.75);
+      p2.position.set(1.2, -0.2, 0.15);
+      const p3 = new THREE.Mesh(cloudPuffGeo, cloudMat);
+      p3.scale.set(0.7, 0.6, 0.7);
+      p3.position.set(-1.1, -0.25, -0.1);
+      cg.add(p1, p2, p3);
+      cg.position.set(cx, cy, cz);
+      cg.scale.setScalar(0.95 + (ci % 3) * 0.2);
+      cloudGroup.add(cg);
+      cloudEntries.push({ grp: cg, baseX: cx, speed: spd });
+    });
+    scene.add(cloudGroup);
+
+    // 140 Twinkling Katsina Night Stars
+    const starPositions = new Float32Array(140 * 3);
+    for (let i = 0; i < 140; i++) {
+      const ang = (i * 2.39996) % (Math.PI * 2);
+      const rad = 32 + (i % 7) * 4.5;
+      starPositions[i * 3] = Math.cos(ang) * rad;
+      starPositions[i * 3 + 1] = 10 + (i % 15) * 1.9;
+      starPositions[i * 3 + 2] = Math.sin(ang) * rad - 4;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xfef08a, size: 0.42, transparent: true, opacity: 0 });
+    const starsMesh = new THREE.Points(starGeo, starMat);
+    scene.add(starsMesh);
 
     // Katsina Sahel Island: lush green savannah top + warm terracotta laterite earth cliff
     const ground = new THREE.Mesh(
@@ -457,6 +640,61 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     );
     scene.add(flowPulseInst);
     const _flowPt = new THREE.Vector3();
+
+    // =========================================================================
+    // 20 COLLECTIBLE SPINNING 3D GOLDEN NAIRA COINS RIGHT ALONG THE ROAD!
+    // =========================================================================
+    const roadCoinTs = Array.from(
+      { length: TOTAL_ROAD_COINS },
+      (_, i) => 0.065 + (i / (TOTAL_ROAD_COINS - 1)) * 0.875
+    );
+    const roadCoinPositions = roadCoinTs.map((t) => roadCurve.getPointAt(t));
+    const roadCoinMat = makeMat(0xfacc15, {
+      metalness: 0.7,
+      roughness: 0.25,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.55,
+    });
+    const roadCoinInst = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.36, 0.36, 0.1, 14),
+      roadCoinMat,
+      TOTAL_ROAD_COINS
+    );
+    scene.add(roadCoinInst);
+
+    // 10 Solar Roadside Streetlights (glow warmly at Sunset & Katsina Night!)
+    const lampCount = 10;
+    const lampPoleInst = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.045, 0.06, 2.35, 6),
+      makeMat(0x475569),
+      lampCount
+    );
+    const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    const lampBulbInst = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(0.18, 8, 6),
+      lampBulbMat,
+      lampCount
+    );
+    for (let i = 0; i < lampCount; i++) {
+      const lt = 0.05 + (i / (lampCount - 1)) * 0.9;
+      const pt = roadCurve.getPointAt(lt);
+      const tan = roadCurve.getTangentAt(lt).normalize();
+      const side = i % 2 === 0 ? 1 : -1;
+      const lx = pt.x - tan.z * 1.48 * side;
+      const lz = pt.z + tan.x * 1.48 * side;
+      dummy.position.set(lx, 1.18, lz);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      lampPoleInst.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(lx + tan.z * 0.25 * side, 2.32, lz - tan.x * 0.25 * side);
+      dummy.updateMatrix();
+      lampBulbInst.setMatrixAt(i, dummy.matrix);
+    }
+    lampPoleInst.instanceMatrix.needsUpdate = true;
+    lampBulbInst.instanceMatrix.needsUpdate = true;
+    scene.add(lampPoleInst, lampBulbInst);
 
     // =========================================================================
     // 4 HISTORIC KATSINA CITY GATES (ƘOFOFIN KATSINA) SPANNING OVER THE ROAD!
@@ -856,6 +1094,43 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     rearPlate.rotation.y = Math.PI;
     truck.add(frontPlate, rearPlate);
 
+    // Glowing Twin Truck Headlight Beams (illuminates road at Sunset & Night!)
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: 0xfef08a,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false,
+    });
+    const headBeamGeo = new THREE.ConeGeometry(0.55, 2.8, 10, 1, true);
+    const leftBeam = new THREE.Mesh(headBeamGeo, beamMat);
+    leftBeam.rotation.x = -Math.PI / 2;
+    leftBeam.position.set(-0.28, 0.42, 2.18);
+    const rightBeam = leftBeam.clone();
+    rightBeam.position.x = 0.28;
+    truck.add(leftBeam, rightBeam);
+
+    // Glowing Nitro Turbo Exhaust Flame Cones (lights up during Turbo Boost!)
+    const turboFlameMat = new THREE.MeshBasicMaterial({
+      color: 0x34d399,
+      transparent: true,
+      opacity: 0.85,
+    });
+    const turboFlameCoreMat = new THREE.MeshBasicMaterial({
+      color: 0xfde047,
+      transparent: true,
+      opacity: 0.95,
+    });
+    const turboGroup = new THREE.Group();
+    const flameOuter = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.35, 8), turboFlameMat);
+    flameOuter.rotation.x = -Math.PI / 2;
+    flameOuter.position.set(0, 0.42, -1.42);
+    const flameInner = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.95, 8), turboFlameCoreMat);
+    flameInner.rotation.x = -Math.PI / 2;
+    flameInner.position.set(0, 0.42, -1.28);
+    turboGroup.add(flameOuter, flameInner);
+    turboGroup.visible = false;
+    truck.add(turboGroup);
+
     scene.add(truck);
 
     // =========================================================================
@@ -955,6 +1230,9 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     const _skyTarget = new THREE.Color();
 
     let currentT = stations[targetIndexRef.current]?.roadT ?? 0.04;
+    let truckVelT = 0;
+    let lastSpeedReportTs = 0;
+    let lastAutoStationIdx = targetIndexRef.current;
     let rafId = 0;
     let lastFrameTs = performance.now();
     let elapsed = 0;
@@ -995,49 +1273,199 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
         }
       }
 
-      // Warm Katsina Sahel daytime sky / deep emerald night sky
-      _skyTarget.setHex(isDarkRef.current ? 0x0d1714 : 0xf4ede1);
-      (scene.background as THREE.Color).lerp(_skyTarget, Math.min(1, dt * 5));
+      // Dynamic Sky Atmosphere: Sahel Day · Golden Sunset · Starry Katsina Night
+      const sky = skyModeRef.current;
+      const targetSkyHex =
+        sky === 'day' ? 0xdbeafe : sky === 'sunset' ? 0x3b1c26 : 0x061318;
+      _skyTarget.setHex(targetSkyHex);
+      (scene.background as THREE.Color).lerp(_skyTarget, Math.min(1, dt * 4.5));
       if (scene.fog instanceof THREE.Fog) scene.fog.color.copy(scene.background as THREE.Color);
+
+      const isNight = sky === 'night';
+      const isSunset = sky === 'sunset';
+      hemiLight.intensity += ((isNight ? 0.55 : isSunset ? 0.95 : 1.25) - hemiLight.intensity) * Math.min(1, dt * 4);
+      dirLight.intensity += ((isNight ? 0.45 : isSunset ? 1.35 : 1.3) - dirLight.intensity) * Math.min(1, dt * 4);
+      dirLight.color.setHex(isNight ? 0x93c5fd : isSunset ? 0xfb923c : 0xffedd5);
+
+      sunOrb.visible = !isNight;
+      if (!isNight) {
+        sunOrb.position.y += ((isSunset ? 5.5 : 16.5) - sunOrb.position.y) * Math.min(1, dt * 3);
+        (sunOrb.material as THREE.MeshBasicMaterial).color.setHex(isSunset ? 0xf97316 : 0xfde047);
+      }
+
+      // Drift Sahel clouds softly
+      cloudMat.opacity += ((isNight ? 0.14 : isSunset ? 0.52 : 0.8) - cloudMat.opacity) * Math.min(1, dt * 3);
+      cloudMat.color.setHex(isSunset ? 0xfdba74 : 0xffffff);
+      for (let i = 0; i < cloudEntries.length; i++) {
+        const c = cloudEntries[i];
+        c.grp.position.x = ((c.baseX + elapsed * c.speed + 35) % 70) - 35;
+      }
+
+      // Twinkle stars & glow headlights/streetlights at Night/Sunset
+      const targetStarOp = isNight ? 0.88 : isSunset ? 0.25 : 0;
+      starMat.opacity += (targetStarOp - starMat.opacity) * Math.min(1, dt * 3);
+      starsMesh.rotation.y = elapsed * 0.012;
+
+      const targetBeamOp = isNight ? 0.32 : isSunset ? 0.16 : 0;
+      beamMat.opacity += (targetBeamOp - beamMat.opacity) * Math.min(1, dt * 4);
+      lampBulbMat.color.setHex(isNight || isSunset ? 0xfef08a : 0xcbd5e1);
 
       // Rotate Gobarau Golden Finial softly
       finial.rotation.y = elapsed * 1.4;
 
-      // Animate 24 Golden Naira Money-Flow Pulses gliding smoothly along the 3D Katsina Road (zero allocation)
+      // Animate 24 Golden Naira Money-Flow Pulses gliding smoothly along the 3D Katsina Road
       for (let i = 0; i < FLOW_PULSE_COUNT; i++) {
         const ft = (elapsed * 0.085 + i / FLOW_PULSE_COUNT) % 1;
         roadCurve.getPointAt(ft, _flowPt);
         const sideOffset = (i % 2 === 0 ? 1 : -1) * 0.42;
         dummy.position.set(
           _flowPt.x + sideOffset * 0.45,
-          0.26 + Math.sin(elapsed * 4 + i) * 0.06,
+          0.24 + Math.sin(elapsed * 4 + i) * 0.05,
           _flowPt.z - sideOffset * 0.45
         );
         dummy.rotation.set(0, elapsed * 3 + i, 0);
-        const pulseScale = 0.8 + Math.sin(elapsed * 5 + i) * 0.2;
-        dummy.scale.setScalar(pulseScale);
+        dummy.scale.setScalar(0.75 + Math.sin(elapsed * 5 + i) * 0.18);
         dummy.updateMatrix();
         flowPulseInst.setMatrixAt(i, dummy.matrix);
       }
       flowPulseInst.instanceMatrix.needsUpdate = true;
 
-      // Frame-rate-independent truck driving (supports both Station stops & Ancient Katsina Gates!)
-      const targetT =
-        focusGateTRef.current !== null
-          ? focusGateTRef.current
-          : (stations[targetIndexRef.current]?.roadT ?? 0.04);
-      const diff = targetT - currentT;
-      currentT += diff * (1 - Math.exp(-4.2 * dt));
+      // HYBRID ARCADE PHYSICS: Manual Driving (W/S/↑/↓/Turbo/Pedals) OR Autopilot to Selected Landmark!
+      if (turboBurstTimerRef.current > 0) {
+        turboBurstTimerRef.current = Math.max(0, turboBurstTimerRef.current - dt);
+        if (turboBurstTimerRef.current === 0 && !controlsRef.current.turbo) {
+          setTurboActiveUi(false);
+        }
+      }
+      const isTurboNow = controlsRef.current.turbo || turboBurstTimerRef.current > 0;
+
+      if (manualDriveRef.current) {
+        const accel = isTurboNow ? 0.28 : 0.16;
+        const maxSpeed = isTurboNow ? 0.195 : 0.095;
+        if (controlsRef.current.gas || turboBurstTimerRef.current > 0) {
+          truckVelT = Math.min(maxSpeed, truckVelT + accel * dt);
+        } else if (controlsRef.current.rev) {
+          truckVelT = Math.max(-0.085, truckVelT - 0.18 * dt);
+        } else {
+          truckVelT *= Math.exp(-5.2 * dt);
+          if (Math.abs(truckVelT) < 0.0008) truckVelT = 0;
+        }
+        currentT += truckVelT * dt;
+        // Wrap or softly bounce at road edges
+        if (currentT > 0.982) {
+          currentT = 0.982;
+          truckVelT = 0;
+        } else if (currentT < 0.015) {
+          currentT = 0.015;
+          truckVelT = 0;
+        }
+
+        // Auto-discover landmarks as player drives right past them!
+        for (let i = 0; i < stations.length; i++) {
+          if (Math.abs(currentT - stations[i].roadT) < 0.028 && lastAutoStationIdx !== i) {
+            lastAutoStationIdx = i;
+            if (targetIndexRef.current !== i) {
+              targetIndexRef.current = i;
+              selfTriggeredStationRef.current = i;
+              onSelectRef.current(i);
+            }
+            break;
+          }
+        }
+      } else {
+        const targetT =
+          focusGateTRef.current !== null
+            ? focusGateTRef.current
+            : (stations[targetIndexRef.current]?.roadT ?? 0.04);
+        const diff = targetT - currentT;
+        const rate = isTurboNow ? 7.5 : 4.2;
+        const step = diff * (1 - Math.exp(-rate * dt));
+        currentT += step;
+        truckVelT = step / Math.max(dt, 0.008);
+        lastAutoStationIdx = targetIndexRef.current;
+      }
+
       const clampedT = Math.max(0.01, Math.min(0.985, currentT));
+      const absSpeed = Math.abs(truckVelT);
+
+      // Update live KM/H speedometer readout (throttled ~10 Hz for zero React overhead)
+      if (nowTs - lastSpeedReportTs > 95) {
+        lastSpeedReportTs = nowTs;
+        setSpeedKmh(Math.min(140, Math.round(absSpeed * 740)));
+      }
+
+      // Dynamic camera FOV speed rush during Turbo Boost!
+      const targetFov = isTurboNow && absSpeed > 0.03 ? 50 : 42;
+      if (Math.abs(camera.fov - targetFov) > 0.1) {
+        camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 6);
+        camera.updateProjectionMatrix();
+      }
+
+      // Horn playful hop + engine road rumble bounce
+      if (hornBounceRef.current > 0) {
+        hornBounceRef.current = Math.max(0, hornBounceRef.current - dt * 3.5);
+      }
+      const bounceY =
+        0.06 +
+        Math.sin(elapsed * 24) * Math.min(0.04, absSpeed * 0.25) +
+        Math.sin(hornBounceRef.current * Math.PI) * 0.24;
 
       roadCurve.getPointAt(clampedT, _truckPos);
       roadCurve.getPointAt(Math.min(0.995, clampedT + 0.018), _aheadPos);
-      truck.position.set(_truckPos.x, 0.06, _truckPos.z);
-      truck.lookAt(_aheadPos.x, 0.06, _aheadPos.z);
+      truck.position.set(_truckPos.x, bounceY, _truckPos.z);
+      truck.lookAt(_aheadPos.x, bounceY, _aheadPos.z);
 
-      const wheelSpin = Math.abs(diff) * 28 + dt * 1.1;
+      // Turbo Exhaust Glow Flame animation
+      turboGroup.visible = isTurboNow && absSpeed > 0.015;
+      if (turboGroup.visible) {
+        const flicker = 0.85 + Math.sin(elapsed * 45) * 0.28;
+        turboGroup.scale.set(1, 1, flicker);
+      }
+
+      const wheelSpin = absSpeed * 12 + dt * 1.1;
       for (let i = 0; i < wheels.length; i++) wheels[i].rotation.x += wheelSpin;
-      cargoCoin.rotation.y = elapsed * 2.2;
+      cargoCoin.rotation.y = elapsed * (isTurboNow ? 6.5 : 2.5);
+
+      // Animate & Collect 20 Spinning 3D Golden Naira Coins along the Road!
+      for (let i = 0; i < TOTAL_ROAD_COINS; i++) {
+        if (collectedCoinsRef.current.has(i)) {
+          dummy.position.set(0, -50, 0);
+          dummy.scale.setScalar(0.001);
+          dummy.updateMatrix();
+          roadCoinInst.setMatrixAt(i, dummy.matrix);
+          continue;
+        }
+        const cp = roadCoinPositions[i];
+        // Proximity pickup check!
+        if (Math.abs(clampedT - roadCoinTs[i]) < 0.024) {
+          collectedCoinsRef.current.add(i);
+          const sinceLast = nowTs - lastCoinPickupTimeRef.current;
+          coinComboRef.current = sinceLast < 2800 ? coinComboRef.current + 1 : 1;
+          lastCoinPickupTimeRef.current = nowTs;
+          const combo = coinComboRef.current;
+
+          gameAudio.playRoadCoin(combo);
+          haptics.tap();
+          burstTriggerRef.current = 1;
+          setCoinPopup({
+            id: Date.now() + i,
+            text: combo >= 2 ? `+10 ₦ · x${combo} COMBO!` : '+10 ₦ COIN!',
+          });
+          onCollectCoinRef.current?.(i, combo);
+
+          dummy.position.set(0, -50, 0);
+          dummy.scale.setScalar(0.001);
+          dummy.updateMatrix();
+          roadCoinInst.setMatrixAt(i, dummy.matrix);
+          continue;
+        }
+        dummy.position.set(cp.x, 0.72 + Math.sin(elapsed * 3.6 + i * 0.7) * 0.14, cp.z);
+        dummy.rotation.set(Math.PI / 2, 0, elapsed * 2.8 + i * 0.5);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        roadCoinInst.setMatrixAt(i, dummy.matrix);
+      }
+      roadCoinInst.instanceMatrix.needsUpdate = true;
 
       // Celebration Coin Burst update (zero allocations)
       if (burstTriggerRef.current > 0) {
@@ -1093,7 +1521,7 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
         );
         _lookGoal.set(-0.5, 2.4, -5.5);
       } else {
-        const camDist = viewW < 480 ? 14.0 : 12.6;
+        const camDist = viewW < 480 ? 13.6 : 12.2;
         _camGoal.set(
           _truckPos.x + Math.sin(orbitYaw) * Math.cos(orbitPitch) * camDist,
           Math.max(3.4, Math.sin(orbitPitch) * camDist + 1.4),
@@ -1123,11 +1551,21 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      const disposedGeos = new Set<THREE.BufferGeometry>();
+      const disposedMats = new Set<THREE.Material>();
       scene.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) {
-          obj.geometry?.dispose();
-          if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
-          else obj.material?.dispose();
+        if (obj instanceof THREE.Mesh || obj instanceof THREE.Points) {
+          if (obj.geometry && !disposedGeos.has(obj.geometry)) {
+            disposedGeos.add(obj.geometry);
+            obj.geometry.dispose();
+          }
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => {
+            if (m && !disposedMats.has(m)) {
+              disposedMats.add(m);
+              m.dispose();
+            }
+          });
         }
       });
       plateTex.dispose();
@@ -1143,13 +1581,18 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
     );
   }
 
+  const cycleSky = () => {
+    haptics.tap();
+    setSkyMode((prev) => (prev === 'day' ? 'sunset' : prev === 'sunset' ? 'night' : 'day'));
+  };
+
   return (
     <div
       ref={wrapperRef}
       className={
         isFullscreen
-          ? 'fixed inset-0 z-[85] flex flex-col overflow-hidden bg-[#0d1714]'
-          : 'relative overflow-hidden rounded-2xl border border-amber-600/30 bg-[#0d1714] shadow-md'
+          ? 'fixed inset-0 z-[85] flex flex-col overflow-hidden bg-[#061318]'
+          : 'relative overflow-hidden rounded-3xl border-2 border-amber-500/35 bg-[#061318] shadow-xl'
       }
     >
       <div
@@ -1157,45 +1600,82 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
         className={
           isFullscreen
             ? 'h-full w-full flex-1 cursor-grab active:cursor-grabbing'
-            : 'h-[250px] w-full cursor-grab active:cursor-grabbing sm:h-[360px]'
+            : 'h-[310px] w-full cursor-grab active:cursor-grabbing sm:h-[410px]'
         }
       />
 
       {/* Smooth 3D WebGL Boot Shimmer Overlay (fades out on first rendered frame) */}
       <div
         aria-hidden={sceneReady}
-        className={`pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-[#0d1714]/95 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-[#061318]/95 transition-opacity duration-300 ${
           sceneReady ? 'opacity-0' : 'opacity-100'
         }`}
       >
         <div className="h-7 w-7 animate-spin rounded-full border-2 border-amber-400/30 border-t-amber-400" />
-        <span className="text-[11px] font-bold tracking-wide text-amber-100">
+        <span className="text-xs font-bold tracking-wide text-amber-100">
           Loading Gobarau 3D World…
         </span>
       </div>
 
-      {/* Top-Left: Landmark Culture Tag */}
-      <div className="pointer-events-none absolute top-2.5 left-2.5 flex max-w-[56%] items-center gap-1.5 rounded-full border border-amber-400/30 bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-amber-100 backdrop-blur-md">
-        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
-        <span className="truncate">{landmarkLabel || 'Gobarau Minaret · Katsina 3D'}</span>
+      {/* Floating Arcade Coin / Combo Popup */}
+      {coinPopup && (
+        <div
+          key={coinPopup.id}
+          className="pointer-events-none absolute top-14 left-1/2 z-30 -translate-x-1/2 animate-bounce rounded-full border border-amber-300 bg-gradient-to-r from-amber-400 to-yellow-300 px-3.5 py-1 font-mono-num text-xs font-black text-slate-950 shadow-lg"
+        >
+          🪙 {coinPopup.text}
+        </div>
+      )}
+
+      {/* Top-Left: Landmark Culture Tag + Road Coins + Live Speedometer */}
+      <div className="pointer-events-none absolute top-2.5 left-2.5 flex max-w-[60%] flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-black/65 px-2.5 py-1 text-[10.5px] font-bold text-amber-100 backdrop-blur-md">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
+          <span className="max-w-[145px] truncate sm:max-w-[200px]">
+            {landmarkLabel || 'Gobarau Minaret · Katsina 3D'}
+          </span>
+        </div>
+
+        <div className="font-mono-num rounded-full border border-yellow-400/45 bg-black/70 px-2.5 py-1 text-[10.5px] font-black text-yellow-300 backdrop-blur-md">
+          🪙 {collectedRoadCoins.length}/{TOTAL_ROAD_COINS}
+        </div>
+
+        <div
+          className={`font-mono-num hidden rounded-full border px-2.5 py-1 text-[10.5px] font-black backdrop-blur-md sm:inline-flex ${
+            turboActiveUi || speedKmh > 70
+              ? 'border-emerald-400/60 bg-emerald-500/25 text-emerald-200'
+              : 'border-white/15 bg-black/65 text-slate-200'
+          }`}
+        >
+          {speedKmh} KM/H
+        </div>
       </div>
 
-      {/* Top-Right: Camera View + Eco Mode + Desktop Fullscreen Toggle */}
+      {/* Top-Right: Sky Mode + Camera View + Eco Mode + Desktop Fullscreen Toggle */}
       <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={cycleSky}
+          title="Switch Sky: Sahel Day / Golden Sunset / Katsina Night"
+          className="touch-press rounded-full border border-amber-400/40 bg-black/70 px-2.5 py-1 text-[10px] font-bold text-amber-200 backdrop-blur-md hover:bg-black/90"
+        >
+          {skyMode === 'day' ? '☀️ Day' : skyMode === 'sunset' ? '🌅 Sunset' : '🌙 Night'}
+        </button>
+
         <button
           type="button"
           onClick={() => setCamMode((m) => (m === 'truck' ? 'gobarau' : 'truck'))}
           title="Switch between Truck Chase and Gobarau Bird's-Eye View"
-          className="touch-press rounded-full border border-amber-400/35 bg-black/65 px-2.5 py-1 text-[9.5px] font-bold text-amber-200 backdrop-blur-md hover:bg-black/85"
+          className="touch-press rounded-full border border-amber-400/35 bg-black/70 px-2.5 py-1 text-[10px] font-bold text-amber-200 backdrop-blur-md hover:bg-black/90"
         >
-          {camMode === 'truck' ? '🕌 Gobarau View' : '🚚 Follow Truck'}
+          {camMode === 'truck' ? '🕌 Gobarau' : '🚚 Truck'}
         </button>
 
         <button
           type="button"
           onClick={() => setPerfMode((m) => (m === 'auto' ? 'eco' : 'auto'))}
           title="Toggle Eco Smooth mode for small Android phones"
-          className="touch-press rounded-full border border-emerald-400/30 bg-black/65 px-2 py-1 font-mono-num text-[9.5px] font-bold text-emerald-200 backdrop-blur-md hover:bg-black/85"
+          className="touch-press hidden rounded-full border border-emerald-400/30 bg-black/70 px-2 py-1 font-mono-num text-[10px] font-bold text-emerald-200 backdrop-blur-md hover:bg-black/90 md:inline-flex"
         >
           ⚡ {activeTierLabel}
         </button>
@@ -1204,46 +1684,93 @@ export const MoneyJourney3D: React.FC<MoneyJourney3DProps> = ({
           type="button"
           onClick={toggleFullscreen}
           title={isFullscreen ? 'Exit Full Screen (Esc)' : 'Expand 3D Game to Full Screen'}
-          className="touch-press hidden items-center gap-1 rounded-full border border-white/20 bg-black/70 px-2.5 py-1 text-[9.5px] font-bold text-white backdrop-blur-md hover:bg-black/90 sm:inline-flex"
+          className="touch-press hidden items-center gap-1 rounded-full border border-white/20 bg-black/75 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-md hover:bg-black/90 sm:inline-flex"
         >
-          <span>{isFullscreen ? '✕ Exit' : '⛶ Full Screen'}</span>
+          <span>{isFullscreen ? '✕ Exit' : '⛶ Full'}</span>
         </button>
       </div>
 
-      {/* Fullscreen Bottom Floating Drive Bar */}
-      {isFullscreen && (
-        <div className="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-white/15 bg-black/75 px-3 py-2 backdrop-blur-md">
-          <button
-            type="button"
-            disabled={activeIndex === 0}
-            onClick={() => onSelectStation(Math.max(0, activeIndex - 1))}
-            className="touch-press rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20 disabled:opacity-35"
-          >
-            ← Prev Stop
-          </button>
-          <span className="font-mono-num px-2 text-xs font-bold text-amber-300">
-            Stop {activeIndex + 1} / {stations.length}
-          </span>
-          <button
-            type="button"
-            disabled={activeIndex === stations.length - 1}
-            onClick={() => onSelectStation(Math.min(stations.length - 1, activeIndex + 1))}
-            className="touch-press rounded-xl bg-[#008751] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#006b3f] disabled:opacity-35"
-          >
-            Next Stop →
-          </button>
-        </div>
-      )}
+      {/* INTERACTIVE ARCADE DRIVE CONSOLE (Bottom-Center — Hold to Drive, Turbo Boost & Honk!) */}
+      <div className="absolute bottom-2.5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-2xl border border-white/15 bg-black/75 px-2 py-1.5 shadow-xl backdrop-blur-md select-none">
+        <button
+          type="button"
+          aria-label="Reverse truck"
+          onContextMenu={(e) => e.preventDefault()}
+          onPointerDown={() => {
+            haptics.tap();
+            manualDriveRef.current = true;
+            controlsRef.current.rev = true;
+          }}
+          onPointerUp={() => {
+            controlsRef.current.rev = false;
+          }}
+          onPointerLeave={() => {
+            controlsRef.current.rev = false;
+          }}
+          onPointerCancel={() => {
+            controlsRef.current.rev = false;
+          }}
+          className="touch-press rounded-xl border border-white/15 bg-white/10 px-2.5 py-1.5 text-[11px] font-extrabold text-white active:bg-white/25"
+        >
+          ◀ REV
+        </button>
 
-      {/* Bottom-Left subtle gesture hint */}
-      <div className="pointer-events-none absolute bottom-2 left-2.5 rounded-full bg-black/45 px-2.5 py-0.5 text-[9.5px] font-medium text-white/80 backdrop-blur-xs">
-        Drag to Orbit · Tap Any Landmark{isFullscreen ? ' · Esc to Exit' : ''}
+        <button
+          type="button"
+          aria-label="Hold to drive forward"
+          onContextMenu={(e) => e.preventDefault()}
+          onPointerDown={() => {
+            haptics.tap();
+            manualDriveRef.current = true;
+            controlsRef.current.gas = true;
+          }}
+          onPointerUp={() => {
+            controlsRef.current.gas = false;
+          }}
+          onPointerLeave={() => {
+            controlsRef.current.gas = false;
+          }}
+          onPointerCancel={() => {
+            controlsRef.current.gas = false;
+          }}
+          className="touch-press rounded-xl bg-[#008751] px-3.5 py-1.5 text-[11px] font-black text-white shadow-sm hover:bg-[#00a862] active:scale-95"
+        >
+          ▲ HOLD GAS
+        </button>
+
+        <button
+          type="button"
+          aria-label="Turbo nitro boost"
+          onContextMenu={(e) => e.preventDefault()}
+          onClick={triggerManualTurbo}
+          className={`touch-press rounded-xl px-3 py-1.5 text-[11px] font-black shadow-sm transition active:scale-95 ${
+            turboActiveUi
+              ? 'bg-amber-300 text-slate-950 ring-2 ring-amber-200'
+              : 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 hover:brightness-110'
+          }`}
+        >
+          🔥 TURBO
+        </button>
+
+        <button
+          type="button"
+          aria-label="Honk Katsina truck horn"
+          onClick={triggerHorn}
+          className="touch-press rounded-xl border border-amber-400/35 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-extrabold text-amber-200 hover:bg-amber-500/25 active:scale-95"
+        >
+          📯
+        </button>
+      </div>
+
+      {/* Bottom-Left subtle gesture hint (desktop only so arcade console stays clean on mobile) */}
+      <div className="pointer-events-none absolute bottom-2.5 left-2.5 hidden rounded-full bg-black/50 px-2.5 py-0.5 text-[9.5px] font-medium text-white/80 backdrop-blur-xs xl:block">
+        W/S Drive · Space Turbo · H Horn · Drag Orbit
       </div>
 
       {/* Bottom-Right Mini Katsina Plate Badge (K-001) */}
       <div
         title="Katsina Explorer Truck Plate: K-001"
-        className="pointer-events-none absolute right-2.5 bottom-2 flex items-center gap-1.5 rounded-md border border-slate-300/90 bg-white/95 px-2 py-0.5 shadow-sm"
+        className="pointer-events-none absolute right-2.5 bottom-2.5 hidden items-center gap-1.5 rounded-md border border-slate-300/90 bg-white/95 px-2 py-0.5 shadow-sm sm:flex"
       >
         <span className="inline-flex h-2.5 w-3.5 overflow-hidden rounded-[1px]">
           <span className="w-1/3 bg-[#008751]" />

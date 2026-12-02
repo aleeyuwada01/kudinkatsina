@@ -859,6 +859,9 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
+              id="projects-search-input"
+              name="projectsSearch"
+              aria-label="Search audited projects"
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -891,6 +894,8 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({
             className={`${showFiltersMobile ? 'grid' : 'hidden'} grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center`}
           >
             <select
+              id="projects-zone-filter"
+              name="projectsZoneFilter"
               value={zoneFilter}
               onChange={(e) => {
                 haptics.tap();
@@ -906,6 +911,8 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({
               ))}
             </select>
             <select
+              id="projects-sort-select"
+              name="projectsSort"
               value={sortBy}
               onChange={(e) => {
                 haptics.tap();

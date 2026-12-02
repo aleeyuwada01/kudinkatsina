@@ -400,10 +400,13 @@ export const AdminAnalyticsView: React.FC<{ onExit: () => void }> = ({ onExit })
           </div>
           <form onSubmit={handleLogin} className="mt-5 space-y-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label htmlFor="admin-access-key" className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Admin Access Key
               </label>
               <input
+                id="admin-access-key"
+                name="adminAccessKey"
+                autoComplete="current-password"
                 type="password"
                 value={secretInput}
                 onChange={(e) => setSecretInput(e.target.value)}

@@ -209,6 +209,7 @@ export const ProminentLgaChecker: React.FC<ProminentLgaCheckerProps> = ({
           <div className="relative flex-1">
             <select
               id="lga-select-top"
+              name="selectedLga"
               value={lga.name}
               onChange={(e) => {
                 haptics.select();

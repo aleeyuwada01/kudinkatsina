@@ -473,6 +473,8 @@ const Shell: React.FC = () => {
                   <label className="hidden items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] xl:flex dark:border-white/10 dark:bg-white/5">
                     <span className="text-slate-400">₦/$</span>
                     <input
+                      id="header-fx-rate"
+                      name="fxRate"
                       type="number"
                       min={800}
                       max={2500}

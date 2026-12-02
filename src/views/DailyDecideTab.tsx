@@ -389,6 +389,9 @@ export const DailyDecideTab: React.FC = () => {
           <div className="relative w-full sm:w-80">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
+              id="daily-decide-search"
+              name="dailyDecideSearch"
+              aria-label="Search daily countdown cards"
               type="text"
               value={search}
               onChange={(e) => {

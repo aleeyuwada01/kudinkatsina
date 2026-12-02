@@ -84,6 +84,7 @@ class FdrAudioManager {
       this.state.awaitingGesture = false;
       this.state.hasAutoplayed = true;
       this.state.usingSpeechFallback = false;
+      window.dispatchEvent(new CustomEvent('kudinkatsina-fdr-play'));
       this.emit();
     });
 
@@ -216,6 +217,7 @@ class FdrAudioManager {
     this.state.usingSpeechFallback = true;
     this.state.isPlaying = true;
     this.state.hasAutoplayed = true;
+    window.dispatchEvent(new CustomEvent('kudinkatsina-fdr-play'));
     this.emit();
     window.speechSynthesis.speak(utter);
   }

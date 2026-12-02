@@ -531,8 +531,8 @@ export const CivicCartoonsTab: React.FC = () => {
                 className="mx-auto max-h-[680px] w-full object-contain"
               />
 
-              {/* Signature Newspaper Vertical KudinKatsina Badge (shown only when With Footer is enabled) */}
-              {includeFooter && !activeCartoon.alreadyBranded && (
+              {/* Signature Newspaper Vertical KudinKatsina Badge (ALWAYS kept on the cartoon panel!) */}
+              {(!activeCartoon.alreadyBranded || !includeFooter) && (
                 <div className="pointer-events-none absolute right-2.5 bottom-2.5 flex items-end gap-2">
                   <div className="rounded-md bg-white/92 px-2.5 py-1 text-right shadow-xs ring-1 ring-slate-900/15 backdrop-blur-xs">
                     <div className="font-mono-num text-[10.5px] font-extrabold text-slate-900">
@@ -549,7 +549,7 @@ export const CivicCartoonsTab: React.FC = () => {
               )}
             </div>
 
-            {/* Official KudinKatsina Emerald Footer Strip (hidden in Clean Image mode) */}
+            {/* Official KudinKatsina Emerald Footer Strip (hidden when No Footer is selected) */}
             {includeFooter && !activeCartoon.alreadyBranded && (
               <div className="border-t-4 border-t-[#008751] bg-[#041b14] px-4 py-3 text-white sm:px-6 sm:py-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -586,7 +586,9 @@ export const CivicCartoonsTab: React.FC = () => {
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
             <SourcePills ids={activeCartoon.sourceIds} compact />
             <span className="font-mono-num text-xs font-medium text-slate-500 dark:text-slate-400">
-              High-res PNG automatically stamped with kudinkatsina.vercel.app on download
+              {includeFooter
+                ? 'Includes KudinKatsina corner logo + footer & Hadith strip'
+                : 'Keeps KudinKatsina corner logo · Footer & Hadith bar removed'}
             </span>
           </div>
         </section>

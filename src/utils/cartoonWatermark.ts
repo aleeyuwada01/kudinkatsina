@@ -92,15 +92,10 @@ export async function stampCartoonWithBranding(
 
       // Subtle newspaper ink border around the cartoon panel
       ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = includeFooter ? 4 : 3;
+      ctx.lineWidth = 4;
       ctx.strokeRect(2, 2, W - 4, imgH - 4);
 
-      if (!includeFooter) {
-        resolve(canvas.toDataURL('image/png'));
-        return;
-      }
-
-      // Bottom-right vertical brand strip (mirroring Bulama's signature newspaper badge!)
+      // Bottom-right vertical brand strip (mirroring Bulama's signature newspaper badge — ALWAYS kept!)
       const stripW = 34;
       const stripH = 186;
       const stripX = W - stripW - 14;
@@ -135,6 +130,12 @@ export async function stampCartoonWithBranding(
       ctx.fillStyle = '#006b3f';
       ctx.fillText(dateStr, stripX - 14, imgH - 20);
       ctx.restore();
+
+      // If No-Footer mode is selected, stop here (keep KudinKatsina corner logo, omit bottom footer strip)
+      if (!includeFooter) {
+        resolve(canvas.toDataURL('image/png'));
+        return;
+      }
 
       // Official KudinKatsina Emerald Footer Bar + Prophetic Hadith
       ctx.fillStyle = '#041b14';

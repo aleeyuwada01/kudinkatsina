@@ -24,6 +24,8 @@ export const FDR_SPEECH_SEGMENTS = [
 ];
 
 const START_OFFSET_SEC = 5.2;
+const MAX_AUTOPLAY_PLAYS = 2;
+const GLOBAL_SOUND_PREF_KEY = 'kudinkatsina-global-sound-v1';
 
 export interface FdrAudioState {
   isPlaying: boolean;
@@ -32,6 +34,7 @@ export interface FdrAudioState {
   awaitingGesture: boolean;
   hasAutoplayed: boolean;
   usingSpeechFallback: boolean;
+  autoplayRun: number; // 1 or 2 during initial 2-play autoplay, 0 otherwise
 }
 
 type Listener = (state: FdrAudioState) => void;
@@ -42,6 +45,9 @@ class FdrAudioManager {
   private userPaused = false;
   private gestureAttached = false;
   private initialized = false;
+  private autoplayArmed = false;
+  private autoplayRunsCompleted = 0;
+  private replayTimerId: ReturnType<typeof setTimeout> | null = null;
   private state: FdrAudioState = {
     isPlaying: false,
     currentTime: START_OFFSET_SEC,
@@ -49,11 +55,70 @@ class FdrAudioManager {
     awaitingGesture: false,
     hasAutoplayed: false,
     usingSpeechFallback: false,
+    autoplayRun: 0,
   };
 
   private emit() {
     const snap = { ...this.state };
     this.listeners.forEach((fn) => fn(snap));
+  }
+
+  private clearReplayTimer() {
+    if (this.replayTimerId !== null) {
+      clearTimeout(this.replayTimerId);
+      this.replayTimerId = null;
+    }
+  }
+
+  private isGlobalMuted(): boolean {
+    if (typeof window === 'undefined') return false;
+    try {
+      return localStorage.getItem(GLOBAL_SOUND_PREF_KEY) === 'false';
+    } catch {
+      return false;
+    }
+  }
+
+  /** True while the 2-play intro broadcast is active, armed for first gesture, or between play 1 and play 2. */
+  public isAutoplayPendingOrPlaying(): boolean {
+    return (
+      this.state.isPlaying ||
+      this.state.usingSpeechFallback ||
+      this.state.awaitingGesture ||
+      this.replayTimerId !== null ||
+      (this.autoplayArmed && !this.userPaused && this.autoplayRunsCompleted < MAX_AUTOPLAY_PLAYS)
+    );
+  }
+
+  private handlePlaybackEnded() {
+    if (this.autoplayArmed && !this.userPaused) {
+      this.autoplayRunsCompleted += 1;
+      if (this.autoplayRunsCompleted < MAX_AUTOPLAY_PLAYS) {
+        // Auto-play 2nd and final run after a brief natural breath pause (no overlap with ambient music)
+        this.state.isPlaying = false;
+        this.state.currentTime = START_OFFSET_SEC;
+        this.emit();
+        this.clearReplayTimer();
+        this.replayTimerId = setTimeout(() => {
+          this.replayTimerId = null;
+          if (!this.userPaused && this.autoplayArmed && !this.isGlobalMuted()) {
+            void this.play(true);
+          }
+        }, 650);
+        return;
+      }
+      // Finished Play #2 of 2 — stop FDR permanently and hand off cleanly to soft ambient music!
+      this.autoplayArmed = false;
+    }
+
+    this.state.isPlaying = false;
+    this.state.usingSpeechFallback = false;
+    this.state.autoplayRun = 0;
+    this.state.currentTime = START_OFFSET_SEC;
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('kudinkatsina-fdr-stop'));
+    }
+    this.emit();
   }
 
   private ensureAudio(): HTMLAudioElement | null {
@@ -84,6 +149,9 @@ class FdrAudioManager {
       this.state.awaitingGesture = false;
       this.state.hasAutoplayed = true;
       this.state.usingSpeechFallback = false;
+      this.state.autoplayRun = this.autoplayArmed
+        ? Math.min(MAX_AUTOPLAY_PLAYS, this.autoplayRunsCompleted + 1)
+        : 0;
       window.dispatchEvent(new CustomEvent('kudinkatsina-fdr-play'));
       this.emit();
     });
@@ -94,14 +162,10 @@ class FdrAudioManager {
     });
 
     el.addEventListener('ended', () => {
-      this.state.isPlaying = false;
-      this.state.currentTime = START_OFFSET_SEC;
-      window.dispatchEvent(new CustomEvent('kudinkatsina-fdr-stop'));
-      this.emit();
+      this.handlePlaybackEnded();
     });
 
     el.addEventListener('error', () => {
-      // Fallback to .ogg if .mp3 ever failed
       if (el.src.endsWith('.mp3')) {
         el.src = '/audio/fdr-fear-itself-1933.ogg';
       }
@@ -117,7 +181,13 @@ class FdrAudioManager {
 
     const unlock = () => {
       this.detachFirstGestureUnlock();
-      if (!this.userPaused && !this.state.hasAutoplayed && !this.state.isPlaying) {
+      if (
+        !this.userPaused &&
+        this.autoplayArmed &&
+        !this.isGlobalMuted() &&
+        !this.state.hasAutoplayed &&
+        !this.state.isPlaying
+      ) {
         void this.play(true);
       }
     };
@@ -141,23 +211,34 @@ class FdrAudioManager {
     this.gestureAttached = false;
   }
 
+  /**
+   * Auto-plays the 1933 FDR "Fear Itself" broadcast TWICE on initial visit, then stops
+   * and hands off cleanly to the soft continuous Afro-Kalimba global soundtrack.
+   */
   public initAutoplay() {
     if (this.initialized || typeof window === 'undefined') return;
     this.initialized = true;
+    if (this.isGlobalMuted()) return;
+
+    this.autoplayArmed = true;
+    this.autoplayRunsCompleted = 0;
     this.ensureAudio();
-    // Attempt immediate autoplay on load; if blocked by browser autoplay policy, unlock on first tap/click
     void this.play(true);
   }
 
   public triggerOnUserContinue() {
-    if (this.userPaused || this.state.hasAutoplayed || this.state.isPlaying) return;
+    if (this.userPaused || !this.autoplayArmed || this.isGlobalMuted()) return;
+    if (this.state.hasAutoplayed || this.state.isPlaying) return;
     this.detachFirstGestureUnlock();
     void this.play(true);
   }
 
   public async play(fromAutoplay = false): Promise<void> {
+    this.clearReplayTimer();
     if (!fromAutoplay) {
+      // Manual play runs once and stops cleanly (does not re-arm 2-play intro loop)
       this.userPaused = false;
+      this.autoplayArmed = false;
       this.detachFirstGestureUnlock();
     }
 
@@ -169,7 +250,6 @@ class FdrAudioManager {
         try {
           el.currentTime = START_OFFSET_SEC;
         } catch {
-          // If metadata not loaded yet, seek once loaded
           const onMeta = () => {
             el.removeEventListener('loadedmetadata', onMeta);
             try {
@@ -185,10 +265,12 @@ class FdrAudioManager {
       this.state.isPlaying = true;
       this.state.awaitingGesture = false;
       this.state.hasAutoplayed = true;
+      this.state.autoplayRun = this.autoplayArmed
+        ? Math.min(MAX_AUTOPLAY_PLAYS, this.autoplayRunsCompleted + 1)
+        : 0;
       this.emit();
     } catch {
       if (fromAutoplay) {
-        // Browser blocked unmuted cold autoplay — arm seamless first-gesture autoplay!
         this.state.awaitingGesture = true;
         this.emit();
         this.attachFirstGestureUnlock();
@@ -206,27 +288,32 @@ class FdrAudioManager {
     utter.pitch = 0.9;
     utter.lang = 'en-US';
     utter.onend = () => {
-      this.state.isPlaying = false;
-      this.state.usingSpeechFallback = false;
-      window.dispatchEvent(new CustomEvent('kudinkatsina-fdr-stop'));
-      this.emit();
+      this.handlePlaybackEnded();
     };
     utter.onerror = () => {
+      this.autoplayArmed = false;
       this.state.isPlaying = false;
       this.state.usingSpeechFallback = false;
+      this.state.autoplayRun = 0;
       this.emit();
     };
     this.state.usingSpeechFallback = true;
     this.state.isPlaying = true;
     this.state.hasAutoplayed = true;
+    this.state.autoplayRun = this.autoplayArmed
+      ? Math.min(MAX_AUTOPLAY_PLAYS, this.autoplayRunsCompleted + 1)
+      : 0;
     window.dispatchEvent(new CustomEvent('kudinkatsina-fdr-play'));
     this.emit();
     window.speechSynthesis.speak(utter);
   }
 
   public pause(silent = false) {
-    const wasPlaying = this.state.isPlaying || this.state.usingSpeechFallback;
+    const wasActive =
+      this.state.isPlaying || this.state.usingSpeechFallback || this.replayTimerId !== null;
     this.userPaused = true;
+    this.autoplayArmed = false;
+    this.clearReplayTimer();
     this.detachFirstGestureUnlock();
     if (this.audio) {
       this.audio.pause();
@@ -237,15 +324,16 @@ class FdrAudioManager {
     this.state.isPlaying = false;
     this.state.awaitingGesture = false;
     this.state.usingSpeechFallback = false;
-    if (!silent && wasPlaying && typeof window !== 'undefined') {
+    this.state.autoplayRun = 0;
+    if (!silent && wasActive && typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('kudinkatsina-fdr-stop'));
     }
     this.emit();
   }
 
   public toggle() {
-    if (this.state.isPlaying) {
-      this.pause();
+    if (this.state.isPlaying || this.replayTimerId !== null) {
+      this.pause(false);
     } else {
       void this.play(false);
     }

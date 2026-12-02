@@ -161,9 +161,10 @@ const Shell: React.FC = () => {
     };
   }, []);
 
-  // Track initial landing page view (skip hidden admin route) & start continuous global Afro-Kalimba soundtrack
+  // Track initial landing page view (skip hidden admin route), run 2-play 1933 FDR intro, then hand off cleanly to soft global soundtrack
   useEffect(() => {
     if (isEagleEyeRoute) return;
+    fdrAudioManager.initAutoplay();
     gameAudio.initGlobalAmbient();
     const fromUrl = lgaFromUrl();
     trySilentGpsRefresh().finally(() => {
@@ -702,7 +703,8 @@ const Shell: React.FC = () => {
       <HadithOpeningModal
         open={hadithOpen}
         onContinue={() => {
-          gameAudio.unlockGlobalAmbient();
+          gameAudio.primeContextOnGesture();
+          fdrAudioManager.triggerOnUserContinue();
           setHadithOpen(false);
           setPurposeOpen(true);
         }}

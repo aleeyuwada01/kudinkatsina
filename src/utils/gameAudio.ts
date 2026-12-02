@@ -32,7 +32,7 @@ const BEAT = 60 / BPM; // 0.625 s per beat
 const BAR = BEAT * 4;  // 2.5 s per bar
 const LOOP = BAR * 4;  // 10.0 s exact 4-bar continuous loop (16 beats — zero dead air!)
 
-const AMBIENT_GAIN = 0.22; // Gentle, comfortable continuous app browsing level
+const AMBIENT_GAIN = 0.12; // Soft, unobtrusive background bed while browsing (quietly beneath 3D game volume)
 const GAME_GAIN = 0.32;    // Rich, present 3D Money Road gameplay level
 
 // Pure D Major Pentatonic scale (Hz): D4, E4, F#4, A4, B4, D5, E5, F#5, A5
@@ -136,7 +136,6 @@ class GameAudioEngine {
       });
 
       window.addEventListener('kudinkatsina-fdr-stop', () => {
-        if (!this.pausedByFdr) return;
         this.pausedByFdr = false;
         this.syncPlayback();
       });
@@ -174,7 +173,10 @@ class GameAudioEngine {
 
     const unlock = () => {
       this.detachGestureUnlock();
-      if (this.shouldPlayMusic() && !this.pausedByFdr) {
+      // Silently unlock Web Audio during the first user gesture so ambient music can fade in
+      // automatically the moment the 2-play 1933 FDR intro broadcast completes!
+      this.primeContextOnGesture();
+      if (this.shouldPlayMusic()) {
         this.unlockGlobalAmbient();
       }
     };
@@ -199,13 +201,34 @@ class GameAudioEngine {
   }
 
   /**
-   * Called once on App mount. Starts the soothing Afro-Kalimba soundtrack across
-   * the whole app (or arms seamless first-tap unlock if blocked by browser autoplay policy).
+   * Silently unlocks/resumes Web Audio inside a user gesture without starting notes yet
+   * (so once the 2-play 1933 FDR broadcast finishes, Afro-Kalimba fades in seamlessly).
+   */
+  public primeContextOnGesture(): void {
+    if (!this.globalEnabled && !this.gameSessionActive) return;
+    const ctx = this.ensureContext();
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => undefined);
+    }
+  }
+
+  /**
+   * Called once on App mount. Arms silent Web Audio unlock and waits cleanly if the
+   * 2-play 1933 FDR broadcast is scheduled first; otherwise starts ambient music directly.
    */
   public initGlobalAmbient(): void {
     if (this.globalInitialized || typeof window === 'undefined') return;
     this.globalInitialized = true;
     if (!this.globalEnabled) return;
+
+    // Always arm first-gesture silent AudioContext unlock so seamless handoff works on Safari/Chrome
+    this.attachGestureUnlock();
+
+    if (fdrAudioManager.isAutoplayPendingOrPlaying()) {
+      this.pausedByFdr = true;
+      this.emit();
+      return;
+    }
 
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -223,20 +246,16 @@ class GameAudioEngine {
             this.syncPlayback();
           } else if (this.shouldPlayMusic()) {
             this.awaitingGesture = true;
-            this.attachGestureUnlock();
             this.emit();
           }
         })
         .catch(() => {
           if (this.shouldPlayMusic()) {
             this.awaitingGesture = true;
-            this.attachGestureUnlock();
             this.emit();
           }
         });
-      // Also arm gesture unlock immediately so first tap always succeeds without delay
       this.awaitingGesture = true;
-      this.attachGestureUnlock();
       this.emit();
     }
   }
@@ -386,7 +405,9 @@ class GameAudioEngine {
       // Inside 3D game: ONLY game sound channel owns music (Global yields completely — zero overlap!)
       return this.globalEnabled && this.mode === 'full';
     }
-    // Outside 3D game: Global Ambient owns music continuously across all tabs
+    // Outside 3D game: yield cleanly while the 2-play 1933 FDR broadcast is active or pending
+    if (fdrAudioManager.isAutoplayPendingOrPlaying()) return false;
+    // Otherwise Global Ambient plays continuously at soft 0.12 level across all tabs
     return this.globalEnabled;
   }
 

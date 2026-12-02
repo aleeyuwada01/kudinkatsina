@@ -40,7 +40,9 @@ export const FearItselfTagline: React.FC<FearItselfTaglineProps> = ({ variant = 
             <Radio className={`h-3.5 w-3.5 text-amber-300 ${audio.isPlaying ? 'animate-pulse' : ''}`} />
             <span>
               {audio.isPlaying
-                ? 'ON AIR · 1933 ARCHIVAL BROADCAST PLAYING'
+                ? audio.autoplayRun > 0
+                  ? `ON AIR · 1933 BROADCAST (${audio.autoplayRun}/2)`
+                  : 'ON AIR · 1933 ARCHIVAL BROADCAST PLAYING'
                 : 'KUDINKATSINA MOTTO · THE FIFTH ESTATE (1933 SPEECH)'}
             </span>
           </div>
@@ -114,7 +116,9 @@ export const FearItselfTagline: React.FC<FearItselfTaglineProps> = ({ variant = 
             <Radio className={`h-3.5 w-3.5 text-amber-300 ${audio.isPlaying ? 'animate-pulse' : ''}`} />
             <span>
               {audio.isPlaying
-                ? 'ON AIR · PLAYING 1933 ARCHIVAL SPEECH'
+                ? audio.autoplayRun > 0
+                  ? `ON AIR · PLAYING 1933 SPEECH (${audio.autoplayRun}/2)`
+                  : 'ON AIR · PLAYING 1933 ARCHIVAL SPEECH'
                 : audio.awaitingGesture
                   ? 'TAP ANYWHERE TO AUTOPLAY · 1933 SPEECH'
                   : 'THE FIFTH ESTATE INTRO · 1933 BROADCAST'}

@@ -1,5 +1,5 @@
 {
-  "scraped_at": "2026-12-18T17:09:14.173563+00:00",
+  "scraped_at": "2026-12-18T21:27:37.017594+00:00",
   "scraper_mode": "Live Public OSINT RSS & Portal Monitor",
   "total_items": 74,
   "items_with_amounts": 22,
@@ -9,7 +9,7 @@
       "name": "Google News OSINT — Budgets & Contracts",
       "ok": true,
       "count": 17,
-      "latency_ms": 486,
+      "latency_ms": 515,
       "error": null
     },
     {
@@ -17,7 +17,7 @@
       "name": "Google News OSINT — FAAC, IGR & 34 LGAs",
       "ok": true,
       "count": 18,
-      "latency_ms": 359,
+      "latency_ms": 425,
       "error": null
     },
     {
@@ -25,7 +25,7 @@
       "name": "Google News OSINT — Security Spending & KSCWC",
       "ok": true,
       "count": 18,
-      "latency_ms": 510,
+      "latency_ms": 415,
       "error": null
     },
     {
@@ -33,7 +33,7 @@
       "name": "SolaceBase — Katsina Fiscal Audits",
       "ok": true,
       "count": 6,
-      "latency_ms": 443,
+      "latency_ms": 446,
       "error": null
     },
     {
@@ -41,7 +41,7 @@
       "name": "Official Katsina Portal & Press Briefings",
       "ok": true,
       "count": 18,
-      "latency_ms": 462,
+      "latency_ms": 402,
       "error": null
     }
   ],
@@ -53,8 +53,8 @@
       "purpose": "Approved Budgets, Quarterly BPRs & DSA-DMS",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1981,
-      "checked_at": "2026-12-18T17:09:07.750058+00:00"
+      "latency_ms": 1828,
+      "checked_at": "2026-12-18T21:27:31.655745+00:00"
     },
     {
       "id": "portal-budgit",
@@ -63,8 +63,8 @@
       "purpose": "State of States & SFTL Rankings",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 775,
-      "checked_at": "2026-12-18T17:09:09.731413+00:00"
+      "latency_ms": 757,
+      "checked_at": "2026-12-18T21:27:33.484128+00:00"
     },
     {
       "id": "portal-solace",
@@ -73,8 +73,8 @@
       "purpose": "Independent Northern BPR Line-Item Audits",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 280,
-      "checked_at": "2026-12-18T17:09:10.506882+00:00"
+      "latency_ms": 275,
+      "checked_at": "2026-12-18T21:27:34.241729+00:00"
     },
     {
       "id": "portal-faac",
@@ -83,8 +83,8 @@
       "purpose": "Monthly State & 34-LGA FAAC Disbursements",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1959,
-      "checked_at": "2026-12-18T17:09:10.787541+00:00"
+      "latency_ms": 1052,
+      "checked_at": "2026-12-18T21:27:34.516901+00:00"
     },
     {
       "id": "portal-nbs",
@@ -93,8 +93,8 @@
       "purpose": "Official Subnational IGR & FAAC Datasets",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1426,
-      "checked_at": "2026-12-18T17:09:12.746991+00:00"
+      "latency_ms": 1447,
+      "checked_at": "2026-12-18T21:27:35.569620+00:00"
     }
   ],
   "items": [

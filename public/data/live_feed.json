@@ -1,5 +1,5 @@
 {
-  "scraped_at": "2026-12-19T20:44:30.734693+00:00",
+  "scraped_at": "2026-12-20T02:56:11.265799+00:00",
   "scraper_mode": "Live Public OSINT RSS & Portal Monitor",
   "total_items": 75,
   "items_with_amounts": 23,
@@ -9,7 +9,7 @@
       "name": "Google News OSINT — Budgets & Contracts",
       "ok": true,
       "count": 17,
-      "latency_ms": 462,
+      "latency_ms": 437,
       "error": null
     },
     {
@@ -17,7 +17,7 @@
       "name": "Google News OSINT — FAAC, IGR & 34 LGAs",
       "ok": true,
       "count": 18,
-      "latency_ms": 333,
+      "latency_ms": 325,
       "error": null
     },
     {
@@ -25,7 +25,7 @@
       "name": "Google News OSINT — Security Spending & KSCWC",
       "ok": true,
       "count": 18,
-      "latency_ms": 441,
+      "latency_ms": 421,
       "error": null
     },
     {
@@ -33,7 +33,7 @@
       "name": "SolaceBase — Katsina Fiscal Audits",
       "ok": true,
       "count": 8,
-      "latency_ms": 505,
+      "latency_ms": 450,
       "error": null
     },
     {
@@ -41,7 +41,7 @@
       "name": "Official Katsina Portal & Press Briefings",
       "ok": true,
       "count": 18,
-      "latency_ms": 358,
+      "latency_ms": 316,
       "error": null
     }
   ],
@@ -53,8 +53,8 @@
       "purpose": "Approved Budgets, Quarterly BPRs & DSA-DMS",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 2316,
-      "checked_at": "2026-12-19T20:44:23.639989+00:00"
+      "latency_ms": 2298,
+      "checked_at": "2026-12-20T02:56:04.324956+00:00"
     },
     {
       "id": "portal-budgit",
@@ -63,8 +63,8 @@
       "purpose": "State of States & SFTL Rankings",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 724,
-      "checked_at": "2026-12-19T20:44:25.956115+00:00"
+      "latency_ms": 678,
+      "checked_at": "2026-12-20T02:56:06.623570+00:00"
     },
     {
       "id": "portal-solace",
@@ -73,8 +73,8 @@
       "purpose": "Independent Northern BPR Line-Item Audits",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 443,
-      "checked_at": "2026-12-19T20:44:26.681032+00:00"
+      "latency_ms": 478,
+      "checked_at": "2026-12-20T02:56:07.301641+00:00"
     },
     {
       "id": "portal-faac",
@@ -83,8 +83,8 @@
       "purpose": "Monthly State & 34-LGA FAAC Disbursements",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 2400,
-      "checked_at": "2026-12-19T20:44:27.124505+00:00"
+      "latency_ms": 1703,
+      "checked_at": "2026-12-20T02:56:07.780031+00:00"
     },
     {
       "id": "portal-nbs",
@@ -93,8 +93,8 @@
       "purpose": "Official Subnational IGR & FAAC Datasets",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1209,
-      "checked_at": "2026-12-19T20:44:29.525442+00:00"
+      "latency_ms": 1781,
+      "checked_at": "2026-12-20T02:56:09.483826+00:00"
     }
   ],
   "items": [
@@ -151,16 +151,16 @@
       "feed_source": "Google News OSINT — Security Spending & KSCWC"
     },
     {
-      "id": "LIVE-6893ba03d8b9",
-      "title": "Peace returns to banditry-hit communities in Katsina as Radda commissions 28km Dutsin-Ma road",
-      "publisher": "PRNigeria News",
+      "id": "LIVE-c8d76d086dfc",
+      "title": "Radda Defends Embracing Repentant Bandits, Says Peace Is Returning To Katsina",
+      "publisher": "Channels Television",
       "tier": "Aggregated National Media",
       "category": "Security & Frontline",
       "amounts": [],
       "has_amount": false,
-      "published_at": "2026-12-09T08:00:00+00:00",
-      "timestamp": 1796803200,
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE51QUJsd2E5dHpiVVZFeFJTTHd1M1Q0bjBmbnh4YUQ5dXVCYTJrTEQ5a3VzQWtycnNsT1hhYVJOU3FLSnFIYTdlTGF6VEstRDRIMi1COVRNSENpSW1nSEJmeVVBWVVQa3BuUDVmRg?oc=5",
+      "published_at": "2026-12-11T08:00:00+00:00",
+      "timestamp": 1796976000,
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOU0ktVlFfWHQ2N1AxSlRYdzl1a2lTRTJnUHQ4QjFqMGN1SUlBYnBDUnp5Q0lCcFBCY3JVUnAwRmc0alE5YUhXMXZKZTg1YzNpU3ZHZnliNG5LdDYyZ3BRbTc3S0dpbFA1ZlFlQWgzS2o4TEZwOHRNcjg4RGI3OHYxOGtvNElhaFBiYkQybEQweHdOVTczU3RDMm5aNkRIcG12RkRsaG5oWDN6WWg5NmxVOVVuLXFodw?oc=5",
       "feed_source": "Google News OSINT — Security Spending & KSCWC"
     },
     {
@@ -223,8 +223,8 @@
       "category": "Public Finance Watch",
       "amounts": [],
       "has_amount": false,
-      "published_at": "2026-12-06T17:40:44+00:00",
-      "timestamp": 1796578844,
+      "published_at": "2026-12-06T08:00:00+00:00",
+      "timestamp": 1796544000,
       "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPSEs0U2ZUclFPdUgyLXdnSGdaTjN2MHZnVmhIRGQxNEx4S3pfOS1oLVhDS3FhbDlKdkk1VFpnSGxNTGYxcmtDOTJveWdXekdrWUlienNZV0o3b3RHazVzY0lSLWZnTG90OFpkdkFUVVl4c29VQ2VnWERwM3daY0djV1NZMDEtYnB3d0x2Q2VrY0k3bkp3dmfSAZsBQVVfeXFMUGh2RHlDYXY3S2VBalI0X2NBVUc4OVdvWVpJWkZ3UW0yX2lib1hYT2FTckZYdnVrU3BGYXBkNl9zX0lGTUdlN1ZCbDNxRGdzTVgwY1kzRF9BNUpKUTRqMG12UFgyN1h4ZEFkTkQwVFQzbW44QTNXU293UDQ5bWZTVmdGckNUS19raUdqOTRvN0dhQTFmN01yLUo1X2c?oc=5",
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },

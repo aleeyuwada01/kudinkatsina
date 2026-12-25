@@ -1,15 +1,15 @@
 {
-  "scraped_at": "2026-12-25T12:51:46.634720+00:00",
+  "scraped_at": "2026-12-25T22:20:04.558381+00:00",
   "scraper_mode": "Live Public OSINT RSS & Portal Monitor",
-  "total_items": 70,
-  "items_with_amounts": 18,
+  "total_items": 71,
+  "items_with_amounts": 17,
   "feed_statuses": [
     {
       "id": "gnews-budget",
       "name": "Google News OSINT — Budgets & Contracts",
       "ok": true,
       "count": 17,
-      "latency_ms": 607,
+      "latency_ms": 506,
       "error": null
     },
     {
@@ -17,7 +17,7 @@
       "name": "Google News OSINT — FAAC, IGR & 34 LGAs",
       "ok": true,
       "count": 18,
-      "latency_ms": 377,
+      "latency_ms": 490,
       "error": null
     },
     {
@@ -25,15 +25,15 @@
       "name": "Google News OSINT — Security Spending & KSCWC",
       "ok": true,
       "count": 18,
-      "latency_ms": 570,
+      "latency_ms": 526,
       "error": null
     },
     {
       "id": "gnews-solacebase",
       "name": "SolaceBase — Katsina Fiscal Audits",
       "ok": true,
-      "count": 4,
-      "latency_ms": 406,
+      "count": 5,
+      "latency_ms": 435,
       "error": null
     },
     {
@@ -41,7 +41,7 @@
       "name": "Official Katsina Portal & Press Briefings",
       "ok": true,
       "count": 18,
-      "latency_ms": 493,
+      "latency_ms": 444,
       "error": null
     }
   ],
@@ -53,8 +53,8 @@
       "purpose": "Approved Budgets, Quarterly BPRs & DSA-DMS",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1313,
-      "checked_at": "2026-12-25T12:51:41.181197+00:00"
+      "latency_ms": 1096,
+      "checked_at": "2026-12-25T22:19:52.055613+00:00"
     },
     {
       "id": "portal-budgit",
@@ -63,8 +63,8 @@
       "purpose": "State of States & SFTL Rankings",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 583,
-      "checked_at": "2026-12-25T12:51:42.494727+00:00"
+      "latency_ms": 600,
+      "checked_at": "2026-12-25T22:19:53.152304+00:00"
     },
     {
       "id": "portal-solace",
@@ -73,8 +73,8 @@
       "purpose": "Independent Northern BPR Line-Item Audits",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 336,
-      "checked_at": "2026-12-25T12:51:43.078594+00:00"
+      "latency_ms": 414,
+      "checked_at": "2026-12-25T22:19:53.752477+00:00"
     },
     {
       "id": "portal-faac",
@@ -83,18 +83,18 @@
       "purpose": "Monthly State & 34-LGA FAAC Disbursements",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1758,
-      "checked_at": "2026-12-25T12:51:43.414693+00:00"
+      "latency_ms": 982,
+      "checked_at": "2026-12-25T22:19:54.166512+00:00"
     },
     {
       "id": "portal-nbs",
       "name": "National Bureau of Statistics",
       "url": "https://nigerianstat.gov.ng",
       "purpose": "Official Subnational IGR & FAAC Datasets",
-      "status": "online",
-      "http_code": 200,
-      "latency_ms": 1461,
-      "checked_at": "2026-12-25T12:51:45.173664+00:00"
+      "status": "unreachable",
+      "http_code": null,
+      "latency_ms": 9409,
+      "checked_at": "2026-12-25T22:19:55.148901+00:00"
     }
   ],
   "items": [
@@ -145,8 +145,8 @@
       "category": "Security & Frontline",
       "amounts": [],
       "has_amount": false,
-      "published_at": "2026-12-13T05:12:04+00:00",
-      "timestamp": 1797138724,
+      "published_at": "2026-12-13T08:00:00+00:00",
+      "timestamp": 1797148800,
       "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1ZV0lNWWw3MVdJTFRuOGxVVTBnclRXU01JOENXQU9LaHFSaXBwcVZ1ZTVPUXB1ZmFUOEQ1T0Nfd0ZMS1ZUVXVrMUpXRlVXMFh4X0pCWnI0WVkzemFtYjg4Q1FnaXp3aHFhZUw5Zl9wZFo?oc=5",
       "feed_source": "SolaceBase — Katsina Fiscal Audits"
     },
@@ -188,6 +188,19 @@
       "timestamp": 1796716800,
       "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNNkpLM1JoMHhSQ1lJZ0Nsak5NM1gzZTlpUjlXcXl2NHBzaWpZQVJLX2kzVEQ5ZWFybUNFbzNPcVhvYzQ1RmtBa3BUeG9obTBIamxQS0lXeERQS1F2a0RCZmFmT1d4SDBuZm9sS2xlbXVqOVpXNVJTclRZd01jRlJjcklLaXloc1J0WmpXSWI1TXBfOFRoMTRzWmpZZTNjUGZDLXJJQWNSRWhGanhVMC00VXVmd2lTOGxZdERxMGduUl9iNlE5d2c3YVA3c0F4a0paWGY2ZQ?oc=5",
       "feed_source": "Google News OSINT — Security Spending & KSCWC"
+    },
+    {
+      "id": "LIVE-d983cb55957d",
+      "title": "Troops Rescue Man Abandoned After Failed Ransom Negotiation In Katsina -",
+      "publisher": "TVC News",
+      "tier": "Aggregated National Media",
+      "category": "Security & Frontline",
+      "amounts": [],
+      "has_amount": false,
+      "published_at": "2026-12-07T08:00:00+00:00",
+      "timestamp": 1796630400,
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQczZFMnAyQ2FQUEJFWGl2Q2Q1aFdtckdfS21qeE16UXVxa2VMUERCenNBWUJpZHNvVkNxNi1oNlFHaFhKcXJCVGg1STV1RmVCYURXUU1uQm81UjZsVnhMQjh1NGpGRmtCTWRIOGNJU19DLWNpN3V5VlBSNHdmX2Nvc3VsZFF1bmRwbEhUV1RvYlMtZERZX18xY3pn?oc=5",
+      "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },
     {
       "id": "LIVE-109c5811c44e",
@@ -283,19 +296,6 @@
       "feed_source": "SolaceBase — Katsina Fiscal Audits"
     },
     {
-      "id": "LIVE-713cc16f51dc",
-      "title": "Katsina ADC Gov Candidate Kaita Launches 2027 Campaign",
-      "publisher": "Channels Television",
-      "tier": "Aggregated National Media",
-      "category": "Public Finance Watch",
-      "amounts": [],
-      "has_amount": false,
-      "published_at": "2026-11-22T08:00:00+00:00",
-      "timestamp": 1795334400,
-      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxObXNNNWJ3emozS2RZTWtDX0lfRW1GaS14RnRuYnVTcV9WUThrZ1pKeXdxM05uMUQzQW93UzEzdUh6OVBSV1BIS1VfQ1lXVllLNGhhQUdrNk8yeDNsc3lBQ3RheVNqWUIwZGlueVBUZ2JZREdQYURXMXRXb1pRLTdVai0zcjgxN0c5TnVmc05nRGRGbnBmQXRLSg?oc=5",
-      "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
-    },
-    {
       "id": "LIVE-081ddf60cd2e",
       "title": "Army Eliminates 3 Terrorists, Recover Motorcycles in Katsina Operations",
       "publisher": "PRNigeria News",
@@ -306,6 +306,19 @@
       "published_at": "2026-11-22T08:00:00+00:00",
       "timestamp": 1795334400,
       "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFB0Vjk2MjlFN0RYaVZNT3pqQnk4ZEdTczdKaV9wbEplblp2LU5tYUFTbGpJQkVZM1VTTS1VenhsMS1ROE1iWWhVcEk3VHFBMmN3ZllDTERTTjVybHhvdkpkX2k5N2x0LWk3X3VuUm56QQ?oc=5",
+      "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
+    },
+    {
+      "id": "LIVE-713cc16f51dc",
+      "title": "Katsina ADC Gov Candidate Kaita Launches 2027 Campaign",
+      "publisher": "Channels Television",
+      "tier": "Aggregated National Media",
+      "category": "Public Finance Watch",
+      "amounts": [],
+      "has_amount": false,
+      "published_at": "2026-11-22T08:00:00+00:00",
+      "timestamp": 1795334400,
+      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxObXNNNWJ3emozS2RZTWtDX0lfRW1GaS14RnRuYnVTcV9WUThrZ1pKeXdxM05uMUQzQW93UzEzdUh6OVBSV1BIS1VfQ1lXVllLNGhhQUdrNk8yeDNsc3lBQ3RheVNqWUIwZGlueVBUZ2JZREdQYURXMXRXb1pRLTdVai0zcjgxN0c5TnVmc05nRGRGbnBmQXRLSg?oc=5",
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },
     {
@@ -690,21 +703,6 @@
       "published_at": "2026-09-28T07:00:00+00:00",
       "timestamp": 1790578800,
       "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE91Q1dXYnFmZHZ5M21sX3BZOWN0S0hLLUY1dWdtdTk0U0NJRURsTFpaaGZVZzEtMmc2Qk9BRzRpajk1RW9xT1R1UnNpY2RJSi1nVTlFZ0xLV3lKaWxBN3VGXy1lTXI4alAzNEhKbA?oc=5",
-      "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
-    },
-    {
-      "id": "LIVE-dc429ec69686",
-      "title": "We Built Katsina With N39m Monthly Allocation Without Debt, Says Ex-Commissioner",
-      "publisher": "THISDAYLIVE",
-      "tier": "Aggregated National Media",
-      "category": "FAAC, Budgets & Debt",
-      "amounts": [
-        "N39m"
-      ],
-      "has_amount": true,
-      "published_at": "2026-09-24T07:00:00+00:00",
-      "timestamp": 1790233200,
-      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPdDdoMkFlUkQ5NjJYSlR6VkJPQkRiTmRqTXhFeE50dVo1dEZJRWlSVjdiazR1cndOOEJZRHYzSHZZNUZfaVJmRWtuZGlPU3J6WmhSNjVsZFdwdDdVdjJHZE1tazNKeEZ6SDY0QjFGYTUwdEJzY2VhREFQQmV4Z0Mya1phb0F0ek1FYVdmd01SU0FvSkN2allURnVTUndSS1hUY2k2eC0yNnN3ZlZncG1rY2duX1lUcEdWN19R?oc=5",
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },
     {

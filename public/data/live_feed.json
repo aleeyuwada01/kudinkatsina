@@ -1,7 +1,7 @@
 {
-  "scraped_at": "2026-12-27T12:24:26.560799+00:00",
+  "scraped_at": "2026-12-27T21:43:39.257839+00:00",
   "scraper_mode": "Live Public OSINT RSS & Portal Monitor",
-  "total_items": 73,
+  "total_items": 72,
   "items_with_amounts": 17,
   "feed_statuses": [
     {
@@ -9,7 +9,7 @@
       "name": "Google News OSINT — Budgets & Contracts",
       "ok": true,
       "count": 17,
-      "latency_ms": 478,
+      "latency_ms": 509,
       "error": null
     },
     {
@@ -17,7 +17,7 @@
       "name": "Google News OSINT — FAAC, IGR & 34 LGAs",
       "ok": true,
       "count": 18,
-      "latency_ms": 320,
+      "latency_ms": 333,
       "error": null
     },
     {
@@ -25,15 +25,15 @@
       "name": "Google News OSINT — Security Spending & KSCWC",
       "ok": true,
       "count": 18,
-      "latency_ms": 453,
+      "latency_ms": 469,
       "error": null
     },
     {
       "id": "gnews-solacebase",
       "name": "SolaceBase — Katsina Fiscal Audits",
       "ok": true,
-      "count": 5,
-      "latency_ms": 353,
+      "count": 4,
+      "latency_ms": 369,
       "error": null
     },
     {
@@ -41,7 +41,7 @@
       "name": "Official Katsina Portal & Press Briefings",
       "ok": true,
       "count": 18,
-      "latency_ms": 369,
+      "latency_ms": 414,
       "error": null
     }
   ],
@@ -53,8 +53,8 @@
       "purpose": "Approved Budgets, Quarterly BPRs & DSA-DMS",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 317,
-      "checked_at": "2026-12-27T12:24:15.371202+00:00"
+      "latency_ms": 343,
+      "checked_at": "2026-12-27T21:43:35.190864+00:00"
     },
     {
       "id": "portal-budgit",
@@ -63,8 +63,8 @@
       "purpose": "State of States & SFTL Rankings",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 488,
-      "checked_at": "2026-12-27T12:24:15.688494+00:00"
+      "latency_ms": 948,
+      "checked_at": "2026-12-27T21:43:35.534420+00:00"
     },
     {
       "id": "portal-solace",
@@ -73,8 +73,8 @@
       "purpose": "Independent Northern BPR Line-Item Audits",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 324,
-      "checked_at": "2026-12-27T12:24:16.177309+00:00"
+      "latency_ms": 547,
+      "checked_at": "2026-12-27T21:43:36.482807+00:00"
     },
     {
       "id": "portal-faac",
@@ -83,34 +83,21 @@
       "purpose": "Monthly State & 34-LGA FAAC Disbursements",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1152,
-      "checked_at": "2026-12-27T12:24:16.501391+00:00"
+      "latency_ms": 1092,
+      "checked_at": "2026-12-27T21:43:37.030354+00:00"
     },
     {
       "id": "portal-nbs",
       "name": "National Bureau of Statistics",
       "url": "https://nigerianstat.gov.ng",
       "purpose": "Official Subnational IGR & FAAC Datasets",
-      "status": "unreachable",
-      "http_code": null,
-      "latency_ms": 8906,
-      "checked_at": "2026-12-27T12:24:17.654065+00:00"
+      "status": "online",
+      "http_code": 200,
+      "latency_ms": 1135,
+      "checked_at": "2026-12-27T21:43:38.122755+00:00"
     }
   ],
   "items": [
-    {
-      "id": "LIVE-2084a33fdee3",
-      "title": "Katsina leads North-West states in education capital spending with 47.9% budget performance",
-      "publisher": "SolaceBase",
-      "tier": "Investigative Media",
-      "category": "FAAC, Budgets & Debt",
-      "amounts": [],
-      "has_amount": false,
-      "published_at": "2026-12-19T12:36:01+00:00",
-      "timestamp": 1797683761,
-      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOeFBUYTZmZk5Xa2pvUHItSkQ4NGpfQWlxclRfT0g5R1VLcERXQ0FzQmhiNHpMalZreVZETmt6Q1FVaWFGMzRVbjc0QjhidjZsdTN1ZFlIYmZwUzBFZW1YSHNUeDFYVXFrQ09XMnJCUHRBRGZSeFNvTVhrMlRYLWVsZEZkeGpiZ0ZhUk9WTHdocVRXLTJqaXhBS3NtdUU1WUdjNVpBbmxWRW0xVGJORU1hVm5PY2U?oc=5",
-      "feed_source": "SolaceBase — Katsina Fiscal Audits"
-    },
     {
       "id": "LIVE-237bbbc016c3",
       "title": "Former Katsina senator Ahmed Store dies",
@@ -190,19 +177,6 @@
       "feed_source": "Google News OSINT — Security Spending & KSCWC"
     },
     {
-      "id": "LIVE-270adce685ec",
-      "title": "Amnesty demands justice for victims as Radda presents bandit leader at APC rally",
-      "publisher": "Premium Times Nigeria",
-      "tier": "Aggregated National Media",
-      "category": "Security & Frontline",
-      "amounts": [],
-      "has_amount": false,
-      "published_at": "2026-12-08T08:00:00+00:00",
-      "timestamp": 1796716800,
-      "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNNkpLM1JoMHhSQ1lJZ0Nsak5NM1gzZTlpUjlXcXl2NHBzaWpZQVJLX2kzVEQ5ZWFybUNFbzNPcVhvYzQ1RmtBa3BUeG9obTBIamxQS0lXeERQS1F2a0RCZmFmT1d4SDBuZm9sS2xlbXVqOVpXNVJTclRZd01jRlJjcklLaXloc1J0WmpXSWI1TXBfOFRoMTRzWmpZZTNjUGZDLXJJQWNSRWhGanhVMC00VXVmd2lTOGxZdERxMGduUl9iNlE5d2c3YVA3c0F4a0paWGY2ZQ?oc=5",
-      "feed_source": "Google News OSINT — Security Spending & KSCWC"
-    },
-    {
       "id": "LIVE-109c5811c44e",
       "title": "Katsina Community Seeks Govt Support For Road Rehabilitation",
       "publisher": "Channels Television",
@@ -214,19 +188,6 @@
       "timestamp": 1796630400,
       "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOWERhWnJ4U1phX0FyalZSWjdvVThSVjFwc3JFOXI5cFJ1eThFbVVhRjJvSV9PNFFEU2JoenV3UENqc1hnNlVUWTNfUTMxb0c5eTRKTVdGM0VpWWdIZEdhczJHcmNQV2FBcDFkX1VxQVFXbFlRZ2I4TDhuYTVTdGFUeTV3Y1VnLTM4SjZMdmYzTmRIRmxWWlNsNkZkZWhILTZi?oc=5",
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
-    },
-    {
-      "id": "LIVE-28ca342a9002",
-      "title": "Gwamnan Katsina ya sha suka da ya gabatar da tsohon ‘dan bindiga da ya je kamfen",
-      "publisher": "Legit.ng",
-      "tier": "Aggregated National Media",
-      "category": "Public Finance Watch",
-      "amounts": [],
-      "has_amount": false,
-      "published_at": "2026-12-07T08:00:00+00:00",
-      "timestamp": 1796630400,
-      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNWWsySUxyUXZyQ2hiSk90R3phaFBFUVc5ZVM5SjNsc0Z5ZGY0TEFialE0Q0o4Tm1IelJlaW1NSDdtUTJvVHVjdzhyLS1iOW1HZjd3dnhyLXk2ZTMyUUJkQmtsU3gzVkZudWhWVTBHZ05raFREQlBQTEZpbjZKRjhkYU1NOVQtbTF5blF6Qm05RUFOcF8zVVhscml0M3pISXdSdFgyNDNJT2JwYVhOc1hTYVJtZ25yRmM?oc=5",
-      "feed_source": "Google News OSINT — Security Spending & KSCWC"
     },
     {
       "id": "LIVE-ee0be0cdb4de",
@@ -257,19 +218,6 @@
       "feed_source": "Google News OSINT — Budgets & Contracts"
     },
     {
-      "id": "LIVE-58f322920f95",
-      "title": "2027: Radda projects two million votes for APC in Katsina",
-      "publisher": "Punch Newspapers",
-      "tier": "Aggregated National Media",
-      "category": "Contracts & Projects",
-      "amounts": [],
-      "has_amount": false,
-      "published_at": "2026-12-02T08:00:00+00:00",
-      "timestamp": 1796198400,
-      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNTExIUHc1NGV5RnYtTkFEVV9MY0oxNWw1SGxXemRnc0lESk9maGpwYzNnQnV5MmN4MlJDdWxpc0xjdWRnWVowZ0tvZlUtZWFIdUVPbUpzd3pJSS1EOHZJZnVMbXJkbGZPQW1VYlBRTlFjOWVHcDBHVjNyOEEwS2xHY1lxMA?oc=5",
-      "feed_source": "Google News OSINT — Security Spending & KSCWC"
-    },
-    {
       "id": "LIVE-dc787f241117",
       "title": "Dikko Radda, Masari reconcile after Tinubu’s directive to Katsina APC",
       "publisher": "TheCable",
@@ -283,16 +231,16 @@
       "feed_source": "Google News OSINT — Budgets & Contracts"
     },
     {
-      "id": "LIVE-c19f356fa346",
-      "title": "Katsina: APC leaders reconcile, reaffirm support for Tinubu, Radda",
-      "publisher": "Peoples Gazette Nigeria",
+      "id": "LIVE-8f693a50f847",
+      "title": "2027: Radda, Masari reconcile ahead of Tinubu’s Katsina campaign",
+      "publisher": "Premium Times Nigeria",
       "tier": "Aggregated National Media",
       "category": "Public Finance Watch",
       "amounts": [],
       "has_amount": false,
       "published_at": "2026-11-30T08:00:00+00:00",
       "timestamp": 1796025600,
-      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNUWRmRUJHUUQwRnFsbzZZTjc1ZHhQZXh4dlkzU1BKSkF6dTFMZ0lEWmN5UURMUDBGcERhXzVvcDBaeExpeGZwWlFkRkpORGRKUG1zRk5GaENiM3VRM0I0RDR2M2U5OTB3RnJjWV96U2xtQnhRZms2YjdJaFVQeHY0WmxVS2N2VnI2VlJPTnB4bmE?oc=5",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOY1dBclVkUGRGYWJaU1RRMTdua183UnJKQko2UUZvWXJRdWxnX3IxV3dxRGNBcWZPZXNBS0VkNXI1a1ZjTWJ4UEtfMkVud2ZzTEY4aWdfZmFRRjdxYVNabVVwMHJRT204YXpGUWwzZUwzQmFEcW1mVm9yNy1xRjdTaHJzTHdzWW1qZmE5a3NIWHZkeEhXWmhMeUpjNFFsN0pseFFFY2taWGhiRnBJb2UxY0s3TWVleVBtMzJn?oc=5",
       "feed_source": "Google News OSINT — Security Spending & KSCWC"
     },
     {
@@ -307,6 +255,19 @@
       "timestamp": 1796025600,
       "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNN2ZqdUNIWTV1QkdaNG9waExzNWVMLXhHZWtxTFdteGFWWkxWZElLRlpsVlBwbXdxdUU3TFpEUkRmNlZ1MFlydVM5endKZ0VMcW1lWkdseTBlcXJjSDdLQ2otUWt4UjhkX3NyR1JBdkNEWW5HQXhkWmtUcnI5SW80dnVRaF9kdmN1TVNfR2wxb0lTenc3NE9jSw?oc=5",
       "feed_source": "SolaceBase — Katsina Fiscal Audits"
+    },
+    {
+      "id": "LIVE-55995c4188a2",
+      "title": "Gwamna Radda ya gana da kwamitin sulhun APC kan sabaninsa da Masari",
+      "publisher": "Legit.ng",
+      "tier": "Aggregated National Media",
+      "category": "Public Finance Watch",
+      "amounts": [],
+      "has_amount": false,
+      "published_at": "2026-11-28T08:00:00+00:00",
+      "timestamp": 1795852800,
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOMExXZkJQN3ZHelUyT2VScTVKSlE0cDFSM2ZhSkpVMjBrNW9iZVVFM0JoNlhxYTEyYmdrWFd5ZTZlSlRjWHNGOG9pVTBlei1VR0xWc0piZ2RaQ2NGR1lkVDlHTU5hXzY2N1dpZjQ5aVBWMWdMcGo2UHo4bTNkTkdQUFdiRGd0VFZ0N3pUS0t0M09qTlBPVW1JZ01ESUpnWFFyZWpBSmc0LTRyM1VQa09FNkthVTQ?oc=5",
+      "feed_source": "Google News OSINT — Security Spending & KSCWC"
     },
     {
       "id": "LIVE-713cc16f51dc",
@@ -400,6 +361,19 @@
       "feed_source": "Google News OSINT — Security Spending & KSCWC"
     },
     {
+      "id": "LIVE-d2d790a0ecc6",
+      "title": "2027: My problem with Governor Dikko Radda – Tinubu’s aide",
+      "publisher": "Premium Times Nigeria",
+      "tier": "Aggregated National Media",
+      "category": "Public Finance Watch",
+      "amounts": [],
+      "has_amount": false,
+      "published_at": "2026-11-16T08:00:00+00:00",
+      "timestamp": 1794816000,
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPaG5XUHZDcG1UajY5U1NQNUh6Qm5BMF9zRU5qWmJiQW90WW85VVlKWDFGZG5RbUMybnlOeVRObVlzX1ZHV09qemc3WWNpeEJHZFNxZXhqSjVZelJFbm9TQ0dXN1hCZ2ZFeWxaTUFhZjZXLUdkaTREcTZMX3FmcjhVX2hEUl9LTkloYXRJeDJ5cFRpSFpIajZ0OTBvWkxVcmRqdFU5eG5ld2pGMVlzaHZYeUtR?oc=5",
+      "feed_source": "Google News OSINT — Security Spending & KSCWC"
+    },
+    {
       "id": "LIVE-061e146325e2",
       "title": "Katsina gov defends Tinubu’s direct allocation of funds to LGs",
       "publisher": "Punch Newspapers",
@@ -452,19 +426,6 @@
       "feed_source": "Official Katsina Portal & Press Briefings"
     },
     {
-      "id": "LIVE-ee89ba880643",
-      "title": "Violence mars Radda’s campaign kick-off in Katsina",
-      "publisher": "Punch Newspapers",
-      "tier": "Aggregated National Media",
-      "category": "Public Finance Watch",
-      "amounts": [],
-      "has_amount": false,
-      "published_at": "2026-10-29T07:00:00+00:00",
-      "timestamp": 1793257200,
-      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFB5RFFyTXNkTS02X1JIbTZ0bUdiSWFrQnQ0bGRNZk5kMlg4X3ZuejlDTi1xMFhUT2JsaVZTUS02X1l0Z3NxX2VaTW9aZU5HY2ZEMFVhOEE4TXR6bHdSTnJkM3lkMkFqRnFxLUFrRWhIODFUYzJYWjdwbnRB?oc=5",
-      "feed_source": "Google News OSINT — Security Spending & KSCWC"
-    },
-    {
       "id": "LIVE-40735d08f7e4",
       "title": "Radda Unveils 11-Million-Tree Campaign To Combat Desertification In Katsina",
       "publisher": "Channels Television",
@@ -489,6 +450,19 @@
       "timestamp": 1792393200,
       "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1wa19DM09wcmZFM1hNTjVlZGtDeXNJdHZzSUVoazZaeHFSUGNiRWFmbXRUV1ZkaDlqVTdNN1JwMFBacTUzYklHb3BBRG9TdEFwYUljZ2J4T2JtMTdCZ0ZuY3VLSHFPZWFSSU9QNk1B?oc=5",
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
+    },
+    {
+      "id": "LIVE-c69349c8b22d",
+      "title": "2027 Polls: Katsina governor seeks forgiveness, urges APC unity – News Agency of Nigeria",
+      "publisher": "Premium Times Nigeria",
+      "tier": "Aggregated National Media",
+      "category": "Public Finance Watch",
+      "amounts": [],
+      "has_amount": false,
+      "published_at": "2026-10-18T07:00:00+00:00",
+      "timestamp": 1792306800,
+      "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxQM0xZSTRPemZSTGY3NGZCZlNOUzVhbktOb2pPa0xCVWF5S0kzWExieWtxU0s2dm1KYlI0OGZMSGMtYWFhNkpVYnJ3QVdWSThrcm1yRzJxNkJPaXk5VnEtNmdSbHhkWDRMMXgyM3N6NC1qZGJoNUVfSUtxQTloNWJEMHlTMWM2TmQtLVcwRmxvZmlCMVRJLWtIdVpDUWlqaDhBUEZHcFNlQzJYdlFEb1JNTWo2VWtQUFRvb1o1Sm8tQmlqaElYaWdJY01SelJBNlJubHl2OVJkSjI?oc=5",
+      "feed_source": "Google News OSINT — Security Spending & KSCWC"
     },
     {
       "id": "LIVE-b0df10d5c02b",
@@ -732,6 +706,19 @@
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },
     {
+      "id": "LIVE-6a8b2849ed8e",
+      "title": "Radda: Private investment, cooperation will drive Northwest security",
+      "publisher": "The Sun Nigeria",
+      "tier": "Aggregated National Media",
+      "category": "Security & Frontline",
+      "amounts": [],
+      "has_amount": false,
+      "published_at": "2026-09-27T07:00:00+00:00",
+      "timestamp": 1790492400,
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPblBLd2pXNlFMWkRrdEQ2dmVqcEZKVHZKMUJMZWNySEt4ajI5Wk84MHNhcjhWazRLQWtpVzZBM3VIQWp0R0RqMkNGYWw5aTRjYXNPUE1VM0Zqb2hSdnRFczNLSUxtVUI3ZHJLUVVlcEZJcFIyUk5tYWg2ZnV4eFMwQmV0TmVkbm96cU9rYUhR?oc=5",
+      "feed_source": "Google News OSINT — Security Spending & KSCWC"
+    },
+    {
       "id": "LIVE-6c283058a8f5",
       "title": "Katsina proposes ₦828.6bn 2027 budget, says 2026 capital spending at 26.6 per cent",
       "publisher": "Premium Times Nigeria",
@@ -909,6 +896,19 @@
       "timestamp": 1786604400,
       "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQOUIzQm9VeTF4cjg4cDNTeDBJV25POWJIREE2MU9UdF9BVVFEOHpnbmdLVkFid0dub1VGeWRSWEpOdTlzbWp3T2ZqYi1LVUVhSHJtR3FpRmVtSEloRlVYbmdMLVhjV3VBY0NDbnROWEhuY05Ncm0tb2g5WXQwREJqa0dHTDl1YVVJdVpTaFBUTmM4dGZXLUc3cFViekZGdUxsS3ZHUQ?oc=5",
       "feed_source": "Google News OSINT — Security Spending & KSCWC"
+    },
+    {
+      "id": "LIVE-b833d35525fb",
+      "title": "IYD 2026: Governor Radda Deepens Investment in Education, Youth Enterprise",
+      "publisher": "Katsina State Government",
+      "tier": "Official / Press",
+      "category": "Public Finance Watch",
+      "amounts": [],
+      "has_amount": false,
+      "published_at": "2026-08-12T07:00:00+00:00",
+      "timestamp": 1786518000,
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOajM5WTE3azVfOXRsYWlGWUFfMkZVMGZfdkpueTZVNGVmdGkxN3FfWXNvWFBvVlg1c21zUWFiMWctTUgxYWJ3Ym52WUlqclY1Qk5VZG41V0ZwaTZ3cFNkRTZPNWpUQVg2aFEzWFlDVlFJWndGTkdnandCWDYtLUpaelZuWjFqdnlCRE53eGMtNzRrcFFjNkFyTnAtZ1RxaTdfNkVPdzRobVlpTzlOTEljeHpB?oc=5",
+      "feed_source": "Official Katsina Portal & Press Briefings"
     }
   ]
 }

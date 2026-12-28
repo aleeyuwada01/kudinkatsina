@@ -1,7 +1,7 @@
 {
-  "scraped_at": "2026-12-27T21:43:39.257839+00:00",
+  "scraped_at": "2026-12-28T03:58:32.455875+00:00",
   "scraper_mode": "Live Public OSINT RSS & Portal Monitor",
-  "total_items": 72,
+  "total_items": 71,
   "items_with_amounts": 17,
   "feed_statuses": [
     {
@@ -9,7 +9,7 @@
       "name": "Google News OSINT — Budgets & Contracts",
       "ok": true,
       "count": 17,
-      "latency_ms": 509,
+      "latency_ms": 463,
       "error": null
     },
     {
@@ -17,7 +17,7 @@
       "name": "Google News OSINT — FAAC, IGR & 34 LGAs",
       "ok": true,
       "count": 18,
-      "latency_ms": 333,
+      "latency_ms": 325,
       "error": null
     },
     {
@@ -25,15 +25,15 @@
       "name": "Google News OSINT — Security Spending & KSCWC",
       "ok": true,
       "count": 18,
-      "latency_ms": 469,
+      "latency_ms": 358,
       "error": null
     },
     {
       "id": "gnews-solacebase",
       "name": "SolaceBase — Katsina Fiscal Audits",
       "ok": true,
-      "count": 4,
-      "latency_ms": 369,
+      "count": 3,
+      "latency_ms": 366,
       "error": null
     },
     {
@@ -41,7 +41,7 @@
       "name": "Official Katsina Portal & Press Briefings",
       "ok": true,
       "count": 18,
-      "latency_ms": 414,
+      "latency_ms": 421,
       "error": null
     }
   ],
@@ -53,8 +53,8 @@
       "purpose": "Approved Budgets, Quarterly BPRs & DSA-DMS",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 343,
-      "checked_at": "2026-12-27T21:43:35.190864+00:00"
+      "latency_ms": 777,
+      "checked_at": "2026-12-28T03:58:27.614375+00:00"
     },
     {
       "id": "portal-budgit",
@@ -63,8 +63,8 @@
       "purpose": "State of States & SFTL Rankings",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 948,
-      "checked_at": "2026-12-27T21:43:35.534420+00:00"
+      "latency_ms": 542,
+      "checked_at": "2026-12-28T03:58:28.391507+00:00"
     },
     {
       "id": "portal-solace",
@@ -73,8 +73,8 @@
       "purpose": "Independent Northern BPR Line-Item Audits",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 547,
-      "checked_at": "2026-12-27T21:43:36.482807+00:00"
+      "latency_ms": 474,
+      "checked_at": "2026-12-28T03:58:28.933954+00:00"
     },
     {
       "id": "portal-faac",
@@ -83,8 +83,8 @@
       "purpose": "Monthly State & 34-LGA FAAC Disbursements",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1092,
-      "checked_at": "2026-12-27T21:43:37.030354+00:00"
+      "latency_ms": 1370,
+      "checked_at": "2026-12-28T03:58:29.407991+00:00"
     },
     {
       "id": "portal-nbs",
@@ -93,8 +93,8 @@
       "purpose": "Official Subnational IGR & FAAC Datasets",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1135,
-      "checked_at": "2026-12-27T21:43:38.122755+00:00"
+      "latency_ms": 1677,
+      "checked_at": "2026-12-28T03:58:30.778481+00:00"
     }
   ],
   "items": [
@@ -119,22 +119,9 @@
       "category": "Public Finance Watch",
       "amounts": [],
       "has_amount": false,
-      "published_at": "2026-12-15T09:28:02+00:00",
-      "timestamp": 1797326882,
+      "published_at": "2026-12-15T08:00:00+00:00",
+      "timestamp": 1797321600,
       "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOWlNmaUk4Q3pNX05URnU4czRKM1o3MDlzb1V6MC1mTVFjc3dFRXdHNFpRNlBlM2tPeDRDcFR2QTlwOUJybEVHUjZMSWhjOGE4OEQ3cmV1cmcwLXQ1VFdYVjBxU09kdFNabUI4d0NhVkpaMnU3SDYwTnhkS1FFdkpHT1lOZkFMY2dQZ28w?oc=5",
-      "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
-    },
-    {
-      "id": "LIVE-3e2f2e9e26df",
-      "title": "Three Children Die, Eight Injured In Katsina Pit Collapse",
-      "publisher": "Channels Television",
-      "tier": "Aggregated National Media",
-      "category": "Public Finance Watch",
-      "amounts": [],
-      "has_amount": false,
-      "published_at": "2026-12-13T08:00:00+00:00",
-      "timestamp": 1797148800,
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNaFFIdXp2a0FMa01ha1RlcnRQZlB4SGN0ZzBBS2lCNkViVkFVaDEtVGNjelN5WWhmUkRKQjdfTGl5UzlzdmZVdW9IVlRpcUF5OTVJVzdQb1IzbGk5LTVFVy1IRldmZUMzVXlYaVJ4OTdYR2lid2tZVUJmQV9rNThXdFpaanMyLVg0YXQzeFJfQ3J1ZlREbVg4WThUNA?oc=5",
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },
     {
@@ -174,6 +161,19 @@
       "published_at": "2026-12-09T08:00:00+00:00",
       "timestamp": 1796803200,
       "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE51QUJsd2E5dHpiVVZFeFJTTHd1M1Q0bjBmbnh4YUQ5dXVCYTJrTEQ5a3VzQWtycnNsT1hhYVJOU3FLSnFIYTdlTGF6VEstRDRIMi1COVRNSENpSW1nSEJmeVVBWVVQa3BuUDVmRg?oc=5",
+      "feed_source": "Google News OSINT — Security Spending & KSCWC"
+    },
+    {
+      "id": "LIVE-35f144dbddec",
+      "title": "'Alamar nasara ce a sha'anin tsaro': Radda kan zuwan tubabben dan bindiga kamfen",
+      "publisher": "Legit.ng",
+      "tier": "Aggregated National Media",
+      "category": "FAAC, Budgets & Debt",
+      "amounts": [],
+      "has_amount": false,
+      "published_at": "2026-12-09T08:00:00+00:00",
+      "timestamp": 1796803200,
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNdWVMcGF1b0x3eFdURHRmbVcyUkdRb3BMY0dBNEhtRTZyWGl2N2prUEVIV3hNNkU0VERLQnhFRml4U21tXzRiSnJsdHhYdDNISmdHbUZVbDc3b1padnVaM3ZDTmxTX1BMUW9qYVoxeVk4b0ptNEhaWWY0azdSRWFKbFc5Wjhya1hfVElEb1VES1RaY1EwMWVQRmZ5OFMxWGoyNThHT1N1UnZTc3p6c0xiVU5TS3ROZw?oc=5",
       "feed_source": "Google News OSINT — Security Spending & KSCWC"
     },
     {
@@ -296,6 +296,19 @@
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },
     {
+      "id": "LIVE-dbd0e9e08e7b",
+      "title": "Army Intensifies Offensive In Katsina, Kills Terrorists, Recovers Motorcycles",
+      "publisher": "Channels Television",
+      "tier": "Aggregated National Media",
+      "category": "Security & Frontline",
+      "amounts": [],
+      "has_amount": false,
+      "published_at": "2026-11-22T08:00:00+00:00",
+      "timestamp": 1795334400,
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPMk1BSWNGVWYxMDgwNXBQQkVjUmpLYmF4YUtqRW1qOXRMcHFIOWM1S2RsdGxWR19NQ01QNW9iQmtlM0hGTnc5ZXN1UXUzVGt5TzVSamJHcVVSbmw4QUxGWU4yNDNhYnhuNFltV29Vc2xPSFR1dWEzY2w2M09BbGNzZTlRYTRFX24xY3NRRnFRcWF5RVhhcTU4bHpSelBEV19ud0VkYVppTHJEQS02Z3ZzM3ZEZkw?oc=5",
+      "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
+    },
+    {
       "id": "LIVE-c5078038ae30",
       "title": "Radda, Masari rift deepens",
       "publisher": "Daily Trust",
@@ -361,19 +374,6 @@
       "feed_source": "Google News OSINT — Security Spending & KSCWC"
     },
     {
-      "id": "LIVE-d2d790a0ecc6",
-      "title": "2027: My problem with Governor Dikko Radda – Tinubu’s aide",
-      "publisher": "Premium Times Nigeria",
-      "tier": "Aggregated National Media",
-      "category": "Public Finance Watch",
-      "amounts": [],
-      "has_amount": false,
-      "published_at": "2026-11-16T08:00:00+00:00",
-      "timestamp": 1794816000,
-      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPaG5XUHZDcG1UajY5U1NQNUh6Qm5BMF9zRU5qWmJiQW90WW85VVlKWDFGZG5RbUMybnlOeVRObVlzX1ZHV09qemc3WWNpeEJHZFNxZXhqSjVZelJFbm9TQ0dXN1hCZ2ZFeWxaTUFhZjZXLUdkaTREcTZMX3FmcjhVX2hEUl9LTkloYXRJeDJ5cFRpSFpIajZ0OTBvWkxVcmRqdFU5eG5ld2pGMVlzaHZYeUtR?oc=5",
-      "feed_source": "Google News OSINT — Security Spending & KSCWC"
-    },
-    {
       "id": "LIVE-061e146325e2",
       "title": "Katsina gov defends Tinubu’s direct allocation of funds to LGs",
       "publisher": "Punch Newspapers",
@@ -397,6 +397,19 @@
       "published_at": "2026-11-07T08:00:00+00:00",
       "timestamp": 1794038400,
       "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPR2g3bjBjTE50NEZZc3dDcE9KNFNlOE5jQXRQaHBNY2Jqdkl2My1tUWpmWlNwaGMzYnZGOXltUkk4emMtZFRUU2NGOXVyRW5TWVFBSEhoRUR1UGhaS1JmTjlKck8yNWw3cVZCRlBmcGVndnF2MThuQ0hHYzR6NlRvRFM3d0hkR1N0MGc?oc=5",
+      "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
+    },
+    {
+      "id": "LIVE-f70ada7d6173",
+      "title": "Katsina Debunks Campaign Violence Claims, Orders Probe Into Yankara Incident",
+      "publisher": "Channels Television",
+      "tier": "Aggregated National Media",
+      "category": "Public Finance Watch",
+      "amounts": [],
+      "has_amount": false,
+      "published_at": "2026-10-31T07:00:00+00:00",
+      "timestamp": 1793430000,
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNTUJzRVl3WlV1NXJvTnN1emRkMV9YWS03SDBQdFdVX1JTSnJEYVozZkhjTW5xaFNRSndqUXVrSDZldVJLT2JSYTlwanBiU0xxYms4OWFKWTZuQnJneXZ2VXNHdVlVZE4yaS1HWkNIRTkxbGlPcEc2cHpLV1FTamxoNnVZcEptYzAzYkw2QU9UUGlRWWtmQkZFWDB6dGt4aTlKZnEzV1MzWGFfYXZ4RFNnRXdyR0s?oc=5",
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },
     {
@@ -426,17 +439,17 @@
       "feed_source": "Official Katsina Portal & Press Briefings"
     },
     {
-      "id": "LIVE-40735d08f7e4",
-      "title": "Radda Unveils 11-Million-Tree Campaign To Combat Desertification In Katsina",
-      "publisher": "Channels Television",
+      "id": "LIVE-ee89ba880643",
+      "title": "Violence mars Radda’s campaign kick-off in Katsina",
+      "publisher": "Punch Newspapers",
       "tier": "Aggregated National Media",
       "category": "Public Finance Watch",
       "amounts": [],
       "has_amount": false,
-      "published_at": "2026-10-19T07:00:00+00:00",
-      "timestamp": 1792393200,
-      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOaFhWV3lNTFU2dGZVMW9wX0ppNG9ZTmNKeDNYMVRnczV2NU44Vy0wX0tRUnc2SWpqQjhlX0VuTjdvRjl3V3ZXQ2drT3U0Zml4eDU3cEdiUjA5TDRkMjNMQzdDekRDUVlsYndTbjhkaGNKcy04akZwdjRwX25TVDc0Q2JaTGx2RWxrVm1XTjE4MGVRMko0UzVvN1JpQTRnVGdtdjF4Ml9URC1pcGlfZXBjaHA5T3I?oc=5",
-      "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
+      "published_at": "2026-10-29T07:00:00+00:00",
+      "timestamp": 1793257200,
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFB5RFFyTXNkTS02X1JIbTZ0bUdiSWFrQnQ0bGRNZk5kMlg4X3ZuejlDTi1xMFhUT2JsaVZTUS02X1l0Z3NxX2VaTW9aZU5HY2ZEMFVhOEE4TXR6bHdSTnJkM3lkMkFqRnFxLUFrRWhIODFUYzJYWjdwbnRB?oc=5",
+      "feed_source": "Google News OSINT — Security Spending & KSCWC"
     },
     {
       "id": "LIVE-fa4bec4d721c",
@@ -476,19 +489,6 @@
       "timestamp": 1792047600,
       "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQdmpmblF3ZXFmR29EejFNdzk2enRsOTZ3LUk1MGljZC1kNk4td2swX0o3aGM1cEpoTElBamVJaWRMeXVzSFhTdUE1SThqZnlubXhwQ3I1Z2lqYm9WNldwSldzbW1aUl82c2NhajFWdk5MekZ6czRnNy1jXy14U0tGV3R1aGdFZjY2dks1aUdabFluT0tHRS04d3Bud2MxazlvVWdRMmpFRzVkQXhBVFJsTlFGX2ZtVzRXTlBoZzFTcktLLUk3RlE?oc=5",
       "feed_source": "Google News OSINT — Security Spending & KSCWC"
-    },
-    {
-      "id": "LIVE-0372c8ad2948",
-      "title": "Suspected Bandit Leader Wakiyu Killed In Katsina Security Operation -",
-      "publisher": "TVC News",
-      "tier": "Aggregated National Media",
-      "category": "Security & Frontline",
-      "amounts": [],
-      "has_amount": false,
-      "published_at": "2026-10-14T07:00:00+00:00",
-      "timestamp": 1791961200,
-      "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOazFjYjNZRUFJd1VnTmNKNDRrSC1OYWx0WFBwelJGN1VfVzIwZG54SE9PQk9fNlJCUXdtOGVxdGpyanRuSVExTUFzTTc1ay1QR1BTa2Q5SUJib2tMLVVLR3BrNTlZdkRieXJucmVWMm55YktFZFNZMWFpWlUwcVE2M3JHOERzbTJseXZIREg3bk90MnRGbUE?oc=5",
-      "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },
     {
       "id": "LIVE-8920fa20d13c",
@@ -706,17 +706,17 @@
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },
     {
-      "id": "LIVE-6a8b2849ed8e",
-      "title": "Radda: Private investment, cooperation will drive Northwest security",
-      "publisher": "The Sun Nigeria",
+      "id": "LIVE-815eaa1ea90e",
+      "title": "FANSAN YAMMA: Troops Rescue 14 Kidnap Victims, Arrest Ransom Couriers in Katsina",
+      "publisher": "PRNigeria News",
       "tier": "Aggregated National Media",
       "category": "Security & Frontline",
       "amounts": [],
       "has_amount": false,
-      "published_at": "2026-09-27T07:00:00+00:00",
-      "timestamp": 1790492400,
-      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPblBLd2pXNlFMWkRrdEQ2dmVqcEZKVHZKMUJMZWNySEt4ajI5Wk84MHNhcjhWazRLQWtpVzZBM3VIQWp0R0RqMkNGYWw5aTRjYXNPUE1VM0Zqb2hSdnRFczNLSUxtVUI3ZHJLUVVlcEZJcFIyUk5tYWg2ZnV4eFMwQmV0TmVkbm96cU9rYUhR?oc=5",
-      "feed_source": "Google News OSINT — Security Spending & KSCWC"
+      "published_at": "2026-09-26T07:00:00+00:00",
+      "timestamp": 1790406000,
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE8tNHI3SUpqU284WGxRZDAwbE9MNHRjQ183SHRrVE1PUHVqYmZURjJlM1ZCT3NBVHM5aDgzMldMZTF2TFNpRWpyeFd0ckVUWlZ2OGx6eU5LVTVKUV9weWdHakFwQ3l6V2RKXzlBZQ?oc=5",
+      "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },
     {
       "id": "LIVE-6c283058a8f5",

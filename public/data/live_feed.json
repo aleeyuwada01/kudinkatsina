@@ -1,5 +1,5 @@
 {
-  "scraped_at": "2026-12-30T04:16:31.105322+00:00",
+  "scraped_at": "2026-12-30T13:26:59.976414+00:00",
   "scraper_mode": "Live Public OSINT RSS & Portal Monitor",
   "total_items": 71,
   "items_with_amounts": 18,
@@ -9,7 +9,7 @@
       "name": "Google News OSINT — Budgets & Contracts",
       "ok": true,
       "count": 17,
-      "latency_ms": 439,
+      "latency_ms": 445,
       "error": null
     },
     {
@@ -17,7 +17,7 @@
       "name": "Google News OSINT — FAAC, IGR & 34 LGAs",
       "ok": true,
       "count": 18,
-      "latency_ms": 430,
+      "latency_ms": 332,
       "error": null
     },
     {
@@ -25,7 +25,7 @@
       "name": "Google News OSINT — Security Spending & KSCWC",
       "ok": true,
       "count": 18,
-      "latency_ms": 402,
+      "latency_ms": 368,
       "error": null
     },
     {
@@ -33,7 +33,7 @@
       "name": "SolaceBase — Katsina Fiscal Audits",
       "ok": true,
       "count": 4,
-      "latency_ms": 382,
+      "latency_ms": 394,
       "error": null
     },
     {
@@ -41,7 +41,7 @@
       "name": "Official Katsina Portal & Press Briefings",
       "ok": true,
       "count": 18,
-      "latency_ms": 380,
+      "latency_ms": 369,
       "error": null
     }
   ],
@@ -53,8 +53,8 @@
       "purpose": "Approved Budgets, Quarterly BPRs & DSA-DMS",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1486,
-      "checked_at": "2026-12-30T04:16:26.375345+00:00"
+      "latency_ms": 1001,
+      "checked_at": "2026-12-30T13:26:47.952166+00:00"
     },
     {
       "id": "portal-budgit",
@@ -63,8 +63,8 @@
       "purpose": "State of States & SFTL Rankings",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 494,
-      "checked_at": "2026-12-30T04:16:27.861730+00:00"
+      "latency_ms": 592,
+      "checked_at": "2026-12-30T13:26:48.953449+00:00"
     },
     {
       "id": "portal-solace",
@@ -73,8 +73,8 @@
       "purpose": "Independent Northern BPR Line-Item Audits",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 293,
-      "checked_at": "2026-12-30T04:16:28.356668+00:00"
+      "latency_ms": 368,
+      "checked_at": "2026-12-30T13:26:49.545846+00:00"
     },
     {
       "id": "portal-faac",
@@ -83,18 +83,18 @@
       "purpose": "Monthly State & 34-LGA FAAC Disbursements",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1045,
-      "checked_at": "2026-12-30T04:16:28.650135+00:00"
+      "latency_ms": 966,
+      "checked_at": "2026-12-30T13:26:49.913910+00:00"
     },
     {
       "id": "portal-nbs",
       "name": "National Bureau of Statistics",
       "url": "https://nigerianstat.gov.ng",
       "purpose": "Official Subnational IGR & FAAC Datasets",
-      "status": "online",
-      "http_code": 200,
-      "latency_ms": 1410,
-      "checked_at": "2026-12-30T04:16:29.695308+00:00"
+      "status": "unreachable",
+      "http_code": null,
+      "latency_ms": 9095,
+      "checked_at": "2026-12-30T13:26:50.880705+00:00"
     }
   ],
   "items": [

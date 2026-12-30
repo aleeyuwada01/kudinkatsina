@@ -1,5 +1,5 @@
 {
-  "scraped_at": "2026-12-29T22:57:19.317189+00:00",
+  "scraped_at": "2026-12-30T04:16:31.105322+00:00",
   "scraper_mode": "Live Public OSINT RSS & Portal Monitor",
   "total_items": 71,
   "items_with_amounts": 18,
@@ -9,7 +9,7 @@
       "name": "Google News OSINT — Budgets & Contracts",
       "ok": true,
       "count": 17,
-      "latency_ms": 555,
+      "latency_ms": 439,
       "error": null
     },
     {
@@ -17,7 +17,7 @@
       "name": "Google News OSINT — FAAC, IGR & 34 LGAs",
       "ok": true,
       "count": 18,
-      "latency_ms": 451,
+      "latency_ms": 430,
       "error": null
     },
     {
@@ -25,15 +25,15 @@
       "name": "Google News OSINT — Security Spending & KSCWC",
       "ok": true,
       "count": 18,
-      "latency_ms": 496,
+      "latency_ms": 402,
       "error": null
     },
     {
       "id": "gnews-solacebase",
       "name": "SolaceBase — Katsina Fiscal Audits",
       "ok": true,
-      "count": 3,
-      "latency_ms": 621,
+      "count": 4,
+      "latency_ms": 382,
       "error": null
     },
     {
@@ -41,7 +41,7 @@
       "name": "Official Katsina Portal & Press Briefings",
       "ok": true,
       "count": 18,
-      "latency_ms": 472,
+      "latency_ms": 380,
       "error": null
     }
   ],
@@ -53,8 +53,8 @@
       "purpose": "Approved Budgets, Quarterly BPRs & DSA-DMS",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1104,
-      "checked_at": "2026-12-29T22:57:14.525451+00:00"
+      "latency_ms": 1486,
+      "checked_at": "2026-12-30T04:16:26.375345+00:00"
     },
     {
       "id": "portal-budgit",
@@ -63,8 +63,8 @@
       "purpose": "State of States & SFTL Rankings",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 537,
-      "checked_at": "2026-12-29T22:57:15.630257+00:00"
+      "latency_ms": 494,
+      "checked_at": "2026-12-30T04:16:27.861730+00:00"
     },
     {
       "id": "portal-solace",
@@ -73,8 +73,8 @@
       "purpose": "Independent Northern BPR Line-Item Audits",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 401,
-      "checked_at": "2026-12-29T22:57:16.167681+00:00"
+      "latency_ms": 293,
+      "checked_at": "2026-12-30T04:16:28.356668+00:00"
     },
     {
       "id": "portal-faac",
@@ -83,8 +83,8 @@
       "purpose": "Monthly State & 34-LGA FAAC Disbursements",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1182,
-      "checked_at": "2026-12-29T22:57:16.569464+00:00"
+      "latency_ms": 1045,
+      "checked_at": "2026-12-30T04:16:28.650135+00:00"
     },
     {
       "id": "portal-nbs",
@@ -93,11 +93,24 @@
       "purpose": "Official Subnational IGR & FAAC Datasets",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1565,
-      "checked_at": "2026-12-29T22:57:17.752076+00:00"
+      "latency_ms": 1410,
+      "checked_at": "2026-12-30T04:16:29.695308+00:00"
     }
   ],
   "items": [
+    {
+      "id": "LIVE-2084a33fdee3",
+      "title": "Katsina leads North-West states in education capital spending with 47.9% budget performance",
+      "publisher": "SolaceBase",
+      "tier": "Investigative Media",
+      "category": "FAAC, Budgets & Debt",
+      "amounts": [],
+      "has_amount": false,
+      "published_at": "2026-12-19T12:36:01+00:00",
+      "timestamp": 1797683761,
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOeFBUYTZmZk5Xa2pvUHItSkQ4NGpfQWlxclRfT0g5R1VLcERXQ0FzQmhiNHpMalZreVZETmt6Q1FVaWFGMzRVbjc0QjhidjZsdTN1ZFlIYmZwUzBFZW1YSHNUeDFYVXFrQ09XMnJCUHRBRGZSeFNvTVhrMlRYLWVsZEZkeGpiZ0ZhUk9WTHdocVRXLTJqaXhBS3NtdUU1WUdjNVpBbmxWRW0xVGJORU1hVm5PY2U?oc=5",
+      "feed_source": "SolaceBase — Katsina Fiscal Audits"
+    },
     {
       "id": "LIVE-237bbbc016c3",
       "title": "Former Katsina senator Ahmed Store dies",
@@ -136,6 +149,19 @@
       "timestamp": 1796976000,
       "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOU0ktVlFfWHQ2N1AxSlRYdzl1a2lTRTJnUHQ4QjFqMGN1SUlBYnBDUnp5Q0lCcFBCY3JVUnAwRmc0alE5YUhXMXZKZTg1YzNpU3ZHZnliNG5LdDYyZ3BRbTc3S0dpbFA1ZlFlQWgzS2o4TEZwOHRNcjg4RGI3OHYxOGtvNElhaFBiYkQybEQweHdOVTczU3RDMm5aNkRIcG12RkRsaG5oWDN6WWg5NmxVOVVuLXFodw?oc=5",
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
+    },
+    {
+      "id": "LIVE-35f144dbddec",
+      "title": "'Alamar nasara ce a sha'anin tsaro': Radda kan zuwan tubabben dan bindiga kamfen",
+      "publisher": "Legit.ng",
+      "tier": "Aggregated National Media",
+      "category": "FAAC, Budgets & Debt",
+      "amounts": [],
+      "has_amount": false,
+      "published_at": "2026-12-09T08:00:00+00:00",
+      "timestamp": 1796803200,
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNdWVMcGF1b0x3eFdURHRmbVcyUkdRb3BMY0dBNEhtRTZyWGl2N2prUEVIV3hNNkU0VERLQnhFRml4U21tXzRiSnJsdHhYdDNISmdHbUZVbDc3b1padnVaM3ZDTmxTX1BMUW9qYVoxeVk4b0ptNEhaWWY0azdSRWFKbFc5Wjhya1hfVElEb1VES1RaY1EwMWVQRmZ5OFMxWGoyNThHT1N1UnZTc3p6c0xiVU5TS3ROZw?oc=5",
+      "feed_source": "Google News OSINT — Security Spending & KSCWC"
     },
     {
       "id": "LIVE-6893ba03d8b9",
@@ -201,19 +227,6 @@
       "timestamp": 1796630400,
       "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOWERhWnJ4U1phX0FyalZSWjdvVThSVjFwc3JFOXI5cFJ1eThFbVVhRjJvSV9PNFFEU2JoenV3UENqc1hnNlVUWTNfUTMxb0c5eTRKTVdGM0VpWWdIZEdhczJHcmNQV2FBcDFkX1VxQVFXbFlRZ2I4TDhuYTVTdGFUeTV3Y1VnLTM4SjZMdmYzTmRIRmxWWlNsNkZkZWhILTZi?oc=5",
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
-    },
-    {
-      "id": "LIVE-65ba62d992b3",
-      "title": "Amnesty Faults Radda Over Appearance With Repentant Bandit Leader At APC Rally",
-      "publisher": "Channels Television",
-      "tier": "Aggregated National Media",
-      "category": "Security & Frontline",
-      "amounts": [],
-      "has_amount": false,
-      "published_at": "2026-12-07T08:00:00+00:00",
-      "timestamp": 1796630400,
-      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOdFM3OTl4cGJ6dzBxREE4MlZvbXc1STJoclpDemVsdHItY1NkeVE2Vm5EM0hyd2R0RmNhNkFfYlliRzF2aHJTX1BXZVJQTHFyZWFucWowdjRXYWtIVTN6aDg5S2xRcHlrbDRDQ2FLSUV5dGxVdWtaRXItb0RFWHRoRk02a1pPd19BUVlNZ1lCbDJVUGZEQWdxdTRMQjhfTGgtMXpOSF9icmRwRVhLakEtdG43VEYwM2NZ?oc=5",
-      "feed_source": "Google News OSINT — Security Spending & KSCWC"
     },
     {
       "id": "LIVE-ee0be0cdb4de",
@@ -413,19 +426,6 @@
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },
     {
-      "id": "LIVE-31f53a45b4f1",
-      "title": "2027: Radda urges Katsina residents to repay Tinubu with votes",
-      "publisher": "Punch Newspapers",
-      "tier": "Aggregated National Media",
-      "category": "Public Finance Watch",
-      "amounts": [],
-      "has_amount": false,
-      "published_at": "2026-11-07T08:00:00+00:00",
-      "timestamp": 1794038400,
-      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPR2g3bjBjTE50NEZZc3dDcE9KNFNlOE5jQXRQaHBNY2Jqdkl2My1tUWpmWlNwaGMzYnZGOXltUkk4emMtZFRUU2NGOXVyRW5TWVFBSEhoRUR1UGhaS1JmTjlKck8yNWw3cVZCRlBmcGVndnF2MThuQ0hHYzR6NlRvRFM3d0hkR1N0MGc?oc=5",
-      "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
-    },
-    {
       "id": "LIVE-2506b3da8260",
       "title": "Again, APC Supporters Attacked In Katsina As Radda Campaign Holds In Faskari",
       "publisher": "Channels Television",
@@ -450,6 +450,19 @@
       "timestamp": 1793287298,
       "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPbjRyYXFkVVhFeC0yM01lVW5BeUhsbjc0WXEtUFpYbHA4VDdtWGpyOTFxTHltRldwZXJ2VWhIRlJMQmx5cTEtSEhJbGpNYnJlaHR3d3hINkw3WEdyNDEwLU5fS3NteWRraEJmdzVLMmdRZW1iSERnMHp1dFJ5MlRTTzBBMkw5SFR0Mng1M1lJZGdHMFJRUTZsVW44OXNRc1FHUGVR?oc=5",
       "feed_source": "Official Katsina Portal & Press Briefings"
+    },
+    {
+      "id": "LIVE-b91a8a05585c",
+      "title": "Katsina Cleric Killing: Followers Demand Justice for Slain Associate #trusttvnews",
+      "publisher": "Instagram",
+      "tier": "Aggregated National Media",
+      "category": "Public Finance Watch",
+      "amounts": [],
+      "has_amount": false,
+      "published_at": "2026-10-29T07:00:00+00:00",
+      "timestamp": 1793257200,
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9uMkdvRWxZSjhLX3VJS1FYT25MMFdoUHRKR09EZG9vbktVRjNyak1sYndyZlhkUy0wVHcyZkFjclVsUngwNjlpcFNhclQyQU5xdEg5T3ZR?oc=5",
+      "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },
     {
       "id": "LIVE-fa4bec4d721c",
@@ -776,19 +789,6 @@
       "published_at": "2026-09-08T07:00:00+00:00",
       "timestamp": 1788850800,
       "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5QejVhLWxqSUZibDNxU081WWp3Z1pNX01vREV1WWZWVE5Ua1haNHpDeWRSYWs2S0xJcDNyY3ZteDdVUnZTZGwtMC14UnpBWlZITF9UM0ZmNDFVcC15ZjBuYXdURS1QYXdoeENkTjZmRG1XTF9oREdDLS12UnI?oc=5",
-      "feed_source": "Google News OSINT — Budgets & Contracts"
-    },
-    {
-      "id": "LIVE-f5ad1f3037f4",
-      "title": "Why Katsina’s 2027 budget is a fiscal emergency",
-      "publisher": "The Nation Newspaper",
-      "tier": "Aggregated National Media",
-      "category": "FAAC, Budgets & Debt",
-      "amounts": [],
-      "has_amount": false,
-      "published_at": "2026-09-08T07:00:00+00:00",
-      "timestamp": 1788850800,
-      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNdU1YM2NnZDh0MktpY2czbHFVQ3NqcG9YMVpma2ZRVkRXdFM5b3UybUVPQS1TbFkyRENLZWVuY3VyeFk0SU5hUnYydE84Um5XZ0s3QkQwUGEwbGU5WUJyYmpZYU1hZVFZaHV5d3lXNzY4ME51aFVFTVFzQnp2ZV9xOTFFSdIBiAFBVV95cUxPNVVXb2NsQ0wyaDgxUGVpZHdSUGF1OG1kcV93QkhOalJTX25uUjFvZUhzNVpIcnNpdGc2cElSTFFzSEtuY2Q1R3V5bU5famhKeTJRX0luMjRPSC1lalllbHVqNjBocm45OXFxSEZBR0IteVA1bzNkOHRYYzZzU25zdjJiemM0YzVO?oc=5",
       "feed_source": "Google News OSINT — Budgets & Contracts"
     },
     {

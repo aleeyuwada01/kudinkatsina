@@ -1,5 +1,5 @@
 {
-  "scraped_at": "2026-12-30T23:07:18.199394+00:00",
+  "scraped_at": "2026-12-31T04:27:34.937248+00:00",
   "scraper_mode": "Live Public OSINT RSS & Portal Monitor",
   "total_items": 72,
   "items_with_amounts": 19,
@@ -9,7 +9,7 @@
       "name": "Google News OSINT — Budgets & Contracts",
       "ok": true,
       "count": 17,
-      "latency_ms": 494,
+      "latency_ms": 505,
       "error": null
     },
     {
@@ -17,7 +17,7 @@
       "name": "Google News OSINT — FAAC, IGR & 34 LGAs",
       "ok": true,
       "count": 18,
-      "latency_ms": 500,
+      "latency_ms": 396,
       "error": null
     },
     {
@@ -25,7 +25,7 @@
       "name": "Google News OSINT — Security Spending & KSCWC",
       "ok": true,
       "count": 18,
-      "latency_ms": 511,
+      "latency_ms": 502,
       "error": null
     },
     {
@@ -33,7 +33,7 @@
       "name": "SolaceBase — Katsina Fiscal Audits",
       "ok": true,
       "count": 5,
-      "latency_ms": 533,
+      "latency_ms": 472,
       "error": null
     },
     {
@@ -41,7 +41,7 @@
       "name": "Official Katsina Portal & Press Briefings",
       "ok": true,
       "count": 18,
-      "latency_ms": 434,
+      "latency_ms": 375,
       "error": null
     }
   ],
@@ -53,8 +53,8 @@
       "purpose": "Approved Budgets, Quarterly BPRs & DSA-DMS",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1144,
-      "checked_at": "2026-12-30T23:07:13.517348+00:00"
+      "latency_ms": 1414,
+      "checked_at": "2026-12-31T04:27:29.387209+00:00"
     },
     {
       "id": "portal-budgit",
@@ -63,8 +63,8 @@
       "purpose": "State of States & SFTL Rankings",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 631,
-      "checked_at": "2026-12-30T23:07:14.661734+00:00"
+      "latency_ms": 771,
+      "checked_at": "2026-12-31T04:27:30.802112+00:00"
     },
     {
       "id": "portal-solace",
@@ -73,8 +73,8 @@
       "purpose": "Independent Northern BPR Line-Item Audits",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 376,
-      "checked_at": "2026-12-30T23:07:15.293467+00:00"
+      "latency_ms": 414,
+      "checked_at": "2026-12-31T04:27:31.573819+00:00"
     },
     {
       "id": "portal-faac",
@@ -83,8 +83,8 @@
       "purpose": "Monthly State & 34-LGA FAAC Disbursements",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1154,
-      "checked_at": "2026-12-30T23:07:15.669781+00:00"
+      "latency_ms": 1242,
+      "checked_at": "2026-12-31T04:27:31.988617+00:00"
     },
     {
       "id": "portal-nbs",
@@ -93,8 +93,8 @@
       "purpose": "Official Subnational IGR & FAAC Datasets",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 1374,
-      "checked_at": "2026-12-30T23:07:16.824582+00:00"
+      "latency_ms": 1705,
+      "checked_at": "2026-12-31T04:27:33.231319+00:00"
     }
   ],
   "items": [
@@ -243,6 +243,19 @@
       "published_at": "2026-12-07T08:00:00+00:00",
       "timestamp": 1796630400,
       "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQczZFMnAyQ2FQUEJFWGl2Q2Q1aFdtckdfS21qeE16UXVxa2VMUERCenNBWUJpZHNvVkNxNi1oNlFHaFhKcXJCVGg1STV1RmVCYURXUU1uQm81UjZsVnhMQjh1NGpGRmtCTWRIOGNJU19DLWNpN3V5VlBSNHdmX2Nvc3VsZFF1bmRwbEhUV1RvYlMtZERZX18xY3pn?oc=5",
+      "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
+    },
+    {
+      "id": "LIVE-109c5811c44e",
+      "title": "Katsina Community Seeks Govt Support For Road Rehabilitation",
+      "publisher": "Channels Television",
+      "tier": "Aggregated National Media",
+      "category": "Contracts & Projects",
+      "amounts": [],
+      "has_amount": false,
+      "published_at": "2026-12-07T08:00:00+00:00",
+      "timestamp": 1796630400,
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOWERhWnJ4U1phX0FyalZSWjdvVThSVjFwc3JFOXI5cFJ1eThFbVVhRjJvSV9PNFFEU2JoenV3UENqc1hnNlVUWTNfUTMxb0c5eTRKTVdGM0VpWWdIZEdhczJHcmNQV2FBcDFkX1VxQVFXbFlRZ2I4TDhuYTVTdGFUeTV3Y1VnLTM4SjZMdmYzTmRIRmxWWlNsNkZkZWhILTZi?oc=5",
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },
     {
@@ -453,19 +466,6 @@
       "published_at": "2026-11-07T08:00:00+00:00",
       "timestamp": 1794038400,
       "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNVUxDRlRZNGhPanJ0LU5XRUU5c3plQWNkRTdVV1o1OWd6eDdUTUhaM21HUklJbTFEaGV6VDE2ZEt0LWdDaDRhZXhlcGRYdTlvUFFuMHRIU2JVbDFfaXNZQkUxaGp0TE8tdnhPUlB0dG91eHpKSTJyNFVuYk5lbE1UQ09IcTFmVk8ybEE?oc=5",
-      "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
-    },
-    {
-      "id": "LIVE-f70ada7d6173",
-      "title": "Katsina Debunks Campaign Violence Claims, Orders Probe Into Yankara Incident",
-      "publisher": "Channels Television",
-      "tier": "Aggregated National Media",
-      "category": "Public Finance Watch",
-      "amounts": [],
-      "has_amount": false,
-      "published_at": "2026-10-31T07:00:00+00:00",
-      "timestamp": 1793430000,
-      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNTUJzRVl3WlV1NXJvTnN1emRkMV9YWS03SDBQdFdVX1JTSnJEYVozZkhjTW5xaFNRSndqUXVrSDZldVJLT2JSYTlwanBiU0xxYms4OWFKWTZuQnJneXZ2VXNHdVlVZE4yaS1HWkNIRTkxbGlPcEc2cHpLV1FTamxoNnVZcEptYzAzYkw2QU9UUGlRWWtmQkZFWDB6dGt4aTlKZnEzV1MzWGFfYXZ4RFNnRXdyR0s?oc=5",
       "feed_source": "Google News OSINT — FAAC, IGR & 34 LGAs"
     },
     {
